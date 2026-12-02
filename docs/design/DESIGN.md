@@ -310,6 +310,44 @@ firmware, speed; memory and drives: REU size and use, drives A-E with
 their images and free space; session: tasks, print queue, uptime since
 the cold start, theme; network and time: IP address, date and time, NTP
 server); always the same screen, `-s` a short text-only form for scripts.
+**Own colour geoPaint samples** (the user, 2026-12-02: both, the poster
+first): third-party pictures (Bruce's juggler) may be shown, not
+shipped, so GeoUltra gets its own, made in Python on the PC as 640 x 720
+PNGs designed for two C64 colours per 8 x 8 card and imported with
+`gptool.py import --colour`, for the samples disk and colour-print
+tests: (1) a GeoUltra poster (the name in a GU font, the idi8b logo in
+the C64's colours, a stylised C64 with an Ultimate, feature captions;
+flat colours); (2) a rendered scene from our own small ray tracer
+(shiny spheres and a GeoUltra logo object on a checkerboard under a sky
+gradient, dithered to the palette; original, no figure).
+**Epson page height as GEOS 2.0** (the user, 2026-12-02, from Bruce
+Thomas's prints): GeoUltra's Epson driver prints at exactly 80 dpi in
+both directions (fine feeds, ESC J n/216", in a five-band cycle);
+Berkeley's prints each 8-row band at the pins' 1/72", so its pages are
+80/72 = 1.11 times taller (measured on Bruce's calendar: 295 against 265
+pixels, 1.113). Plan: a Settings > Printer choice "true proportions (80
+dpi) / as GEOS 2.0 (72 dpi down)", the latter feeding 24/216" per band;
+proposed default as GEOS 2.0 (what users compare with, layouts made for
+it); whether GU PDF follows it is to be decided. With it: Bruce's colour
+print comparison and colour in GU PDF (the user, 2026-12-02: no reason
+not to; GU PDF writes each page as a 1-bit /ImageMask and ignores
+PrintBuffer's r2 colour bytes, which the Epson driver uses; plan: per
+colour present on the page one mask of the pixels in its cards, drawn
+in that colour, so black-only pages stay as they are; alternative a
+4-bit indexed image with RunLength) (private/incoming/bruce/ColorPaintFile.d81, GU PDF's
+geoPaint-20261129-125259.pdf: one print vivid, one pale) and a clearer
+name for the colour-capable Epson driver (FX/JX-80).
+**Sticks coming and going** (Bruce Thomas's question, 2026-11-29; two
+sticks, the one with images pulled to add more): (1) "remove stick
+safely": write back all drives, save the session, pause write-back
+until the stick is back; (2) a write-back that fails because the stick
+is gone keeps the changes in the REU, warns, and retries when it is back
+(first check what happens now: writeback.s clears the dirty map only
+after success?); (3) no silent new home folder: when none is found, ask
+before creating one (now FindHome makes an empty one on the next device,
+and the settings seem lost); (4) a setting for the home folder's device.
+The manual's "Sticks, the SD card and removing a stick" describes the
+current behaviour.
 **A sample GeoUltra leaflet in geoPublish** (the user, 2026-11-28: only
 after all other work for 1.0 is done): generated on the PC, not laid out
 by hand. The geoPublish document format is not described publicly; plan:
@@ -320,6 +358,21 @@ docs/reference/GEOPUBLISH_FORMAT.md, then a tools/dev generator from a
 TOML recipe, in GeoUltra's own fonts so the sample can ship; test by
 printing through GU PDF. Reference documents: Bruce Thomas's calendar
 (private/geopublish, not to share).
+**PostScript from geoPublish documents** (the user, 2026-11-28; with the
+leaflet, as it needs the same format knowledge): "make PostScript" is
+offered for geoWrite documents only (ctxmenu.s, class "Write Image V2");
+a geoPublish document (class "geoPublish Doc V1.0") gets no such item,
+and its text file is a geoWrite file, so the item there converts the loose
+text without the page layout. First to investigate (the user: Berkeley's
+geoPubLaser, in the apps DNP's Publishing folder, prints geoPublish
+pages as PostScript for a LaserWriter): how geoPubLaser sends its
+PostScript (RS-232 on the user port, the serial bus) and whether GeoUltra
+can catch that stream into a .ps file on the stick, as GU PDF does for
+pages; that would give PostScript from geoPublish without our own
+converter. Otherwise, once the format is mapped, gwps-style
+PostScript of the page (regions, text in the document's fonts, graphics,
+lines), from the desktop and gwtool. Until then printing through GU PDF
+is the way to a PDF of a geoPublish page.
 **The web browser, GUlliver** (after 1.0, first on the roadmap; the
 user, 2026-11-26): a GEOS application, pages through FrogFind
 (frogfind.com: a search engine for old computers whose proxy turns pages
@@ -732,6 +785,29 @@ said "step 3"; Settings' unused "This page comes in a later step." and
 its Later routine removed; comments and test titles point to the docs
 without a stage). The plan's stages stay in the docs only; the turbo's
 speed steps (0-15) are a setting, not a stage, and keep their name.
+
+Planned (the user, 2026-12-02): a speed sweep at 1 MHz (the Ultimate
+II+ target; issues #7 and #12 showed that a click took 0.6 s there),
+separate from the quality sweeps and logged below:
+1. Measure first: a profile harness in VICE at real speed (`+warp`, as
+   tests/desktop/d42.py) with PC sampling and counters on the drawing
+   routines, over a fixed set of actions: the desktop (open a folder,
+   scroll, select, open and close a window, a menu, a dialog, the file
+   box), geoWrite typing and scrolling, geoPaint scrolling (#5); time and
+   draw calls per action.
+2. Redraw audit: per action, the calls of ListDraw, DrawRow, Rectangle,
+   the status line and whole-screen redraws; whatever redraws what did
+   not change goes. Each fix gets a test with a redraw budget (as d42).
+3. Hot kernal routines: the text fast path (plain text, glyphs up to 8
+   pixels wide; prepared 2026-12-02), byte-wise fills in Rectangle,
+   HorizontalLine and InvertRectangle, BitmapUp, GetCharWidth, and the
+   screen kept under dialogs and menus by REU DMA instead of CPU copies
+   (only where applications cannot tell the difference).
+4. The desktop: cache what is fetched again and again from the REU
+   (entries, widths); the status line drawn only when its text changes.
+5. Timing: double-click and other timeouts stay counted in frames, so
+   they mean the same at every speed; speed-dependent only if the
+   measurements still call for it.
 
 Log:
 

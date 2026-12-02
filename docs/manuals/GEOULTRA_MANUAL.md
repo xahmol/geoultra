@@ -563,6 +563,48 @@ drivers. It cannot be written to.
   Unmount the image first, or switch off and copy before starting
   GeoUltra again.
 
+## Sticks, the SD card and removing a stick
+
+**Where GeoUltra keeps what.** Its home folder `GEOULTRA` (settings,
+mount list, hibernated session, the backup copies of images, the PDF
+and PostScript prints in `GEOULTRA/print`; see "Files on the stick")
+is on the first of `/USB0`, `/USB1` and `/SD` (the SD card: Ultimate 64
+and C64 Ultimate) that **already has one**. Only when none has one does
+GeoUltra create it, on the first of the three that is present. Disk
+images can be on any of them; a mounted image's changes are written
+back to the device the image is on, its backup copy goes to the home
+folder.
+
+**With two sticks**, check where the home folder is: with both sticks
+in at the first start it is on `/USB0`. To keep it on the stick that
+stays in, switch off, move the whole `GEOULTRA` folder there on a PC,
+and leave no `GEOULTRA` folder on a device searched earlier (`/USB0`
+is searched first).
+
+**If the stick with the home folder is missing at the start**,
+GeoUltra finds no home folder and creates a new, empty one on another
+device: the settings, mount list and session then seem gone (they are
+still on the other stick). Delete the extra folder and start again with
+the right stick in.
+
+**Removing a stick while GeoUltra runs.** The mounted drives keep
+working (each image is held whole in the REU), but a stick pulled while
+GeoUltra writes to it (a write-back, a session save, a print) can leave
+a file half written. To remove one safely:
+
+1. choose **geos > GeoUltra > hibernate now** (all drives written back,
+   the session saved), or wait until the drive activity has stopped;
+2. pull the stick, change it on the PC, put it back;
+3. mount new images from the desktop or Settings' Drives page.
+
+Never pull the stick that holds the home folder, or one with mounted
+images, while GeoUltra writes to it.
+
+**Adding images without removing anything:** with FTP switched on in
+the Ultimate's network settings, copy new images onto the stick or SD
+card from a PC while GeoUltra runs, then mount them. Only never
+overwrite an image that is mounted (see above).
+
 ## Going into an image without mounting it
 
 Opening (double click, RETURN) an image on the Ultimate goes into it

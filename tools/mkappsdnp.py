@@ -112,7 +112,11 @@ class Image:
             t, s = b[0], b[1]
 
     def find(self, name):
-        """The entry for "Name" or "Folder/Name" (DNP folders)."""
+        """The entry for "Name" or "Folder/Name" (DNP folders). A name that
+        itself holds a "/" ("Geos-Spiele 1/2") is found as it is first."""
+        for en in self.entries(None):
+            if en[3:19].split(b"\xa0")[0].decode("latin1") == name:
+                return en
         parts = name.split("/")
         start = None
         for i, part in enumerate(parts):
