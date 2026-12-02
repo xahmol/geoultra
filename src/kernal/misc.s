@@ -280,14 +280,15 @@ InitRam:
 ; --- Strings ------------------------------------------------------------
 
 ; CopyString: X = zero page pointer to the source, Y = to the destination;
-; copies up to and including the NULL (at most 256 bytes). Destroys A, X, Y.
+; copies up to and including the NULL (at most 256 bytes). Returns A = 0,
+; X = 0, Y = the string's length (the NULL's index), as GEOS 2.0 does
+; (measured; DeskPack Plus's Calendar appends at (r1),y: issue #8).
 CopyString:
         lda #0
 
-; CopyFString: as CopyString, A = length (0 = up to the NULL).
+; CopyFString: as CopyString, A = length (0 = up to the NULL). With a
+; length: returns A = 1, X = 0, Y = the length (GEOS 2.0, measured).
 CopyFString:
-        stx saveX
-        sty saveY
         sta fixLen
         lda $00,x
         sta r0Copy
@@ -297,22 +298,24 @@ CopyFString:
         sta r1Copy
         lda $01,y
         sta r1Copy+1
-        ldx #0
-CopyByte:  lda $FFFF,x
+        ldy #0
+CopyByte:  lda $FFFF,y
 r0Copy  = * - 2
-        sta $FFFF,x
+        sta $FFFF,y
 r1Copy  = * - 2
-        inx
-        ldy fixLen
+        ldx fixLen
         bne CopyFixed
-        cmp #0
+        tax                     ; the NULL: done, Y its index
         beq CopyEnd
-        cpx #0
+        iny
         bne CopyByte
-        beq CopyEnd
-CopyFixed: cpx fixLen
+        beq CopyEnd             ; (256 bytes)
+CopyFixed: iny
+        cpy fixLen
         bne CopyByte
-CopyEnd:   rts
+        lda #1
+CopyEnd:   ldx #0
+        rts
 
 ; CmpString: X / Y = zero page pointers to the strings; flags as a
 ; compare of the first differing byte (Z set when equal). Destroys A, X, Y.

@@ -59,7 +59,7 @@ def main():
     def call(routine, a, s=6):
         tick = k["ClockTick"]
         v.mem_set(KEY_STUB, bytes([0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C,
-                                   0x84, 0xA9, a, 0x4C, routine & 0xFF, routine >> 8]))
+                                   0x84, 0xA9, a, 0xA2, 0x00, 0x4C, routine & 0xFF, routine >> 8]))   # (X = 0: Fetch takes A/X)
         v.mem_set(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
         v.resume()
         settle(s)

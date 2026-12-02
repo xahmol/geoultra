@@ -64,9 +64,18 @@ CASES = [
     # strings
     dict(name="CopyString", routine="CopyString", x=0x02, y=0x04, r={"r0": A, "r1": B},
          mem={A: [ord(c) for c in "geoWrite"] + [0, 0x55], B: [0xEE] * 16},
-         compare=["mem:$4100-$410F"]),
+         compare=["mem:$4100-$410F", "A", "X", "Y"]),
     dict(name="CopyFString 5", routine="CopyFString", x=0x02, y=0x04, a=5, r={"r0": A, "r1": B},
-         mem={A: [65, 0, 66, 67, 68, 69], B: [0xEE] * 8}, compare=["mem:$4100-$4107"]),
+         mem={A: [65, 0, 66, 67, 68, 69], B: [0xEE] * 8}, compare=["mem:$4100-$4107", "A", "X", "Y"]),
+    # Y after the copy: DeskPack Plus's Calendar appends to the copied
+    # string at (r1),y (issue #8)
+    dict(name="CopyFString 3", routine="CopyFString", x=0x02, y=0x04, a=3, r={"r0": A, "r1": B},
+         mem={A: [70, 71, 72, 73], B: [0xEE] * 6}, compare=["mem:$4100-$4105", "A", "X", "Y"]),
+    dict(name="CopyString empty", routine="CopyString", x=0x02, y=0x04, r={"r0": A, "r1": B},
+         mem={A: [0, 0x55], B: [0xEE] * 4}, compare=["mem:$4100-$4103", "A", "X", "Y"]),
+    dict(name="CopyString r6 to r8", routine="CopyString", x=0x0E, y=0x12, r={"r6": A, "r8": B},
+         mem={A: [ord(c) for c in "November"] + [0], B: [0xEE] * 12},
+         compare=["mem:$4100-$410B", "A", "X", "Y"]),
     dict(name="CmpString equal", routine="CmpString", x=0x02, y=0x04, r={"r0": A, "r1": B},
          mem={A: [65, 66, 0], B: [65, 66, 0]}, after=FLAGS, compare=["mem:$4380-$4380"]),
     dict(name="CmpString less", routine="CmpString", x=0x02, y=0x04, r={"r0": A, "r1": B},
