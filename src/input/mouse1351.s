@@ -103,7 +103,15 @@ DrvUpdate:
         lda #$80
 @same:  cmp lastBtn                     ; only a change of the port counts, so
         beq @end                        ; mouseData set by software stays
-        sta lastBtn
+        tax
+        bpl @take                       ; (a press: at once)
+        lda pressFlag                   ; a release while MainLoop has not yet
+        and #MOUSE_BIT                  ; taken the press (MOUSE_BIT set,
+        beq @take                       ; mouseData held) waits: lastBtn
+        lda mouseData                   ; unchanged, so the next interrupt
+        bpl @end                        ; tries again. Else a click made while
+@take:  txa                             ; the application is busy (press and
+        sta lastBtn                     ; release in between) is lost (#7)
         sta mouseData
         lda pressFlag
         ora #MOUSE_BIT

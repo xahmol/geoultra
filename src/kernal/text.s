@@ -9,7 +9,7 @@
         .export LoadCharSet, UseSystemFont, GetCharWidth, GetRealSize
         .export PutChar, SmallPutChar, PutString, i_PutString, PutDecimal
         .export StringWidth, DeleteChar
-        .import SystemFont, GetScanLine, GraphicsString
+        .import SystemFont, GetScanLine, GraphicsString, OvlCall
 
         .segment "DATA"
 
@@ -21,6 +21,10 @@ column:         .byte 0
 prevBit:        .byte 0
 clipLo:         .byte 0             ; the cell's first column inside the margins
 clipEnd:        .byte 0             ; and the column after its last (ClipCols)
+fastOn:         .byte 0             ; $80: DrawCell draws by bytes (FastRow)
+fShift:         .byte 0             ; FastRow's shift: count, bit 7 to the left
+fMaskH:         .byte 0             ; the cell's columns as screen bits, in the
+fMaskL:         .byte 0             ; first card and the next (FastSetup)
 digits:         .res 5
 digitCount:     .byte 0
 decFormat:      .byte 0
@@ -216,6 +220,7 @@ DrawChar:
         iny
         lda (curIndexTable),y
         sta r9H
+        jsr FastSetup           ; (a plain glyph inside the margins: by bytes)
 
 ; Draw the cell (glyphWidth bits of the glyph at r9, cellWidth columns)
 ; row by row in currentMode.
@@ -247,7 +252,11 @@ DrawCell:
         lda r10H
         cmp #SC_PIX_HEIGHT
         bcs @next
+        bit fastOn
+        bmi @fast
         jsr DrawRow
+        jmp @next
+@fast:  jsr FastRow
 @next:  clc
         lda r4L
         adc curSetWidth
@@ -258,6 +267,170 @@ DrawCell:
         inc rowNo
         jmp @row
 @done:  rts
+
+; --- Text by bytes (issue #12: at 1 MHz the pixel path made all text
+; several times slower than GEOS 2.0) ---------------------------------------
+
+; FastSetup (DrawChar, r9 = the glyph's bit offset): fastOn = $80 when the
+; glyph can be drawn 8 pixels at a time: no underline, bold or reverse
+; (italic and outline are drawn plain anyway), at most 8 columns, inside
+; the margins (ClipCols: clipLo 0, clipEnd past it) and the screen (x 0 to
+; x + width <= 320). Then fMaskH/L = its columns as screen bits, fShift =
+; the font bits' shift to the screen bit (x & 7) - (r9 & 7), r9 = the
+; glyph's first font byte (r9 / 8), r8 = x & $FFF8. Destroys A, X, r1L.
+FastSetup:
+        lda #0
+        sta fastOn
+        lda currentMode
+        and #SET_UNDERLINE | SET_BOLD | SET_REVERSE
+        bne @no
+        lda glyphWidth
+        cmp #9
+        bcs @no
+        lda clipLo
+        bne @no
+        lda clipEnd
+        cmp glyphWidth
+        bcc @no
+        lda r11H
+        beq @in
+        cmp #1
+        bne @no
+        lda r11L                ; (x 256-319: x + width <= 320)
+        clc
+        adc glyphWidth
+        cmp #<320 + 1
+        bcs @no
+@in:    ldx glyphWidth          ; the mask: glyphWidth bits from the left
+        lda #0
+        beq @mtest
+@m:     sec
+        ror a
+@mtest: dex
+        bpl @m
+        sta fMaskH
+        lda #0
+        sta fMaskL
+        lda r11L                ; shifted to x & 7
+        and #7
+        tax
+        beq @shift
+@ms:    lsr fMaskH
+        ror fMaskL
+        dex
+        bne @ms
+@shift: lda r9L                 ; fShift = (x & 7) - (r9 & 7)
+        and #7
+        sta r1L
+        lda r11L
+        and #7
+        sec
+        sbc r1L
+        bpl @right
+        eor #$FF                ; (to the left: |d| with bit 7)
+        adc #1
+        ora #$80
+@right: sta fShift
+        lsr r9H                 ; r9 = its first font byte (r9 / 8)
+        ror r9L
+        lsr r9H
+        ror r9L
+        lsr r9H
+        ror r9L
+        lda r11L                ; r8 = x & $FFF8
+        and #$F8
+        sta r8L
+        lda r11H
+        sta r8H
+        lda #$80
+        sta fastOn
+@no:    rts
+
+; FastRow: one pixel row as FastSetup prepared it (font row at r4,
+; screen line r10H): two font bytes shifted into place, masked, and the
+; cell's columns written into the screen's two bytes (the first card and
+; the next) of both buffers as the pixel path does: set where the glyph
+; has a bit, cleared elsewhere in the cell. Destroys A, X, Y, r2, r3,
+; r5-r7.
+FastRow:
+        ldx r10H
+        jsr GetScanLine
+        clc
+        lda r5L
+        adc r8L
+        sta r5L
+        lda r5H
+        adc r8H
+        sta r5H
+        clc
+        lda r6L
+        adc r8L
+        sta r6L
+        lda r6H
+        adc r8H
+        sta r6H
+        clc                     ; r2 = the glyph's font bytes in this row
+        lda r4L
+        adc r9L
+        sta r2L
+        lda r4H
+        adc r9H
+        sta r2H
+        ldy #1
+        lda (r2),y
+        sta r3L
+        dey
+        lda (r2),y
+        sta r3H
+        lda fShift
+        beq @put
+        bmi @left
+        tax
+@r:     lsr r3H
+        ror r3L
+        dex
+        bne @r
+        beq @put
+@left:  and #$7F
+        tax
+@l:     asl r3L
+        rol r3H
+        dex
+        bne @l
+@put:   lda fMaskH              ; the first card
+        tax
+        and r3H
+        sta r3H
+        txa
+        eor #$FF
+        sta r7L
+        ldy #0
+        lda (r5),y
+        and r7L
+        ora r3H
+        sta (r5),y
+        lda (r6),y
+        and r7L
+        ora r3H
+        sta (r6),y
+        lda fMaskL              ; the next card, when the cell reaches it
+        beq @end
+        tax
+        and r3L
+        sta r3L
+        txa
+        eor #$FF
+        sta r7L
+        ldy #8
+        lda (r5),y
+        and r7L
+        ora r3L
+        sta (r5),y
+        lda (r6),y
+        and r7L
+        ora r3L
+        sta (r6),y
+@end:   rts
 
 ; One pixel row of the character: font row at r4, glyph at bit r9.
 SC_BYTE_LEN     = 8000          ; a bitmap's bytes (its end: base | $1F40)
@@ -470,86 +643,13 @@ ClipCols:
 :       rts
         .segment "CODE"
 
-; Escape codes below 32. Multi-byte codes read their parameters through
-; r0 (PutString keeps r0 on the current byte).
-Escape:
-        cmp #BACKSPACE
-        bne @notBs
-        jmp EraseLast
-@notBs: cmp #CR
-        beq @cr
-        cmp #LF
-        beq @lf
-        cmp #UPLINE
-        beq @up
-        cmp #HOME
-        beq @home
-        cmp #GOTOX
-        beq @gotox
-        cmp #GOTOY
-        beq @gotoy
-        cmp #GOTOXY
-        beq @gotoxy
-        cmp #ESC_GRAPHICS
-        beq @graphics
-        ldx #6                  ; style codes
-@style: cmp styleCode,x
-        beq @setStyle
-        dex
-        bpl @style
-        cmp #PLAINTEXT
-        bne @end
-        lda #SET_PLAINTEXT
-        sta currentMode
-@end:   rts
-@setStyle:
-        lda currentMode
-        and styleAnd,x
-        ora styleOr,x
-        sta currentMode
-        rts
-@cr:    lda leftMargin
-        sta r11L
-        lda leftMargin+1
-        sta r11H
-@lf:    lda r1H
-        sec
-        adc curHeight
-        sta r1H
-        rts
-@up:    lda r1H                 ; up curHeight lines (LF goes down one more)
-        sec
-        sbc curHeight
-        sta r1H
-        rts
-@home:  lda #0
-        sta r11L
-        sta r11H
-        sta r1H
-        rts
-@gotox: jsr NextByte
-        sta r11L
-        jsr NextByte
-        sta r11H
-        rts
-@gotoy: jsr NextByte
-        sta r1H
-        rts
-@gotoxy:
-        jsr @gotox
-        jmp @gotoy
-@graphics:                      ; a graphics string up to its NULL, which
-        inc r0L                 ; also ends this string: leave r0 one before
-        bne @gs                 ; the NULL for PutString's increment
-        inc r0H
-@gs:    jsr GraphicsString
-        sec
-        lda r0L
-        sbc #2
-        sta r0L
-        bcs @gsEnd
-        dec r0H
-@gsEnd: rts
+; Escape codes below 32 and StringWidth: overlay module 132 (room in
+; the resident kernal for FastRow). Stubs entered like the routines.
+Escape: jsr OvlCall
+        .byte 132, 0
+StringWidth:
+        jsr OvlCall
+        .byte 132, 3
 
 ; r0 += 1, A = (r0)
 NextByte:
@@ -559,14 +659,6 @@ NextByte:
 @get:   ldy #0
         lda (r0),y
         rts
-
-        .segment "RODATA"
-styleCode:
-        .byte ULINEON, ULINEOFF, REVON, REVOFF, BOLDON, ITALICON, OUTLINEON
-styleAnd:
-        .byte $FF, <~SET_UNDERLINE, $FF, <~SET_REVERSE, $FF, $FF, $FF
-styleOr:
-        .byte SET_UNDERLINE, 0, SET_REVERSE, 0, SET_BOLD, SET_ITALIC, SET_OUTLINE
 
         .segment "CODE"                 ; (not under I/O: GEOS 2.0 allows it with I/O on)
 
@@ -681,7 +773,107 @@ PutDecimal:
 ; measured width. Destroys A, X, Y.
         .segment "CODE"
 
-StringWidth:
+; DeleteChar (for GetString) and EraseLast (BACKSPACE): module 132.
+DeleteChar:
+        jsr OvlCall
+        .byte 132, 6
+EraseLast:
+        jsr OvlCall
+        .byte 132, 9
+
+
+; --- Overlay module 132: control codes and string widths ------------------
+
+        .segment "OVL132"
+        .scope Mod132
+
+        jmp EscapeOv            ; entry 0 (text.s Escape)
+        jmp StringWidthOv       ; entry 3 (text.s StringWidth)
+        jmp DeleteCharOv        ; entry 6 (text.s DeleteChar)
+        jmp EraseLastOv         ; entry 9 (text.s EraseLast)
+
+; Escape codes below 32. Multi-byte codes read their parameters through
+; r0 (PutString keeps r0 on the current byte).
+EscapeOv:
+        cmp #BACKSPACE
+        bne @notBs
+        jmp EraseLastOv
+@notBs: cmp #CR
+        beq @cr
+        cmp #LF
+        beq @lf
+        cmp #UPLINE
+        beq @up
+        cmp #HOME
+        beq @home
+        cmp #GOTOX
+        beq @gotox
+        cmp #GOTOY
+        beq @gotoy
+        cmp #GOTOXY
+        beq @gotoxy
+        cmp #ESC_GRAPHICS
+        beq @graphics
+        ldx #6                  ; style codes
+@style: cmp styleCode,x
+        beq @setStyle
+        dex
+        bpl @style
+        cmp #PLAINTEXT
+        bne @end
+        lda #SET_PLAINTEXT
+        sta currentMode
+@end:   rts
+@setStyle:
+        lda currentMode
+        and styleAnd,x
+        ora styleOr,x
+        sta currentMode
+        rts
+@cr:    lda leftMargin
+        sta r11L
+        lda leftMargin+1
+        sta r11H
+@lf:    lda r1H
+        sec
+        adc curHeight
+        sta r1H
+        rts
+@up:    lda r1H                 ; up curHeight lines (LF goes down one more)
+        sec
+        sbc curHeight
+        sta r1H
+        rts
+@home:  lda #0
+        sta r11L
+        sta r11H
+        sta r1H
+        rts
+@gotox: jsr NextByte
+        sta r11L
+        jsr NextByte
+        sta r11H
+        rts
+@gotoy: jsr NextByte
+        sta r1H
+        rts
+@gotoxy:
+        jsr @gotox
+        jmp @gotoy
+@graphics:                      ; a graphics string up to its NULL, which
+        inc r0L                 ; also ends this string: leave r0 one before
+        bne @gs                 ; the NULL for PutString's increment
+        inc r0H
+@gs:    jsr GraphicsString
+        sec
+        lda r0L
+        sbc #2
+        sta r0L
+        bcs @gsEnd
+        dec r0H
+@gsEnd: rts
+
+StringWidthOv:
         lda currentMode
         sta swMode
         lda #0
@@ -734,16 +926,23 @@ StringWidth:
         jmp @loop
 @done:  rts
 
+styleCode:
+        .byte ULINEON, ULINEOFF, REVON, REVOFF, BOLDON, ITALICON, OUTLINEON
+styleAnd:
+        .byte $FF, <~SET_UNDERLINE, $FF, <~SET_REVERSE, $FF, $FF, $FF
+styleOr:
+        .byte SET_UNDERLINE, 0, SET_REVERSE, 0, SET_BOLD, SET_ITALIC, SET_OUTLINE
+
 ; DeleteChar (GeoUltra, for GetString): A = the character before r11 in
 ; currentMode; moves r11 back by its width and clears its cell.
-DeleteChar:
+DeleteCharOv:
         ldx currentMode
         jsr GetRealSize
         sty lastWidth
 
 ; BACKSPACE: move r11 back by the last character's width and clear that
 ; cell (in the font's height, per dispBufferOn and the window).
-EraseLast:
+EraseLastOv:
         lda r11L
         sec
         sbc lastWidth
@@ -761,6 +960,9 @@ EraseLast:
         sta glyphWidth
         lda lastWidth
         sta cellWidth
+        lda #0                  ; (the pixel path: FastSetup not run)
+        sta fastOn
+        jsr ClipCols            ; (its own margins, not the last character's)
         jsr DrawCell
         pla
         sta currentMode
@@ -769,3 +971,5 @@ EraseLast:
         pla
         sta r11L
         rts
+        .endscope
+        .segment "CODE"

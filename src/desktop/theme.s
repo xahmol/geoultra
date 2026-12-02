@@ -25,7 +25,7 @@
         .export Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
         .export Neutral, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
         .export TextWidth, boldOn, clockMode, viewMode, MonthName, Ov_Derive
-        .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType
+        .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
         .import Status, taskRedraw, FontImport
         .export fontDue
         .import PaneLetters

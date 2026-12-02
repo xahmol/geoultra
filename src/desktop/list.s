@@ -33,6 +33,7 @@ PANE_DIV        = 159           ; two panes: the line between them
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
         .export PaneInit, FreeRead
         .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select, Follow
+        .export DrawRow, Status
         .export TaskOrMount, ListRCard
         .export ThumbRows, SortArrow
         .import sortMode, boldOn
