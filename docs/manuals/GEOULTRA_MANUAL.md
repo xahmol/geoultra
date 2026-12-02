@@ -32,6 +32,7 @@ subtitle: Version 0.9 (Beta 1), Ultimate 64 family
 <ul>
 <li><a href="#drives-a-to-e">Drives A to E</a></li>
 <li><a href="#mounting-and-unmounting">Mounting and unmounting</a></li>
+<li><a href="#sticks-the-sd-card-and-removing-a-stick">Sticks, the SD card and removing a stick</a></li>
 <li><a href="#going-into-an-image-without-mounting-it">Going into an image without mounting it</a></li>
 <li><a href="#drives-what-works-where">Drives: what works where</a></li>
 </ul></li>
