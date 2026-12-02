@@ -194,7 +194,7 @@ GeoUltra's own desktop.
 
 ## State of the work
 
-- **1.1-1.4 (2026-11-04), in VICE:** the frame (con.s: own 6x8 font,
+- **1.1-1.4 (2026-11-04), in VICE:** the frame (console.s: own 6x8 font,
   status line with the path and time, text shadow, scrolling), the line
   editor and history (edit.s: insert, DEL, INST, cursor keys, HOME, CLR,
   CTRL+A/E/K/U/C through the keyboard matrix, RUN/STOP, 32 lines of

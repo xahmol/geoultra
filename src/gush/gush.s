@@ -1,5 +1,5 @@
 ; gush, the GeoUltra shell (docs/design/GUSH.md): a GEOS application with a text
-; console (con.s), a line editor and commands over the file engine. Step
+; console (console.s), a line editor and commands over the file engine. Step
 ; 1.3: the frame (screen, status line), the line editor with history
 ; (edit.s), words and wildcards (parse.s), the commands (cmds.s). Own code.
 

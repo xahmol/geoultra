@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gush in VICE: the close button (the user's request 2026-11-13). The
-status line ends with an "x" (con.s ConStatus, column CLOSE_COL), the
+status line ends with an "x" (console.s ConStatus, column CLOSE_COL), the
 time two columns left of it; a click on it ends gush as `exit` does
 (edit.s EdPress): back to the desktop. Screens in build/harness/gush/
 g22-*.png.
