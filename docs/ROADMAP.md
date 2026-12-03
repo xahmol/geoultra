@@ -47,7 +47,7 @@ After 1.0:
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
 - PostScript printing from geoPublish
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI)
-- Own colour sample pictures and a geoPublish sample document
+- Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))
 
 ## Being looked into
 
