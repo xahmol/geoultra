@@ -1,0 +1,63 @@
+# GeoUltra roadmap
+
+What is planned, what is being looked into, and what is known not to
+work yet. Please check this list before opening an issue: if your idea or
+problem is here, a comment on the linked issue helps more than a new one.
+Anything not listed is welcome as a new issue
+(see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+This is a plan, not a promise: there are no dates, and the order can
+change. The details and the reasons behind each item are in the design
+record, [docs/design/DESIGN.md](design/DESIGN.md).
+
+## Fixed, in the next release (0.9.x)
+
+- Double click at 1 MHz (Ultimate II+ or turbo off) ([#7](https://github.com/xahmol/geoultra/issues/7))
+- Much faster screen drawing at 1 MHz: text, rectangles, file list clicks (first part of [#12](https://github.com/xahmol/geoultra/issues/12))
+- geoPaint's scroll tool ([#5](https://github.com/xahmol/geoultra/issues/5))
+- 1351 mouse: pointer jumping to the other screen edge on a fast move ([#4](https://github.com/xahmol/geoultra/issues/4))
+- File box: drive letters working when the list is empty ([#3](https://github.com/xahmol/geoultra/issues/3))
+- Calendar (DeskPack): month title ([#8](https://github.com/xahmol/geoultra/issues/8))
+- Year 2000: Berkeley's programs (geoWrite, geoMerge, geoPublish, geoLaser, geoPubLaser) and Calendar show 2026, not 1926; corrected in memory only ([#10](https://github.com/xahmol/geoultra/issues/10))
+- Fonts and desk accessories found in every folder above the current one, not only in the root
+- Colour in GU PDF: geoPaint pictures printed with their ink and background colours (in geoPaint's colour mode)
+- Text clipped at the margins (geoPublish columns) ([#1](https://github.com/xahmol/geoultra/issues/1))
+- The repository can be cloned on Windows ([#2](https://github.com/xahmol/geoultra/issues/2))
+
+## In progress
+
+- Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12))
+
+## Planned
+
+Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
+C64 Ultimate):
+
+- `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
+- Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
+- Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass)
+- `ifconfig` in gush: WiFi on the Ultimate II+L as well ([#6](https://github.com/xahmol/geoultra/issues/6))
+- Validate for a disk from the desktop ([#11](https://github.com/xahmol/geoultra/issues/11))
+- USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
+- The technical reference and the developer guide completed
+
+After 1.0:
+
+- The Ultimate II+ and II+L on a C64 (1.1), then the C128
+- Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
+- PostScript printing from geoPublish
+- Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI)
+- Own colour sample pictures and a geoPublish sample document
+
+## Being looked into
+
+- BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
+- Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
+- The pointer chosen in the Preference Manager
+
+## Known limitations
+
+- GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
+- After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
+- With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.
+- GEOS has many versions, add-ons and patched programs; GeoUltra aims to run existing GEOS 2.0 applications, but not every program has been tried. Reports of what works and what does not are very welcome.

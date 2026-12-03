@@ -7,6 +7,8 @@ them before opening a pull request (PR).
 
 ## 1. Before you start
 
+- **Check [`ROADMAP.md`](docs/ROADMAP.md) first**: if your idea or problem
+  is listed there, a comment on its issue helps more than a new one.
 - **Open an issue first** for anything larger than a small fix: a new
   feature, a change of behaviour, a new file format or a change in the
   memory layout. Agree on the approach before writing the code; design
@@ -169,7 +171,8 @@ commits). The maintainer's own commits do not need it.
 
 ## 10. Reporting bugs
 
-Open an issue with: the machine (C64 or C128) and Ultimate model with
+First check [`ROADMAP.md`](docs/ROADMAP.md) (known limitations, things
+being looked into). Then open an issue with: the machine (C64 or C128) and Ultimate model with
 its firmware version, the GeoUltra build (commit or release), the
 applications and disk images involved (names only, never the images),
 the steps to reproduce, what you expected and what happened, and a

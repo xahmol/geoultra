@@ -74,6 +74,7 @@ The documents are in three groups: `docs/manuals/` for users,
 | File | Contents |
 | --- | --- |
 | [`GEOULTRA_MANUAL.md`](docs/manuals/GEOULTRA_MANUAL.md) ([PDF](docs/manuals/GEOULTRA_MANUAL.pdf)) | **The user manual**: installing and starting, the desktop, drives and disk images, programs and tasks, Settings, themes, printing (with GU PostScript), fonts, serial numbers, gush, the files on the stick, limits, what was tested |
+| [`ROADMAP.md`](docs/ROADMAP.md) | **What is fixed for the next release, planned, being looked into, and known limitations**: please check it before opening an issue |
 | [`TOOLS_MANUAL.md`](docs/manuals/TOOLS_MANUAL.md) ([PDF](docs/manuals/TOOLS_MANUAL.pdf)) | **The PC tools**: geosdisk (disk images), gwtool (geoWrite documents: convert, merge, Word, Markdown, PostScript), gwgen (geoWrite documents from a description), gptool (geoPaint pictures), mkappsdnp (an applications image), mkgeosfont (GEOS fonts) |
 
 `make docs` makes the PDFs (pandoc and XeLaTeX). `make samples` makes

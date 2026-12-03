@@ -28,7 +28,7 @@ background analysis.
 | Write-back | Automatic: changed runs a few seconds after the last write (from MainLoop, never inside a disk call), and on unmount, `EnterDeskTop`, `ToBasic` and reset recovery |
 | Home folder | `GEOULTRA` folder for settings, mount list, backups and task state, searched on `/Usb0`, `/Usb1`, `/SD` in that order (first found wins; created on the first device present) |
 | Mount dialogue | A file browser on the Ultimate file system (UCI directory commands) mounts an image into drive A-D, unmounts (with write-back) and creates new images. Reachable from the new desktop, from inside any application as a desk accessory (`geoMount`, so every application's GEOS menu offers it) and by a hot key checked in the IRQ like the task switcher. A mount on the drive an application is using behaves like a disk change on real GEOS: the application sees the new disk at its next `OpenDisk`. Formats: D64 (35 and 40 tracks), D71, D81, DNP; G64 (GCR, confirmed) is decoded to blocks at mount time (read-only first; writing back would need re-encoding) |
-| System drive | (User, 2026-10-29.) A read-only drive with GeoUltra's own GEOS files (desk accessories such as GU Folder and the settings DA, fonts, drivers, tools), built by our own tools into the cartridge image and copied to the REU at boot (banks 2-17, "ROM mirror"). It is drive **E** (device 12; since 2026-11-06 a native image with folders, `/e/bin` for gush's commands, shown by the file engine in a free drive slot when a path names it, user's decisions), outside A-D: GEOS 2.0's variables and existing applications know only A-D, so applications never get E as their drive and all four letters stay free for the user's images; GeoUltra's kernal and the new desktop use it ("E: System"), the kernal switching to it only briefly and invisibly. **Merging**: when an application lists desk accessories or fonts (`FindFTypes` for `DESK_ACC` or `FONT`), the kernal adds those of drive E to the list, and loading one that is not on the application's drive falls back to E, so every application's geos menu and font menu offer them. **The drive's root folder too** (user, 2026-11-04, built): applications in a folder of a native drive also get the root folder's desk accessories and fonts, before drive E's. **Built (2026-10-29)**: E's blocks show as tracks 221-255 of every drive (the image relocated at build time), so applications that keep track/sector pairs (geoWrite's fonts) read them too; checked in VICE with GU Folder and a test font in geoWrite 2.0 (ARCHITECTURE "System drive"). Not on native drives with more than 220 tracks |
+| System drive | (User, 2026-10-29.) A read-only drive with GeoUltra's own GEOS files (desk accessories such as GU Folder and the settings DA, fonts, drivers, tools), built by our own tools into the cartridge image and copied to the REU at boot (banks 2-17, "ROM mirror"). It is drive **E** (device 12; since 2026-11-06 a native image with folders, `/e/bin` for gush's commands, shown by the file engine in a free drive slot when a path names it, user's decisions), outside A-D: GEOS 2.0's variables and existing applications know only A-D, so applications never get E as their drive and all four letters stay free for the user's images; GeoUltra's kernal and the new desktop use it ("E: System"), the kernal switching to it only briefly and invisibly. **Merging**: when an application lists desk accessories or fonts (`FindFTypes` for `DESK_ACC` or `FONT`), the kernal adds those of drive E to the list, and loading one that is not on the application's drive falls back to E, so every application's geos menu and font menu offer them. **The drive's root folder too** (user, 2026-11-04, built): applications in a folder of a native drive also get the root folder's desk accessories and fonts, before drive E's; **since 2026-12-02 every folder above** (the user's choice: a geoPublish in Publishing/MegaPatch did not find fonts in Publishing): the parents in turn up to the root, each folder header's parent link at $22/$23 (rootmerge.s, module 17; tests/drives/folders.py). **Built (2026-10-29)**: E's blocks show as tracks 221-255 of every drive (the image relocated at build time), so applications that keep track/sector pairs (geoWrite's fonts) read them too; checked in VICE with GU Folder and a test font in geoWrite 2.0 (ARCHITECTURE "System drive"). Not on native drives with more than 220 tracks |
 | Directories | Approved by the user 2026-10-29 (design with mock-ups: https://claude.ai/artifact/LuumH5NBYSykn74ByyJYA8 (private Claude page)). **On disk**: native (DNP) drives get CMD native subdirectories (CBM type DIR entries with their own header and directory chain, as CMD HD/RAMLink, MegaPatch3, Wheels and GDOS64 write them), created, entered, renamed, moved and deleted (with contents after a confirmation); 1581 images: CBM DOS partitions that meet the sub-directory rules (whole tracks, at least 120 blocks, track 40 outside) act as folders, also nested, created (size rounded to tracks), entered and deleted (built 2026-11-04 and checked against the real 1581 DOS: entering, leaving, using, creating with a size in tracks, deleting when empty); 1541/1571 stay flat. **Long names** on top: the normal 16-character names stay (a valid disk for every system and application); GeoUltra keeps long names (up to 60 characters, mixed case) in one file per folder, `GU.LONGNAMES` (USR, sequential: per file its directory block and slot, short name and long name), short names made from the long name (first 13 characters, then `~1`, `~2` to stay unique), entries whose short name changed elsewhere repaired; the desktop hides the file; a setting per drive switches long names off. The 18-page directory limit stays for 1541/1581, native folders allow more. **Kernal**: a current folder or partition per drive; `OpenDisk`, `Get/PutDirHead`, the BAM, directory, file and VLIR routines work inside it, so existing applications see it as the whole disk; a change behaves like a disk change (noticed at the next `OpenDisk`); kept in a hibernated session and per task; extended jump table: `GetCurDir`, `SetCurDir`, `DirUp`, `MakeDir`, `RemoveDir`, `GetLongName`, `SetLongName`, `MoveFile` (re-link within a drive). **Existing applications** reach other folders three ways: the `GU Folder` desk accessory (each drive's current folder, links to the mount dialogue), folders listed in `DBGETFILES` (`..` and `/name` before the files; choosing one enters it, only real file names go back to the application; on by default, a setting turns the listing off for an application), and keys in file dialogs (RETURN on a folder enters, DEL goes up). **Ultimate file system**: a full file manager in the desktop (browse USB/SD in the same views and two panes; copy, move, rename, delete with confirmation, new folder; mount into A-D, unmount with write-back, create D64/D71/D81/DNP images; GEOS files leave as `.cvt` and come back as GEOS files, other files plain, folders recursively; mounted images cannot be moved, renamed or deleted). Build order: native folders and the current folder in kernal and driver with the extended jump table, then 1581 partitions; `DBGETFILES` with folders and keys, GU Folder; desktop core with the modern view, the Ultimate file manager and the mount dialogue; long names; classic view |
 | Desktop | New, own design (user, 2026-10-29, replacing the earlier Workbench-style idea; mock-ups: https://claude.ai/artifact/2yrZuKGyDceuaFJ2Do4gsq (private Claude page)). One core (drives, directories, sorting, copy, move, delete, rename, mount, starting applications, task bar, hibernation) with interchangeable views, each a VLIR record of the desktop application loaded on demand. **Modern** (default): GEOS menu bar and conventions kept (geos menu with desk accessories, file / view menus); sidebar with drives A-D, Ultimate folders and recent documents; the current directory in a list; an action strip for the selection; a task bar with running applications and Suspend. Views of the list, switched with a key or the view menu: list (names), detailed (name, type, size, date; sortable), icons (from the GEOS file headers). Two panes as an option (key or `view > two panes`) for copying and moving between drives and directories. **Classic** (a setting, `desktop > style`, also by key): GEOS 2.0-like notepad with pages and icons, drive icons on the right, on the same core. Overlapping windows (TopDesk style): possibly later, only on demand. Stays a normal GEOS application towards the kernal (`EnterDeskTop` starts it) **Order and first milestone (user, 2026-11-06):** after gush step 3, first the file engine's read-only drive E by path (`/e`: listing, stat, read, copy from it; programs and gush's external commands found in `/e/bin`), then the desktop. Milestone 1: the Modern view with the list view only: menu bar (geos menu with the desk accessories, file, view), sidebar with drives A-D, E and the Ultimate's roots, the current folder as a list of names; open or start, copy, move, delete, rename, new folder, all through the file engine. The Ultimate's file system is a full peer of the drives (browse, copy to and from with CVT as in gush, delete, rename, folders; a disk image opened mounts it, asking for the drive). No task bar yet (room kept in the layout; it comes with the task switcher). While it was built the new desktop was opt-in (`SETTINGS.INI` `[system] desktop=geoultra`); since 2026-11-11 (user) it is the default and the cold start ends in it, `desktop=geos` brings back GEOS 2.0's deskTop. The detailed and icon views, two panes and the Classic style follow as their own steps **Details (user, 2026-11-06, second design round):** the list in GeoUltra's own system font with columns at fixed pixel positions (name, type, size, date; long names clipped at their column); copying and moving by copy or cut, then paste in the destination (the same later in two panes); the sidebar holds drives A-D, drive E, the Ultimate's roots, favourite folders (kept in `SETTINGS.INI`) and recent documents; keys: cursor up and down move the selection, SHIFT extends it, RETURN opens, cursor left goes up a folder, DEL deletes (asking), and the menus carry GEOS-style C= shortcuts (C=C copy, C=X cut, C=V paste, C=R rename, C=N new folder, C=Q quit) |
 | Mouse pointer | Several pointer designs to choose from (user, 2026-10-30, for the roadmap): a set of own sprite shapes (classic arrow and others) chosen on the settings card (desktop page) and in SETTINGS.INI, applied at boot and when changed; applications that set their own pointer keep doing so. Designs and details to work out (phase 3, with the settings application) |
@@ -348,6 +348,67 @@ before creating one (now FindHome makes an empty one on the next device,
 and the settings seem lost); (4) a setting for the home folder's device.
 The manual's "Sticks, the SD card and removing a stick" describes the
 current behaviour.
+**Year 2000 for Berkeley's programs** (issue #10; the user, 2026-11-29:
+auto-fix in memory; built 2026-12-02): GEOS's year is two digits;
+Berkeley's programs add a fixed 1900 (`lda year / clc / adc #$6C / sta zp
+/ lda #$07 / adc #0`), so geoPublish printed "1926". Werner Weicht's Y2K
+patches (1999) change $6C to $D0 on disk; GeoUltra does it in memory:
+LdApplic checks the class name (geoWrite, GEOMERGE, geoPublish, and
+geoLaser and geoPubLaser with the same code: first 8 characters) and sets y2kOn, and while such a program runs every ReadFile
+scans what it loaded (its record 0 and the overlays it reads itself with
+PointRecord and ReadFile) for the sequence (y2k.s: Y2kScan resident, the
+class check module 134). Desk accessories: LdDeskAcc changes the century
+digits of the known Calendar versions (1.2: $0406/$0407, as Werner's
+Calendar-Patch; 1.0: $067A/$067F, found here), only when every original
+byte matches. `[system] y2k=off` switches it off (mount.s). Credit:
+Werner Weicht's notes, Bruce Thomas. Limit: an old file's 1988 shows as
+2088 in a corrected program (as with Werner's patches). Tests:
+tests/apps/y2k.py; the user's geoPublish print on the U64 (December 2,
+2026). Point 1 of #10 (weekdays one column off) was a half-finished save
+of the calendar's text, confirmed with Bruce's corrected file.
+**Programs patched for MegaPatch 3** (issue #13, the user, 2026-12-02,
+low priority): such copies can use MegaPatch's kernal extensions; the
+MegaPatch geoPublish prints Bruce's calendar with a small font for the
+48-point title and wrong characters for the date's digits (the original
+prints it right). To find out which extensions they call and whether
+GeoUltra offers them or says so clearly.
+**Settings: room for more pages** (the user, 2026-12-02): the page list
+holds exactly 10 names (16-pixel rows from y 16 to the button line), all
+in use; the planned switches (the year-2000 correction, the Epson page
+height, colour in GU PDF and its backgrounds, the home device for sticks,
+later MegaPatch) need room: a page list that scrolls (or two columns),
+then a Compatibility page (year 2000, the protection bypass). Until then
+the year-2000 switch is an INI key only.
+**Colour in GU PDF, before 1.0** (the user, 2026-12-02; built and
+hand-tested on the U64 the same day): per page, besides the 640 x 752
+image mask, two 80 x 94 images over the Ultimate 64's default palette
+(/Indexed): the cards' background colours (paper, drawn first, whole) and
+their ink colours, which the mask stencils (PDF 1.3 explicit masking,
+/Mask): the page looks like the screen. The user's first choice was ink
+only; the juggler showed that geoPaint pictures keep their colour in the
+backgrounds (black ink on 7199 of 7200 cards), so backgrounds too (the
+user, the same evening); a switch to leave them out can come with the
+Settings pages. Kernal: FE_PDFCOL (enginepdf.s, modules 136-137): each
+band's 80 colour bytes (PrintBuffer's r2, a pointer, as geoPaint passes
+it; HG2G's text describes an older convention) into
+GEOULTRA/print/gupdf.tmp at band x 80; at the page's end the driver
+closes its PDF and the kernal writes the low nibbles, then the high
+nibbles at its end (the Ultimate's "open always" starts at 0: SEEK to the
+length the driver gives; the new length back in r0/r2L), gupdf.tmp
+deleted. Driver: five objects a page (mask, paper, ink, content, page);
+its PDF texts moved into the script files on drive E (a table of words,
+W_*), write buffer 760 bytes. geoPaint passes colours only in its colour
+mode, which a document's header byte $86 (1) switches on at load (a
+"color on/off" item in its options menu). Tests: tests/print/pdfsim.py,
+the U64 variant of prnu64.py with the 16 colours as bars; the user's
+juggler print.
+**Speed sweep at 1 MHz, first round** (2026-12-02): tools/dev/profile.py
+(PC sampling in VICE at real speed, by routine and overlay); text by
+glyph (FastGlyph: the screen address stepped, not looked up per row),
+LineOp's whole cards in a tight loop (FullCards), a menu drawn in module
+133: a click in the list 25 -> 15 frames (U64 with turbo off: 0.55 ->
+0.33 s); the user: "spectacularly faster at 1 MHz". BitmapClip and
+BitOtherClip moved to module 135 for the room (72 bytes free in CODE).
 **A sample GeoUltra leaflet in geoPublish** (the user, 2026-11-28: only
 after all other work for 1.0 is done): generated on the PC, not laid out
 by hand. The geoPublish document format is not described publicly; plan:
@@ -498,6 +559,9 @@ the toolbar, the print queue on its indicator. No kernal room needed
   testing.
 
 ## Roadmap: network and Ultimate applications (the user, 2026-11-12)
+
+The public summary of what is planned and known is docs/ROADMAP.md
+(since 2026-12-02); this record keeps the details.
 
 On the roadmap (the user, 2026-11-12: all of them), after the first
 release; the order below is the suggested one (smallest first, each
@@ -833,6 +897,30 @@ Log:
 | 2026-11-15 | Fourteenth sweep, about 25 feature commits after the thirteenth (97c6382..a073389, about 6000 lines in src/ and tools/): auto-exec (autoexec.s), Settings' Start and REU pages (pstart.s, preu.s), task switching (task.s, modules 95-99), the clipboard store (scrap.s, modules 100-104; clip.s), the print spooler (spool.s, modules 105-114, spoolring.inc, spoolput.inc, spooljob.inc; the desktop's spool.s), apprun.py. Scans: the assembler's warnings (none), unused imports over all of src/ (gush now too), budgets, buffers against their longest input, the overlay stub rule (every inline `jsr OvlCall` a tail call), plan stages in code and tests, the full desktop suite | (1) The desktop's indicator text buffer was one byte short for "printing 255/255" (totals grow while the queue never empties). (2) Unused imports: load.s SysFindFile (left from the clipboard's FindFile change), 19 in gush. (3) spool.s's header still described the spooler by plan part and the old T_ASCII record (no length byte); "part n" also in the spooler's and task tests' titles. (4) TaskCheck's comment did not name the spooler's request bit. (5) d12 had failed since "open in new task" joined the context menu (89f7376): it clicked paste for info. (6) d16 failed about every other run: it waited a fixed 5 s for the desktop, and its call stub could be overwritten by the desktop's own start | (1) 17 bytes; (2) removed (the binaries the same); (3) the header rewritten by function, the titles without parts (hibshared.inc's "part 1" is the file's part: kept); (4) fixed; (5) the items' places; (6) it waits for the desktop's appMain and calls again until a marker shows the routine ran (14 of 15 runs pass, was about half). New asserts: the playback's state areas in bank 27 apart and below the ring | Budgets: kernal modules 22 (1 free), 102 (2), 61, 90 (3), 69, 9 (4); KEXT 3; the desktop core 175, overlay 5 450. spool= is read as its first and fourth characters without looking for the line's end (a short value takes the next line's character: harmless: module 105 takes digits only and clamps the size; SETTINGS.INI lines start with letters). Stack depth of a print call waiting on a full queue: SpoolEnt, modules 107, 112, 109, 113, 110, 111 and the driver: not measured on the U64. d16 still fails rarely. Not re-read: the kernal outside the files named, gush beyond its imports, tools/dev/video |
 
 ## For the user, at the computer
+
+**Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
+office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for
+the 1 MHz items; VICE regression b22 and the U64 colour PDF test passed):
+
+1. Speed at 1 MHz (#12): clicks in the file list, opening folders, menus,
+   dialogs, the file box; anything still slow, noted for the speed sweep.
+2. Double click at 1 MHz (#7), geoPaint's scroll tool (#5), the pointer at
+   the screen's edges on fast moves (#4), at 1 and 64 MHz: still fine.
+3. File box drive letters with an empty list (#3): MegaPatch geoWrite or
+   geoPublish on the apps DNP, a drive without its documents.
+4. Menus everywhere (drawn from module 133 now): desktop, geoWrite,
+   geoPaint, geoPublish; separators, frames, sub-menus.
+5. Year 2000: geoPublish's "Created on" date, Calendar 1.0 and 1.2,
+   geoLaser's and geoPubLaser's dates; `y2k=off` in [system] gives 19xx
+   back; the files on disk unchanged.
+6. Fonts and desk accessories from a parent folder: a program in a
+   subfolder (Publishing/MegaPatch versio/) finds fonts one level up.
+7. Colour in GU PDF: the juggler (`Graphics/Samples/BSW JUG COL`) with its
+   backgrounds and no black band at the bottom (Bruce's report); a black
+   and white geoPaint picture as before; a geoWrite page; GU PDF Letter;
+   no `gupdf.tmp` left in GEOULTRA/print.
+8. Printing on the Ultimate's printer (GU Epson FX-80, GU Commodore MPS)
+   still as before (the drivers unchanged, the kernal's file engine not).
 
 To do (updated 2026-11-13 evening), on the U64 with the cartridge from
 `/SD/idi8b/geoultra/` (drive C is the apps DNP, 8 MB). The whole list
