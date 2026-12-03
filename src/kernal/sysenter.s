@@ -233,7 +233,9 @@ BorrowOk:                       ; (Y not needed after: Slot works from
 ; so: it fails (FE_NOT_SUPPORTED) and the dispatcher puts the caller's
 ; drive back. First: a function that may write on the Ultimate and was
 ; given a plain Ultimate path (uTouch, module 88) drops the image's copy
-; in the REU (it may have changed or replaced that very file).
+; in the REU (it may have changed or replaced that very file). Called
+; through HideQ (sysdrive.s), which skips the call when none of this
+; applies: keep the two in step.
 HideE:  lda #SYSDRV_BANK          ; (/f shown in this call: E's bank again
         sta sysShow             ; for everything after; module 125)
         lda uTouch

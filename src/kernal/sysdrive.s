@@ -28,6 +28,7 @@
         .export SysFTypes, SysFindFile, AppGate, RefusedMsg, turboWant, turboNow
         .export AppFTypes, ftStart, ftAll, ftLeft
         .export sysName, sysActive, sysType, sysCurType, sysBase, sysFlags
+        .export HideQ
         .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive
         .export imgFlags, imgBank, imgType, imgTracks, uTouch, autoIdx
         .export fontsOn, sysShow
@@ -104,6 +105,23 @@ uTouch:         .byte 0         ; module 88: a plain Ultimate path was
                                 ; resolved in this call (module 81 clears it)
 
         .segment "CODE"
+
+; HideQ (the file engine's end, module 22): module 81's HideE only when
+; it has work: a plain Ultimate path resolved (uTouch) or drive E or a
+; disk image shown (sysActive bit 6); else only sysShow back to E's bank,
+; as HideE does. Resident, so that a directory listing does not fetch
+; module 81 and 22 again per entry (issue #12, speed sweep step 2: 2 of
+; 14 module loads per entry). Keep in step with HideE (sysenter.s).
+; Destroys A, X, Y (as HideE).
+HideQ:  lda uTouch
+        bne @full
+        bit sysActive
+        bvs @full
+        lda #SYSDRV_BANK
+        sta sysShow
+        rts
+@full:  jsr OvlCall             ; (module 81 HideE)
+        .byte 81, 12
 
 ; Resident: survive nested overlay calls (overlay.s).
 sysActive:      .byte 0         ; $80: the current slot shows drive E ($C0:
