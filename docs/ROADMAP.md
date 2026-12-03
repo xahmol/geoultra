@@ -23,6 +23,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Colour in GU PDF: geoPaint pictures printed with their ink and background colours (in geoPaint's colour mode)
 - Text clipped at the margins (geoPublish columns) ([#1](https://github.com/xahmol/geoultra/issues/1))
 - The repository can be cloned on Windows ([#2](https://github.com/xahmol/geoultra/issues/2))
+- A USB stick in the Ultimate's internal port (`/USB2`) found and shown ([#14](https://github.com/xahmol/geoultra/issues/14))
 
 ## In progress
 
@@ -39,6 +40,7 @@ C64 Ultimate):
 - `ifconfig` in gush: WiFi on the Ultimate II+L as well ([#6](https://github.com/xahmol/geoultra/issues/6))
 - Validate for a disk from the desktop ([#11](https://github.com/xahmol/geoultra/issues/11))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
+- All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed
 
 After 1.0:

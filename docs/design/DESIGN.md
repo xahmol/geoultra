@@ -409,6 +409,18 @@ LineOp's whole cards in a tight loop (FullCards), a menu drawn in module
 133: a click in the list 25 -> 15 frames (U64 with turbo off: 0.55 ->
 0.33 s); the user: "spectacularly faster at 1 MHz". BitmapClip and
 BitOtherClip moved to module 135 for the room (72 bytes free in CODE).
+**The Ultimate's devices** (issue #14, a tester on Discord, 2026-12-03):
+the Ultimate names a USB stick after its port, so a stick in the U64's
+internal port is /USB2, which GeoUltra did not know (tables of usb0,
+usb1, sd). Beta 2: usb2 added to the tables (mount.s FindHome with
+DEV_N, enginepath.s and engineult.s Tops, the desktop's sidebar code
+'2', gush's drive slots 9). Planned (the user, 2026-12-03, before 1.0):
+the devices from the root listing, as the UCI library's uii_scan_media
+reads it: the file engine takes any first part that is not a GEOS
+drive letter as a device; the sidebar and gush keep a name per line
+instead of a one-character code; the home searched USB*, SD, then
+others (never Temp; Flash and network links to decide); the cold
+start's search moved out of INIT (full) into a module.
 **Speed sweep, step 2** (2026-12-03): tools/dev/profile.py measures any
 action (frameCount until MainLoop idles): the file menu 40-56 -> 37
 frames (VerticalLine's address once per card); a drive's list 89-180
