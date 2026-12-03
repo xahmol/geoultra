@@ -503,7 +503,13 @@ DbGetFiles:
         jsr GfFind
         lda gfFound
         bne :+
-        rts
+        lda gfDrvOn             ; nothing listed: with drive letters the
+        beq @none               ; press routine still, for them (no row to
+        lda #<GfPress           ; select or draw; GfPress ignores presses
+        sta otherPressVec       ; below gfFound). Without it the letters
+        lda #>GfPress           ; were drawn but dead, and Cancel the only
+        sta otherPressVec+1     ; way out (issue #3)
+@none:  rts
 :       cmp #GF_ROWS + 1
         bcs @arrows
         lda gfDirs              ; with folders the list can grow: arrows

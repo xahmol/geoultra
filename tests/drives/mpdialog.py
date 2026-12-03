@@ -6,7 +6,10 @@ skipped when missing) holds geoWrite 2.1 patched for MegaPatch 3: its
 "Open" dialog uses DBGETFILES | DBSETDRVICON ($50). GeoUltra takes it as a
 plain DBGETFILES (found 2026-11-13: the dialog stopped after its texts,
 geoWrite and geoPaint hung at Open). geoWrite is started in the folder
-Writing (SetCurDir), "Open" clicked: the list must show "..". Screens:
+Writing (SetCurDir), "Open" clicked: the list must show "..". Letter A:
+the dialog ends, geoWrite opens it again on drive A, where it finds no
+documents; letter B in that empty list must still work (issue #3: with
+no files the letters were drawn but did not react). Screens:
 build/harness/mpdialog-N.png.
 Usage: tests/drives/mpdialog.py
 """
@@ -122,6 +125,12 @@ def main():
         check(2, "letter A: the dialog ends with $88, geoWrite switches to drive A itself and "
               "opens its box again", v.mem_get(0x8489, 0x8489)[0] == 8,
               "curDrive %d" % v.mem_get(0x8489, 0x8489)[0])
+        found = v.mem_get(label("gfFound"), label("gfFound"))[0]
+        check(3, "drive A: no geoWrite documents (an empty list)", found == 0, "gfFound %d" % found)
+        click(88, 116)                          # letter B in the empty list
+        wait(8)
+        check(4, "letter B with an empty list: the dialog ends, drive B (#3)",
+              v.mem_get(0x8489, 0x8489)[0] == 9, "curDrive %d" % v.mem_get(0x8489, 0x8489)[0])
     finally:
         v.quit()
         proc.kill()
