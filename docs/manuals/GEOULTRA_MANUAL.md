@@ -813,7 +813,7 @@ GeoUltra has four printer drivers of its own on drive E:
 | ------- | ------------------------------- |
 | **GU Epson FX-80** (the default) | the Ultimate's printer emulation in Epson FX-80 mode, or a real Epson-compatible printer on the serial bus; the Ultimate saves the pages as PNG pictures |
 | **GU Commodore MPS** | the emulation in Commodore MPS mode, or a real MPS printer |
-| **GU PDF A4**, **GU PDF Letter** | a PDF file on the stick: `GEOULTRA/print/<program>-YYYYMMDD-HHMMSS.pdf`, one page picture per page |
+| **GU PDF A4**, **GU PDF Letter** | a PDF file on the stick: `GEOULTRA/print/<program>-YYYYMMDD-HHMMSS.pdf`, one page picture per page, in colour where the program gives colours |
 
 Choose the printer on Settings' Printing page, or open (double-click) a
 printer driver in the desktop, also one of your own GEOS printer
@@ -822,6 +822,14 @@ printer now"). Programs find the driver on their own drive or on drive
 E. For the first two, the Ultimate's printer emulation must be set to
 the same mode (the Ultimate's menu, Printer settings; `geoultra64.cfg`
 sets Epson FX-80 on device 4).
+
+**Colour in GU PDF:** a page gets the C64's colours as the program
+passes them to the printer: each 8 x 8 card's background colour behind
+it and its ink colour for the dots, in the Ultimate 64's palette, so the
+PDF looks like the screen. geoPaint passes its colours only in its
+colour mode: if a picture prints in black and white, choose "color off"
+in geoPaint's options menu (it then reads "color on") and print again.
+Pages and programs without colour print black on white as before.
 
 The **timing** row on the Printing page: **fast** sends to the printer
 faster than the serial bus standard allows. The Ultimate's emulation
@@ -912,9 +920,10 @@ them when a document uses them.
   switch counts from the next start, and a program builds its font menu
   when it starts: a program still running in the kept session shows its
   old menu until you start it again.
-- **Fonts in a folder's root:** on a native drive (DNP), a program in a
-  folder also gets the fonts of the drive's root folder, after the
-  folder's own.
+- **Fonts in the folders above:** on a native drive (DNP), a program in
+  a folder also gets the fonts (and desk accessories) of every folder
+  above it up to the drive's root, after the folder's own: a program in
+  `Publishing/Old version/` finds the fonts in `Publishing/`.
 - **Filling it on a PC:** with geosdisk (docs/manuals/TOOLS_MANUAL.md).
 
 # Serial numbers
@@ -1151,6 +1160,7 @@ them on a PC while GeoUltra is not running):
 start=gush           (gush instead of the desktop)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
+y2k=off              (no year-2000 correction, see "Limits"; on without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 legacy=1024          (the REU older applications see per task, KB: 512-4096; default 512)
@@ -1187,8 +1197,17 @@ geoWrite=58B5        (an application's own serial, by its class)
 - **Not every GEOS application runs.** See "What was tested".
   Applications that check for an original disk (copy protection on the
   disk itself) need the bypass, which is off by default.
-- **geoPublish**: the copy tried showed a garbled screen, the same on
-  genuine GEOS 2.0, so that copy is damaged; another copy is untested.
+- **geoPublish** runs and prints (tested with the copy supplied with the
+  C64 Ultimate). Versions of programs patched for MegaPatch 3 or made
+  for Wheels can need those systems' own additions, which GeoUltra does
+  not have yet (GitHub issue #13); use the original version.
+- **The year 2000:** GEOS keeps the year in two digits, and Berkeley's
+  programs add 1900 to it. GeoUltra corrects this in memory when geoWrite,
+  geoMerge, geoPublish, geoLaser or geoPubLaser start, and the century of
+  the Calendar desk accessory (versions 1.0 and 1.2), so they show 2026,
+  not 1926; the files on disk are not changed. As with Werner Weicht's Y2K
+  patches, such a program then shows an old file's 1988 as 2088.
+  `y2k=off` in `[system]` of SETTINGS.INI switches the correction off.
 - **BASIC programs** must load between $0801 and $9FFF to start from a
   GeoUltra drive (see "BASIC programs").
 - Folders with more than 384 entries are shown in the order on disk; a
