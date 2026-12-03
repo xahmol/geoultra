@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """GeoUltra's printer drivers on the U64 with the Ultimate's own IEC
 printer, and GU PDF A4 into GEOULTRA/print (docs/design/DESIGN.md "Printing";
-the PDF read back with mutool and taken away again): a test page through GU Epson FX-80
+the PDF read back with mutool and taken away again; in colour since
+2026-12-02: the page's paper and ink images checked byte for byte, the
+16 colours drawn, gupdf.tmp gone): a test page through GU Epson FX-80
 (the printer's Epson emulation, colour PNG) and GU Commodore MPS (its
 Commodore emulation, black and white PNG), each loaded from drive E and
 printed from the desktop through the spooler (recorded a band at a time,
@@ -21,6 +23,7 @@ import os
 import sys
 import time
 import urllib.parse
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
@@ -215,7 +218,7 @@ def main():
         except ftplib.error_perm:
             old = set()
         f.quit()
-        img, _ = page(640, 94, "GU PDF A4 on the Ultimate", False)
+        img, cols = page(640, 94, "GU PDF A4 in colour", True)
         u.write(NAME, b"GU PDF A4\0")
         x = run(r(0x0E, NAME) + [0xA9, 0, 0x85, 0x02] + jsr(jt["GetFile"]))
         check("GU PDF A4: loaded from drive E", x == 0, "X=%02X" % x)
@@ -224,7 +227,8 @@ def main():
         check("GU PDF A4: StartPrint", x == 0, "X=%02X" % x)
         for band in range(img.height // 8):
             u.write(BAND, cards(img, band))
-            run(r(0x02, BAND) + r(0x04, WORK) + r(0x06, 0) + jsr(0x7906))
+            u.write(COLR, cols[band])
+            run(r(0x02, BAND) + r(0x04, WORK) + r(0x06, COLR) + jsr(0x7906))
         x = run(r(0x02, BAND) + r(0x04, WORK) + jsr(0x7909))
         check("GU PDF A4: StopPrint", x == 0, "X=%02X" % x)
         new = []
@@ -233,22 +237,46 @@ def main():
             time.sleep(10)
             f = ftp()
             try:
-                new = sorted(set(f.nlst(HOME + "print")) - old)
+                names = f.nlst(HOME + "print")
             except ftplib.error_perm:
-                new = []
+                names = []
             f.quit()
+            if any(n.lower().endswith("gupdf.tmp") for n in names):
+                new = []                                # (the page's end still running)
+            else:
+                new = sorted(n for n in set(names) - old if n.lower().endswith(".pdf"))
         time.sleep(15)
         check("GU PDF A4: a PDF in GEOULTRA/print", len(new) == 1, new)
         if new:
             local = os.path.join(shots, "u64-" + new[0].split("/")[-1])
             data = get(new[0] if new[0].startswith("/") else HOME + "print/" + new[0])
             open(local, "wb").write(data or b"")
-            import subprocess
             r2 = subprocess.run(["mutool", "info", local], capture_output=True)
             check("GU PDF A4: mutool reads it, one page, no repair",
                   r2.returncode == 0 and b"Pages: 1" in r2.stdout and b"repair" not in r2.stderr,
                   r2.stderr[:200])
             print("  " + local)
+            pap = subprocess.run(["mutool", "show", "-b", local, "4"], capture_output=True).stdout
+            pwant = b"".join(bytes(b & 15 for b in band) for band in cols)
+            check("GU PDF A4: the paper image, the cards' backgrounds (7520 bytes)", pap == pwant,
+                  "%d bytes, %d differ" % (len(pap), sum(1 for a, b in zip(pap, pwant) if a != b)))
+            col = subprocess.run(["mutool", "show", "-b", local, "5"], capture_output=True).stdout
+            want = b"".join(bytes(b >> 4 for b in band) for band in cols)
+            check("GU PDF A4: the ink image, the cards' inks (7520 bytes)", col == want,
+                  "%d bytes, %d differ" % (len(col), sum(1 for a, b in zip(col, want) if a != b)))
+            png = local[:-4] + ".png"
+            subprocess.run(["mutool", "draw", "-q", "-r", "100", "-o", png, local, "1"], capture_output=True)
+            seen = set(Image.open(png).convert("RGB").getdata())
+            pal = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189), (139, 63, 150),
+                   (85, 160, 73), (64, 49, 141), (191, 206, 114), (139, 84, 41), (87, 66, 0),
+                   (184, 105, 98), (80, 80, 80), (120, 120, 120), (148, 224, 137), (120, 105, 196),
+                   (159, 159, 159)]
+            check("GU PDF A4: the 16 bars in their colours", set(pal) <= seen, sorted(set(pal) - seen))
+            f = ftp()
+            tmp = [n for n in f.nlst(HOME + "print") if n.lower().endswith("gupdf.tmp")]
+            f.quit()
+            check("GU PDF A4: gupdf.tmp deleted", tmp == [], tmp)
+            print("  " + png)
             put(new[0] if new[0].startswith("/") else HOME + "print/" + new[0], None)
 
     before = config(CFG)

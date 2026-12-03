@@ -266,7 +266,9 @@ OvPageEnd:
         lda pGot
         beq @ret                ; (X = 0: all copied)
         jsr OpenPdf             ; the piece at the PDF's end
-        bne @ret
+        beq :+
+        jmp Close               ; (a failed SEEK leaves it open: closed,
+:                               ; the first error kept)
         lda #U_WRITE
         jsr UBegin
         lda pGot
@@ -327,7 +329,8 @@ OpenTmp:
 
 ; OpenPdf: the PDF (its path's last part, r1 at the call) opened for
 ; writing and set to its length + pDone (r0, r2L at the call). X = 0 or
-; the error, Z set when none.
+; the error, Z set when none; with an error the caller closes (the open
+; may have worked and the SEEK failed).
 OpenPdf:
         lda #U_OPEN
         jsr UBegin
