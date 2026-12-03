@@ -284,7 +284,9 @@ homeTries:      .byte 0
 ; --- Home folder ------------------------------------------------------------
 
 ; FindHome: the current directory becomes the GEOULTRA folder on /USB0,
-; /USB1 or /SD (the first found); without one it is created, with an
+; /USB1, /USB2 or /SD (the first found; the Ultimate names a USB drive
+; by its port, so a stick in the U64's third port is /USB2: a tester
+; on Discord, 2026-12-03); without one it is created, with an
 ; empty MOUNTS.INI, on the first of them present. C set when neither.
 ; At power-on the Ultimate's USB stick appears seconds after the C64
 ; starts (tested on the U64: the SD card was there, /USB0 not yet, and a
@@ -303,7 +305,7 @@ FindHome:
         beq @found
         ldx drive
         inx
-        cpx #3
+        cpx #DEV_N
         bne @try
         dec homeTries
         beq @none
@@ -324,7 +326,7 @@ FindHome:
         beq @create
         ldx drive
         inx
-        cpx #3
+        cpx #DEV_N
         bne @make
         sec
         rts
@@ -347,7 +349,8 @@ FindHome:
 @fail:  sec
         rts
 
-; HomePath / DevicePath: X = 0-2 -> path = "/USB0/GEOULTRA" or "/USB0/".
+; HomePath / DevicePath: X = 0 to DEV_N - 1 -> path = "/USB0/GEOULTRA"
+; or "/USB0/".
 HomePath:
         jsr DevicePath
         ldy #0
@@ -374,9 +377,9 @@ DevicePath:
         stx pathLen
         rts
 
-devOffset:      .byte 0, 7, 14
-devices:        .byte "/USB0/", 0, "/USB1/", 0, "/SD/", 0, 0, 0
-homeName:       .byte "GEOULTRA", 0
+DEV_N           = 4             ; the devices searched, in this order
+devOffset:      .byte 0, 7, 14, 21
+devices:        .byte "/USB0/", 0, "/USB1/", 0, "/USB2/", 0, "/SD/", 0
 listName:       .byte "MOUNTS.INI", 0
 newList:        .byte "[drives]", 13, 10
 NEW_LIST_LEN    = * - newList
@@ -1318,6 +1321,11 @@ Enter:  lda drive
         lda nextBank
         sta LOG+$16,x
         rts
+
+; homeName in KCODE: INIT is full (the cold start still reads it there).
+        .segment "KCODE"
+homeName:       .byte "GEOULTRA", 0
+        .segment "INIT"
 
 ; StashHome: the home folder's path with a trailing "/" ("/USB0/GEOULTRA/",
 ; device in drive) to REU $01:0300, for the write-back's backups.

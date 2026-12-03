@@ -307,13 +307,9 @@ Ultimate:
         ldy #1
 @ch:    lda Tops,x
         beq @endT
-        lda fePath,y            ; (either case: FAT's names are not exact)
-        cmp #'A'
-        bcc :+
-        cmp #'Z' + 1
-        bcs :+
-        ora #$20
-:       cmp Tops,x
+        lda fePath,y            ; (either case: FAT's names are not exact;
+        ora #$20                ; digits, "/" and 0 cannot match a letter
+        cmp Tops,x              ; by it: Tops holds letters and digits)
         bne @skipT
         inx
         iny
@@ -367,6 +363,6 @@ ImgProbe:
         jsr OvlCall
         .byte 88, 0
 
-Tops:   .byte "usb0", 0, "usb1", 0, "sd", 0, 0
+Tops:   .byte "usb0", 0, "usb1", 0, "usb2", 0, "sd", 0, 0
 
         .endscope

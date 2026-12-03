@@ -1432,7 +1432,7 @@ EntryPath:
 
 ; SideTarget: C clear when the pointer is over a sidebar drive or
 ; favourite line (one list: the sidebar shown), dropPath then its path:
-; "/a" ... "/e", "/usb0", "/usb1", "/sd", or the favourite's folder. A
+; "/a" ... "/e", "/usb0", "/usb1", "/usb2", "/sd", or the favourite's folder. A
 ; recent document's line is no target. The lines as desktop.s's Press
 ; finds them (sideTops, sideLetters).
 SideTarget:
@@ -1447,6 +1447,9 @@ SideTarget:
         beq @root
         ldx #RootUsb1 - Roots
         cmp #'1'
+        beq @root
+        ldx #RootUsb2 - Roots
+        cmp #'2'
         beq @root
         ldx #RootUsb0 - Roots
         cmp #'0'
@@ -1591,6 +1594,7 @@ Flip:   tax
 Roots:
 RootUsb0:       .byte "/usb0", 0
 RootUsb1:       .byte "/usb1", 0
+RootUsb2:       .byte "/usb2", 0
 RootSd:         .byte "/sd", 0
 
 ; Far: C set when A (a signed difference) is DRAG_MIN or more away.

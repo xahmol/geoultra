@@ -1,5 +1,5 @@
 ; gush: switching drives as on DOS (user, 2026-11-06): a line of just
-; "b:" (a-e, usb0, usb1, sd; either case) goes back to the folder gush
+; "b:" (a-e, usb0, usb1, usb2, sd; either case) goes back to the folder gush
 ; was last in on that drive, its root the first time or when that folder
 ; is gone. Every successful cd keeps the folder for its drive (Remember);
 ; the folders live in the application's REU bank 1 after the history
@@ -15,7 +15,7 @@ StashRAM        = $C2C8         ; GEOS jump table
 FetchRAM        = $C2CB
 DRV_BANK        = 1             ; (edit.s: the history at $0000-$7FFF)
 DRV_PAGE        = $80           ; slot n at page DRV_PAGE + n
-SLOTS           = 8
+SLOTS           = 9
 
         .segment "ZEROPAGE"
 
@@ -179,8 +179,8 @@ Ram:    sta r2L
         rts
 
 Names:  .byte "a", 0, "b", 0, "c", 0, "d", 0, "e", 0
-        .byte "usb0", 0, "usb1", 0, "sd", 0
-NameAt: .byte 0, 2, 4, 6, 8, 10, 15, 20
+        .byte "usb0", 0, "usb1", 0, "usb2", 0, "sd", 0
+NameAt: .byte 0, 2, 4, 6, 8, 10, 15, 20, 25
 
         .segment "DATA"
 

@@ -467,7 +467,7 @@ Sidebar:
         jmp Ultimate
 
 ; OpenCode: openCode = the sidebar code of the drive or Ultimate root
-; the list is in ('a'-'e', '0', '1', 's'; 0 at "/"), for its arrow.
+; the list is in ('a'-'e', '0', '1', '2', 's'; 0 at "/"), for its arrow.
 OpenCode:
         lda #0
         sta openCode
@@ -477,7 +477,7 @@ OpenCode:
         beq @set                ; "/b" or "/b/...": the letter
         cpx #'/'
         beq @set
-        cmp #'u'                ; "/usb0", "/usb1": the digit
+        cmp #'u'                ; "/usb0" to "/usb2": the digit
         bne :+
         lda path + 4
         bne @set
@@ -488,7 +488,7 @@ OpenCode:
 
 ; Ultimate: "ULTIMATE" and a line for each of the Ultimate's roots that
 ; is there (the root listing's Ultimate folders: none without a Command
-; Interface); its sidebar code '0' (usb0), '1' (usb1), 's' (sd), for
+; Interface); its sidebar code '0' (usb0), '1' (usb1), '2' (usb2), 's' (sd), for
 ; Drive (open.s).
 Ultimate:
         lda #<rootPath

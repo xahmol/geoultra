@@ -159,8 +159,10 @@ To install:
    disk images" below), its documents open in your geoWrite 2.1.
 
 That is all. At the first start GeoUltra makes its home folder
-`GEOULTRA` on the first of `/USB0`, `/USB1` and `/SD` it finds, with
-an empty list of disk images to mount.
+`GEOULTRA` on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` it finds, with
+an empty list of disk images to mount. The Ultimate names a USB stick
+after the port it is in: a stick in the Ultimate 64's internal
+port is `/USB2`.
 
 ## Starting
 
@@ -193,7 +195,7 @@ REU, then the desktop. Keys held while it starts:
 *A folder on the Ultimate: disk images with the mount icon at the right end of their lines.*
 
 The desktop's sidebar lists the drives A-E and the Ultimate's own
-roots (usb0, usb1, sd). To put a disk image on a drive:
+roots (usb0, usb1, usb2, sd). To put a disk image on a drive:
 
 1. Click **usb0** (or wherever your images are) in the sidebar and
    find the image.
@@ -569,7 +571,7 @@ drivers. It cannot be written to.
 **Where GeoUltra keeps what.** Its home folder `GEOULTRA` (settings,
 mount list, hibernated session, the backup copies of images, the PDF
 and PostScript prints in `GEOULTRA/print`; see "Files on the stick")
-is on the first of `/USB0`, `/USB1` and `/SD` (the SD card: Ultimate 64
+is on the first of `/USB0`, `/USB1`, `/USB2` and `/SD` (the SD card: Ultimate 64
 and C64 Ultimate) that **already has one**. Only when none has one does
 GeoUltra create it, on the first of the three that is present. Disk
 images can be on any of them; a mounted image's changes are written
@@ -634,7 +636,7 @@ mounting it.
 | A-D: D81 | a 1581 disk image | start and open | 1581 partitions act as folders | yes |
 | A-D: DNP | a native (CMD) disk image (up to 16 MB as a format; the REU holds about 10 MB for all mounted drives together) | start and open | yes, nested | yes |
 | E | GeoUltra's system drive in the cartridge | start | yes | no |
-| usb0, usb1, sd | the Ultimate's own file system | **not** started or opened | yes | yes |
+| usb0, usb1, usb2, sd | the Ultimate's own file system | **not** started or opened | yes | yes |
 
 In practice:
 
@@ -1055,7 +1057,7 @@ in its folder; a line's first word also from gush's commands. Pressing
 | --- | --- |
 | `/a` ... `/d` | GEOS drives A-D (their folders and 1581 partitions) |
 | `/e` | the system drive, read-only (`/e/bin`: external commands) |
-| `/usb0`, `/usb1`, `/sd` | the Ultimate's file system |
+| `/usb0`, `/usb1`, `/usb2`, `/sd` | the Ultimate's file system |
 | `/` | the list of the above |
 
 Relative paths, `.` and `..` work as usual. A drive's name and a colon
@@ -1135,7 +1137,7 @@ Your own external commands go into `GEOULTRA/bin`
 
 # Files on the stick
 
-GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1` or `/SD`, the
+GeoUltra's home folder `GEOULTRA` (on `/USB0`, `/USB1`, `/USB2` or `/SD`, the
 first found):
 
 | File or folder | |

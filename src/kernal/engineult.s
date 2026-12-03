@@ -452,8 +452,8 @@ OvRoot: ldx feH + H_BLKT
         jmp Give
         .assert fePath = fileHeader, error, "OvRoot: the name in fePath"
 
-Tops:   .byte "usb0", 0, "usb1", 0, "sd", 0
-TopAt:  .byte 1, 6, 11, 0       ; (each name's place in Tops, plus one)
+Tops:   .byte "usb0", 0, "usb1", 0, "usb2", 0, "sd", 0
+TopAt:  .byte 1, 6, 11, 16, 0   ; (each name's place in Tops, plus one)
 
         .endscope
 
