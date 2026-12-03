@@ -6,6 +6,13 @@
 ; Commodore 1351 Mouse User's Manual (pot value difference over 7 bits,
 ; bit 0 noise discarded). Adapted: own code, GEOS variables and limits.
 ;
+; The movement's direction goes to inputData+0 as a joystick's (0 = right,
+; counter-clockwise to 7 = down and right, $FF = none), with INPUT_BIT when
+; it changes: geoPaint's scroll tool reads it through inputVector (HG2G
+; chapter 10, "Input Driver": mouse drivers convert a moving mouse to a
+; direction). Without it inputData stayed 0, "right", and geoPaint
+; scrolled to the right at once (issue #5).
+;
 ; The left button is GEOS's (mouseData, pressFlag). The right button
 ; (the 1351's "up" line, port bit 0) goes only to GeoUltra's guMouse2
 ; ($C0E6, info.s): GEOS applications see nothing new; GeoUltra's desktop
@@ -26,7 +33,7 @@ oldX:   .byte 0
 oldY:   .byte 0
 dOld:   .byte 0
 dNew:   .byte 0
-moved:  .byte 0
+dir:    .byte 0                         ; the direction's index: 4 + 3 * x + y
 lastBtn:.byte $80                       ; last button state read from the port
 lastBtn2:.byte $80                      ; the right button's (bit 7 clear: held)
 
@@ -41,6 +48,8 @@ DrvInit:
         sta pressFlag
         lda #$80
         sta mouseData
+        lda #$FF                        ; no direction
+        sta inputData
         lda cia1DdrA
         ora #$C0
         sta cia1DdrA
@@ -56,15 +65,23 @@ DrvSlow:
 DrvUpdate:
         lda #PORT1_POTS
         sta cia1PortA
-        lda #0
-        sta moved
+        lda #4                          ; (no movement: the middle)
+        sta dir
         lda sidPotX
         ldy oldX
         jsr Delta
         sty oldX
         cmp #0
         beq @y
-        inc moved
+        pha                             ; dir +/- 3: right or left
+        lda #3
+        cpx #0
+        bpl :+
+        lda #<-3
+:       clc
+        adc dir
+        sta dir
+        pla
         clc
         adc mouseXPos
         sta mouseXPos
@@ -77,16 +94,33 @@ DrvUpdate:
         sty oldY
         cmp #0
         beq @button
-        inc moved
         sta dNew                        ; mouseYPos -= delta (pot Y grows
-        lda mouseYPos                   ; upwards); the kernal clamps
-        sec
+        cpx #0                          ; upwards)
+        bmi @down
+        inc dir                         ; up: dir + 1; past line 0 $FF,
+        lda mouseYPos                   ; which the kernal reads as off the
+        sec                             ; top (CheckMousePos: 228 and up)
         sbc dNew
-        sta mouseYPos
+        bcs @ySet
+        lda #$FF
+        bne @ySet
+@down:  dec dir                         ; down: dir - 1; an 8-bit carry or
+        lda mouseYPos                   ; 228 and up would read as off the
+        sec                             ; top: SC_PIX_HEIGHT instead, off
+        sbc dNew                        ; the bottom (issue #4: a fast move
+        bcs @bottom                     ; down from near the bottom put the
+        cmp #228                        ; pointer at the top)
+        bcc @ySet
+@bottom:
+        lda #SC_PIX_HEIGHT
+@ySet:  sta mouseYPos
 
 @button:
-        lda moved
+        ldx dir                         ; the direction, INPUT_BIT when it
+        lda DirTab,x                    ; changed
+        cmp inputData
         beq @fire
+        sta inputData
         lda pressFlag
         ora #INPUT_BIT
         sta pressFlag
@@ -117,6 +151,11 @@ DrvUpdate:
         ora #MOUSE_BIT
         sta pressFlag
 @end:   rts
+
+; dir (4 + 3 * x + y, x and y -1, 0 or 1; y 1 = up) to a joystick direction.
+DirTab: .byte 5, 4, 3                   ; left: down, -, up
+        .byte 6, $FF, 2                 ; none: down, -, up
+        .byte 7, 0, 1                   ; right: down, -, up
 
 ; Right: the port's bit 0 (A, low: the right button held) into
 ; guMouse2: bit 7 its state; at a press bit 6 set as well (cleared by
