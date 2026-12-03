@@ -409,6 +409,17 @@ LineOp's whole cards in a tight loop (FullCards), a menu drawn in module
 133: a click in the list 25 -> 15 frames (U64 with turbo off: 0.55 ->
 0.33 s); the user: "spectacularly faster at 1 MHz". BitmapClip and
 BitOtherClip moved to module 135 for the room (72 bytes free in CODE).
+**Speed sweep, step 2** (2026-12-03): tools/dev/profile.py measures any
+action (frameCount until MainLoop idles): the file menu 40-56 -> 37
+frames (VerticalLine's address once per card); a drive's list 89-180
+frames, of which overlay loads 10-14%: drive A's list cost 453 module
+loads (module 22 the file engine 165, 81 85, 28 50, 55 49). Tried and
+dropped: leaving the called module in the slot after OvlCall when the
+stub and its caller are resident ("System error near $9EDB"): a module
+that calls a resident routine with a plain jsr, which then calls another
+module, returns into the wrong module; safe only with the whole stack
+checked. Better candidates: fewer engine calls per list (a batch
+call), or the busiest pairs of modules merged.
 **A sample GeoUltra leaflet in geoPublish** (the user, 2026-11-28: only
 after all other work for 1.0 is done): generated on the PC, not laid out
 by hand. The geoPublish document format is not described publicly; plan:
