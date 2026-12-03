@@ -66,12 +66,15 @@ class U64:
     def ftp_put(self, src, path):
         subprocess.run(["curl", "-s", "-T", src, "ftp://%s%s" % (self.ip, path)], check=True)
 
-    def require_test_drives(self, letters="A"):
+    def require_test_drives(self, letters="A", images=None):
         """Stop the test unless each drive letter in LETTERS is mounted
         from the test folder (/USB0/GEOULTRA/test/): tests that write
         onto the drives MOUNTS.INI gives them must never write onto the
         user's own images (2026-11-25: with the samples D81 from the SD on
-        drive A, e3u64 and e4u64 copied their test files into it)."""
+        drive A, e3u64 and e4u64 copied their test files into it). IMAGES:
+        {letter: name} for a test that needs a particular test image there
+        (2026-12-03: gu64 ran with Annual2027.d81 on A, its cp of /a/GEOS
+        failed for want of that file)."""
         r = subprocess.run(["curl", "-s", "ftp://%s/USB0/GEOULTRA/MOUNTS.INI" % self.ip],
                            capture_output=True, timeout=30)
         mounts = {}
@@ -85,6 +88,10 @@ class U64:
                 raise SystemExit("stopped: drive %s is %r in MOUNTS.INI, not an image in "
                                  "/USB0/GEOULTRA/test/; this test writes onto it (set MOUNTS.INI's "
                                  "%s to a test copy first)" % (letter, path or "(none)", letter))
+            want = (images or {}).get(letter)
+            if want and path.lower() != ("/usb0/geoultra/test/" + want).lower():
+                raise SystemExit("stopped: drive %s is %r in MOUNTS.INI; this test needs "
+                                 "/USB0/GEOULTRA/test/%s there" % (letter, path, want))
 
     CART = "/configs/C64%20and%20Cartridge%20Settings/Cartridge"
 

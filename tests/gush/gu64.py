@@ -36,7 +36,8 @@ HOME = "/usb0/geoultra/test/gush"
 class GushU64:
     def __init__(self, crt):
         self.u = U64()
-        self.ok = True
+        self.u.require_test_drives("A", {"A": "GEOS64.D81"})   # (gush copied onto A,
+        self.ok = True                                          # its /a/GEOS used)
         self.lbl = labels()
         os.makedirs(OUT, exist_ok=True)
         # Old copies out and the new ones in through GeoUltra itself
