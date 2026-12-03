@@ -386,15 +386,15 @@ VerticalLine:
         sta kInv
         lda r3L
         sta kY
-@loop:  ldx kY
-        jsr GetScanLine
-        lda r4L
-        and #$F8
-        sta r7L
+@line:  ldx kY                  ; the address at the start and at each
+        jsr GetScanLine         ; card's first line (GetScanLine's own rows
+        lda r4L                 ; from 200 on as GEOS 2.0's); in a card the
+        and #$F8                ; next line is + 1 (issue #12: once per
+        sta r7L                 ; line cost much at 1 MHz)
         lda r4H
         sta r7H
         jsr AddR7
-        lda kY
+@loop:  lda kY
         and #7
         tax
         lda kPat
@@ -412,6 +412,11 @@ VerticalLine:
         cmp r3H
         beq @done
         inc kY
+        lda kY
+        and #7
+        beq @line
+        inc r5L                 ; (in the card: no carry)
+        inc r6L
         jmp @loop
 @done:
 @off:   rts
