@@ -21,7 +21,7 @@
         .export DefFaultVector, DefMouseVector
         .import Rectangle, FrameRectangle, InvertRectangle
         .import HorizontalLine, VerticalLine, SetPattern
-        .import UseSystemFont, PutString, frameCount, IconPress
+        .import UseSystemFont, PutString, frameCount, IconPress, OvlCall
 
 OFF_M_ATTRIBUTE = 6
 NO_ITEM         = 0
@@ -481,7 +481,18 @@ CopyMenuRect:
 
 ; Draw the current level on the foreground screen in the system font:
 ; white area, frame, item texts, separators; computes the item limits.
+; In overlay module 133 (once per menu drawn; the room went to the 1 MHz
+; text and line speed-ups). Its state lives in DATA: ItemText's text
+; calls may load module 132 (escape codes) in between.
 DrawMenu:
+        jsr OvlCall
+        .byte 133, 0
+
+        .segment "OVL133"
+
+        jmp DrawMenuOv
+
+DrawMenuOv:
         ldx #8
 @saveT: lda baselineOffset,x
         sta saveText,x
@@ -627,6 +638,8 @@ DrawMenu:
         lda savePattern+1
         sta curPattern+1
         rts
+
+        .segment "CODE"
 
 ; Print the text of item `item` and advance r11/r1H to the next item:
 ; horizontal 4 + text + 4 pixels, vertical 2 + (height + 1) + 2 lines;

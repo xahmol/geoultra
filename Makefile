@@ -49,6 +49,10 @@ REST    = http://$(ULTIP1)/v1
 CARTCFG = $(REST)/configs/C64%20and%20Cartridge%20Settings
 DEPLOYDIR ?= /SD/geoultra/
 
+# A recipe that fails removes its target (a failed ld65 once left a
+# kernal64.bin that make took as up to date; 2026-12-02).
+.DELETE_ON_ERROR:
+
 .PHONY: doctoc all docs samples release test-samples checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
@@ -736,6 +740,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d40.py
 	$(PYTHON) tests/desktop/d41.py
 	$(PYTHON) tests/desktop/d42.py
+	$(PYTHON) tests/desktop/d43.py
 	$(PYTHON) tests/spool/sp1.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py
@@ -745,6 +750,7 @@ test-desktop: all
 	$(PYTHON) tests/apps/geowrite.py
 	$(PYTHON) tests/apps/clipboard.py
 	$(PYTHON) tests/apps/pastepic.py
+	$(PYTHON) tests/apps/y2k.py
 
 test-desktop-u64: check-deploy all
 	$(PYTHON) tests/desktop/du64.py build/geoultra64.crt

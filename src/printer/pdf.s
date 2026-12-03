@@ -45,6 +45,8 @@ FE_READ         = 14
 FE_WRITE        = 15
 FE_HOME         = 26
 FE_SPOOL        = 33
+FE_PDFCOL       = 37            ; the colour image (enginepdf.s)
+COL_LEN         = 80 * 94       ; its bytes
 FO_READ         = 0
 FO_WRITE        = 1
 FO_APPEND       = 2
@@ -55,11 +57,11 @@ CARDS           = 80            ; GetDimensions
 ROWS            = 94
 LINES           = ROWS * 8      ; the image's rows (752)
 ROW_BYTES       = CARDS         ; 640 dots
-FLUSH_AT        = 1000          ; the buffer written from here; the
-DATA_AT         = 1010          ; scripts read to here (r1: 1920)
+FLUSH_AT        = 760           ; the buffer written from here; the
+DATA_AT         = 770           ; scripts read to here (r1: 1920; pdfdata.cfg)
 DATA_MAX        = 1920 - DATA_AT
 NAME_LEN        = 13            ; FE_SPOOL 5's name
-PATH_MAX        = 64
+PATH_MAX        = 56            ; ("/USB0/GEOULTRA/print/", 12, "-20YYMMDD-HHMMSS.pdf": 53)
 
 ; zero page (every entry may destroy r0-r15; kept over the file engine)
 wb              = r3            ; the buffer's next byte
@@ -145,7 +147,10 @@ PrintBuffer:
         lda r0H
         sta dat0+1
         jsr Begin
-        lda #FO_APPEND
+        jsr Full                ; (past the page: nothing)
+        bcs :+
+        jsr Band                ; (r2 the colours, before Open sets r2L)
+:       lda #FO_APPEND
         jsr Open
         bcs @err
         ldx #0
@@ -188,25 +193,67 @@ StopPrint:
         bcs @err
         lda #FO_APPEND
         jsr Open
-        bcs @err
+        bcc @blank
+@err:   rts
 @blank: jsr Full
         bcs @text
-        ldx #ROW_BYTES
+        lda lines               ; a blank band: no colour (FE_PDFCOL gets
+        and #7                  ; all 94 bands)
+        bne :+
+        sta r2L                 ; (A = 0: no colours)
+        sta r2H
+        jsr Band
+:       ldx #ROW_BYTES
         lda #0
 :       jsr Put
         dex
         bne :-
         jsr Line
         jmp @blank
-@text:  lda #2                  ; SStop
+@text:  lda #1                  ; the paper, then the ink (FE_PDFCOL 1, 2)
+        sta pass
+@pass:  lda pass                ; SStop, SStop2: an image ended, the next
+        clc                     ; begun; SStop3 (pass 3): the page's rest
+        adc #W_STOP - 1
         jsr Script
+        lda pass
+        cmp #3
+        beq @done
+        jsr End                 ; (closed: the kernal appends its bytes)
+        bcs @err2
+        jsr PathR1
+        lda pos                 ; at the file's end (r0, r2L)
+        sta r0L
+        lda pos+1
+        sta r0H
+        lda pos+2
+        sta r2L
+        lda pass
+        sta r2H
+        lda #FE_PDFCOL
+        jsr Fe
+        stx error
+        cpx #1
+        bcs @err2
+        lda r0L                 ; pos = the file's new length (the kernal's)
+        sta pos
+        lda r0H
+        sta pos+1
+        lda r2L
+        sta pos+2
+        lda #FO_APPEND
+        jsr Open
+        bcs @err2
+        inc pass
+        bne @pass               ; (always)
+@done:
         ldx #3                  ; the next update's /Prev
 :       lda vals + V_XREF,x
         sta vals + V_PREV,x
         dex
         bpl :-
         jmp End
-@err:   rts
+@err2:  rts
 
 ; Full: C set when the page has all its rows. Line: a row counted.
 Full:   lda lines+1
@@ -302,29 +349,31 @@ Data:   lda wb0
         pla
         rts
 
-; Script: script A (0 SFirst, 1 SImage, 2 SStop) written: its offset
-; from the file's first words (SFirst: 4).
-Script: asl a
+; Script: script A (W_*: SFirst, SImage, SStop, SStop2) written.
+Script: jsr At
+        jmp Emit
+
+; At: A/X = where the data file's script or text A (W_*, its word in the
+; file's table) is in the work area.
+At:     asl a
         tay
-        jsr Data
+        jsr Data                ; (keeps Y)
         sta tp
         stx tp+1
-        lda #4
-        ldx #0
-        dey
-        bmi @at
         lda (tp),y
-        dey
-        tax                     ; (high byte)
+        pha
+        iny
         lda (tp),y
-@at:    clc
+        tax
+        pla
+        clc
         adc tp
         pha
         txa
         adc tp+1
         tax
         pla
-        jmp Emit
+        rts
 
 ; Fe: the file engine (A function, Y handle, r0-r2), the driver's zero
 ; page kept. X = its error, A its A (FE_OPEN: the handle). The engine
@@ -352,7 +401,29 @@ Fe:     pha
         rts
 @go:    jmp (feVec)
 
-; Open: path opened, A the mode. Carry set and X the error.
+; Band: the band's ink colours to FE_PDFCOL (r2: PrintBuffer's, 0 none),
+; r4 the rows written before it. Errors are the page end's to report.
+Band:   lda r2L
+        sta r0L
+        lda r2H
+        sta r0H
+        jsr PathR1
+        lda lines               ; r4 = the rows written (the band: / 8; r4,
+        sta r4L                 ; dat, is set anew after it)
+        lda lines+1
+        sta r4H
+        lda #0
+        sta r2H
+        lda #FE_PDFCOL
+        jmp Fe
+
+; PathR1: r1 = path. Open: path opened, A the mode. Carry set and X the
+; error.
+PathR1: lda #<path
+        sta r1L
+        lda #>path
+        sta r1H
+        rts
 Open:   sta r2L
         lda #<path
         sta r0L
@@ -466,13 +537,13 @@ CodeHi: .byte >CObj, >CRef, >COnum, >CAt, >CEntry, >CNum, >CKids, >CSub, >CPage
 
 CObj:   jsr Obj
         jsr Num0
-        lda #<ObjText
-        ldx #>ObjText
+        lda #W_OBJ
+        jsr At
         bne Text                ; (always)
 CRef:   jsr Obj
         jsr Num0
-        lda #<RefText
-        ldx #>RefText
+        lda #W_REF
+        jsr At
 Text:   jsr PutText
         jmp EmitNext
 COnum:  jsr Obj
@@ -490,41 +561,40 @@ CAt:    tax                     ; vals + A = pos
 CEntry: jsr Val                 ; vals + A as 10 digits, " 00000 n "
         lda #10
         jsr Num
-        lda #<InUse
-        ldx #>InUse
+        lda #W_INUSE
+        jsr At
         bne Text                ; (always)
 CNum:   jsr Val
         jsr Num0
         jmp EmitNext
-CKids:  lda #0                  ; "5 0 R 8 0 R ..." (5 + 3k)
+CKids:  lda #0                  ; "7 0 R 12 0 R ..." (7 + 5k)
         sta kid
 @k:     lda kid
         asl a
+        asl a
         adc kid
-        adc #5
+        adc #7
         jsr Small
         jsr Num0
-        lda #<RefText
-        ldx #>RefText
+        lda #W_REF
+        jsr At
         jsr PutText
         inc kid
         lda kid
         cmp pages
         bcc @k
         jmp EmitNext
-CSub:   ldx pages               ; Subs + A within the script: + 2 for an
-        cpx #2                  ; update (the second page on)
+CSub:   ldx pages               ; the data file's text A (W_*), the next one
+        cpx #2                  ; for an update (the second page on)
         bcc :+
-        adc #1                  ; (C set: + 2)
+        adc #0                  ; (C set: + 1)
 :       tax
         lda sp
         pha
         lda sp+1
         pha
-        ldy Subs,x
-        lda Subs+1,x
-        tax
-        tya
+        txa
+        jsr At
         jsr Emit
         pla
         sta sp+1
@@ -534,10 +604,6 @@ CSub:   ldx pages               ; Subs + A within the script: + 2 for an
 CPage:  inc pages               ; the page counted (Obj: one less)
         inc inPage
         jmp EmitNext
-
-; Subs (C_SUB): argument 0 the xref's first part, 4 the trailer's /Prev;
-; the first page's, + 2 an update's.
-Subs:   .word SXref1, SXrefN, SNone, SPrev
 
 ; Val: num = vals + A.
 Val:    tax
@@ -562,12 +628,13 @@ PutText:
         bne :-
 :       rts
 
-; Obj: num = the page's object A: 3 + 3 x (the pages before) + A.
+; Obj: num = the page's object A: 3 + 5 x (the pages before) + A.
 Obj:    sta arg
         lda pages
         sec
         sbc inPage
         sta num
+        asl a
         asl a
         adc num
         adc #3
@@ -636,8 +703,8 @@ MakeName:
         lda path,x
         bne :-
         stx at
-        lda #<Folder
-        ldx #>Folder
+        lda #W_FOLDER
+        jsr At
         jsr Add
         lda #<path              ; (there already: an error, not minded)
         sta r0L
@@ -680,11 +747,11 @@ MakeName:
 @named: lda at
         cmp mark
         bne :+
-        lda #<Folder            ; none: "print"
-        ldx #>Folder
+        lda #W_FOLDER           ; none: "print"
+        jsr At
         jsr Add
-:       lda #<Stamp
-        ldx #>Stamp
+:       lda #W_STAMP
+        jsr At
         jsr Add                 ; "-20"
         ldy #0
 @t:     cpy #3
@@ -704,8 +771,8 @@ MakeName:
         iny
         cpy #6
         bcc @t
-        lda #<Ext
-        ldx #>Ext
+        lda #W_EXT
+        jsr At
 ; Add: the zero-ended text A/X added to path (its zero too, not
 ; counted). Char: A added to path. Both keep Y.
 Add:    sta tp
@@ -727,23 +794,13 @@ Char:   ldx at
         rts
 
 ; ----------------------------------------------------------------------
-; The small scripts and texts (the large ones: pdfdata.s).
-SXref1: .byte "0 6", 10, "0000000000 65535 f ", 10, C_ENTRY, V_CAT, C_ENTRY, V_TREE, 0
-SXrefN: .byte "2 1", 10, C_ENTRY, V_TREE, C_ONUM, 0, " 3", 10, 0
-SPrev:  .byte " /Prev ", C_NUM, V_PREV
-SNone:  .byte 0
-ObjText:.byte " 0 obj", 10, 0
-RefText:.byte " 0 R ", 0
-InUse:  .byte " 00000 n ", 10, 0
-Folder: .byte "print", 0
+; The texts (the scripts and the PDF's own texts: pdfdata.s).
 DataPath:
 .ifdef LETTER
         .byte "/e/GU PDF Ltr data", 0
 .else
         .byte "/e/GU PDF A4 data", 0
 .endif
-Stamp:  .byte "-20", 0
-Ext:    .byte ".pdf", 0
 
 ; ----------------------------------------------------------------------
         .segment "BSS"
@@ -762,6 +819,7 @@ vec:    .res 2
 wb0:    .res 2
 used:   .res 2
 dat0:   .res 2
+pass:   .res 1                  ; StopPrint: 1 the paper, 2 the ink
 row:    .res 1
 at:     .res 1
 mark:   .res 1

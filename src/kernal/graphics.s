@@ -13,7 +13,7 @@
         .export i_RecoverRectangle, i_ImprintRectangle, BitmapUp, i_BitmapUp
         .export BitmapClip, BitOtherClip
         .export DrawPoint, TestPoint, DrawLine, InlineArgs, InlineReturn
-        .import patterns
+        .import patterns, OvlCall
 
         .segment "DATA"
 
@@ -205,14 +205,82 @@ LineOp:
         jmp PutMasked
 @multi: lda r7L
         jsr PutMasked
-@mid:   jsr NextCard
-        dec r8L
+        jsr NextCard
+        ldx r8L                 ; the whole cards between the first and
+        dex                     ; the last
         beq @last
-        lda #$FF
-        jsr PutMasked
-        jmp @mid
+        jsr FullCards
 @last:  lda r7H
         jmp PutMasked
+
+; FullCards (LineOp): X (1 or more) whole cards from r5/r6 on with kOp,
+; r5/r6 left on the card after them. A pattern line writes its byte into
+; both buffers, recover and imprint copy one buffer's byte into the other
+; (what PutMasked does with mask $FF), stepping Y by 8 (issue #12: per
+; card PutMasked and NextCard cost about four times as much at 1 MHz).
+; Invert goes card by card through PutMasked (it depends on dispBufferOn).
+; Destroys A, X, Y, r8L.
+FullCards:
+        ldy #0
+        lda kOp
+        beq @pat
+        cmp #OP_INVERT
+        beq @inv
+        cmp #OP_RECOVER
+        beq @rec
+@imp:   lda (r5),y              ; imprint: foreground into background
+        sta (r6),y
+        jsr @step
+        bne @imp
+        beq @adv
+@rec:   lda (r6),y              ; recover: background into foreground
+        sta (r5),y
+        jsr @step
+        bne @rec
+        beq @adv
+@pat:   lda r11H                ; (inline: the common case, Rectangle)
+        sta r8L
+@pl:    lda r8L
+        sta (r6),y
+        sta (r5),y
+        tya
+        clc
+        adc #8
+        tay
+        bne :+
+        inc r5H
+        inc r6H
+:       dex
+        bne @pl
+@adv:   tya                     ; r5/r6 += Y (a whole page already added)
+        clc
+        adc r5L
+        sta r5L
+        bcc :+
+        inc r5H
+:       tya
+        clc
+        adc r6L
+        sta r6L
+        bcc :+
+        inc r6H
+:       rts
+@step:  tya                     ; Y += 8 (a page: r5H, r6H + 1); X - 1,
+        clc                     ; Z set at the end
+        adc #8
+        tay
+        bne :+
+        inc r5H
+        inc r6H
+:       dex
+        rts
+@inv:   stx r8L
+@iloop: lda #$FF
+        jsr PutMasked
+        jsr NextCard
+        dec r8L
+        bne @iloop
+        rts
 
 ; r5 += r7, r6 += r7
 AddR7:  clc
@@ -529,10 +597,26 @@ BitmapUp:
 ; application: r13 = routine that puts the next stream byte at (r0), r14
 ; = routine called before each new packet (resets r0 to its buffer).
 ; Destroys A, X, Y, r0-r12.
+; In overlay module 135 (rarely used; the room went to the year-2000
+; correction, y2k.s): stubs entered like the routines. Their state
+; (bmOther, bmCount, bmBig) is resident, so BitOtherClip's calls into the
+; application (r13, r14) may load other modules in between.
 BitmapClip:
+        jsr OvlCall
+        .byte 135, 0
+BitOtherClip:
+        jsr OvlCall
+        .byte 135, 3
+
+        .segment "OVL135"
+
+        jmp OvBitmapClip
+        jmp OvBitOtherClip
+
+OvBitmapClip:
         lda #0
         .byte $2C               ; bit abs: skips the next lda
-BitOtherClip:
+OvBitOtherClip:
         lda #$FF
         sta bmOther
         lda #0
@@ -573,6 +657,8 @@ Skip:   tax
         dex
         bne @byte
 @end:   rts
+
+        .segment "CODE"
 
 ; BitmapLine: r2L bytes of the stream to line r1H from card r1L.
 BitmapLine:

@@ -6,7 +6,9 @@ ramapps.DNP in GEOS_DEV, only read). Through the extension jump
 table (guExtTable): MakeDir, SetCurDir (the folder's name becomes the
 disk name, root files are not seen; the root's fonts are found by
 FindFTypes), SaveFile and ReadFile inside it,
-DirUp (the file is not seen at the root), a folder without a name in
+a font in the folder found from a folder inside it (the parents' fonts,
+then the root's: rootmerge.s), DirUp (the file is not seen at the root),
+a folder without a name in
 its header (as DirMaster makes them) named after its entry, RemoveDir refused while the
 folder holds a file, DeleteFile, RemoveDir, and the free count back where
 it started. Usage: tests/drives/folders.py
@@ -40,11 +42,11 @@ def label(name):
     raise SystemExit("no label " + name)
 
 
-def header(length):
+def header(length, kind=7):
     h = [0] * 256
     h[0], h[1] = NAME & 0xFF, NAME >> 8
     h[2], h[3], h[4] = 3, 21, 0xBF
-    h[0x44], h[0x45], h[0x46] = 0x83, 7, 0
+    h[0x44], h[0x45], h[0x46] = 0x83, kind, 0
     end = DATA + length
     h[0x47], h[0x48], h[0x49], h[0x4A] = DATA & 0xFF, DATA >> 8, end & 0xFF, end >> 8
     h[0x4D:0x4D + 12] = [ord(c) for c in "GeoUltraTest"]
@@ -152,6 +154,27 @@ def main():
         fonts = [bytes(raw[i * 17:i * 17 + 17]).split(b"\0")[0] for i in range(15)]
         check("FindFTypes fonts inside the folder: the root's (Cory, Roma)",
               (r[0], b"Cory" in fonts, b"Roma" in fonts) == (0, True, True), repr(fonts[:6]))
+        v.mem_set(NAME, b"UpFont\0")                    # a font in the folder, a
+        v.mem_set(HDR, bytes(header(300, kind=8)))         # folder inside it: the
+        v.mem_set(FOLDER + 32, b"Lvl2\0")                 # parents' fonts, then the
+        r = run(ldw(HDR, 0x14) + [0xA9, 0, 0x85, 0x16] + jsr("SaveFile") + stx(0)   # root's
+                + ldw(FOLDER + 32, 0x02) + xcall(MAKE_DIR) + stx(1)
+                + ldw(FOLDER + 32, 0x02) + xcall(SET_CUR_DIR) + stx(2), wait=5)
+        v.mem_set(fbuf, bytes(17 * 15))
+        r2 = run(ldw(fbuf, 0x0E) + [0xA9, 8, 0x85, 0x10, 0xA9, 15, 0x85, 0x11,
+                                    0xA9, 0, 0x85, 0x16, 0x85, 0x17]
+                 + jsr("FindFTypes") + stx(0), wait=6)
+        raw = v.mem_get(fbuf, fbuf + 17 * 15 - 1)
+        fonts = [bytes(raw[i * 17:i * 17 + 17]).split(b"\0")[0] for i in range(15)]
+        x, _ = find("UpFont")
+        check("a folder inside: FindFTypes the parent's font and the root's, FindFile the parent's",
+              (list(r[:3]), r2[0], b"UpFont" in fonts, b"Cory" in fonts, b"Roma" in fonts, x)
+              == ([0, 0, 0], 0, True, True, True, 0),
+              "X=%s/$%02X, %r, FindFile X=$%02X" % (bytes(r[:3]).hex(), r2[0], fonts[:6], x))
+        r = run(xcall(DIR_UP) + stx(0) + ldw(NAME, 0x02) + jsr("DeleteFile") + stx(1)
+                + ldw(FOLDER + 32, 0x02) + xcall(REMOVE_DIR) + stx(2), wait=5)
+        check("the font and the inner folder removed again", list(r[:3]) == [0, 0, 0],
+              "X=%s" % bytes(r[:3]).hex())
         data = bytes((i * 7 + 3) & 0xFF for i in range(1000))
         v.mem_set(NAME, b"In the folder\0")
         v.mem_set(HDR, bytes(header(1000)))

@@ -31,7 +31,7 @@ JT_COPY         = $1000         ; its copy in REU bank 1
         .import OvInitGEOEnv
         .export OvInitMachine, OvInitEnv
         .import taskName
-        .import ScrapFind, SpoolLd
+        .import ScrapFind, SpoolLd, Y2kApp, Y2kDa, y2kOn
         .import WriteBackNow, AppGate, RefusedMsg, ownDesk, FileEngine
 
 DA_BANK         = 18
@@ -119,10 +119,14 @@ LdApplic:
         txa                     ; 2.0 deskTop calls LdApplic directly)
         bne @end
         jsr SaveArgs
+        lda #0                  ; (no century scan while it loads, until
+        sta y2kOn               ; Y2kApp knows the program)
         jsr LdFile
         txa
         bne @end
-        lda loadOpt
+        jsr Y2kApp              ; a listed program: its century (issue #10)
+        ldx #0                  ; (X = 0 again: LdFile's, returned below
+        lda loadOpt             ; with an own load address)
         lsr
         bcs @end
         jsr LoadArgs
@@ -279,6 +283,7 @@ LdDeskAcc:
         jsr ReadFile
         txa
         bne RstrAppl
+        jsr Y2kDa               ; a known version's century (issue #10)
         jsr UseSystemFont
         jsr InitEnv
         lda loadR10

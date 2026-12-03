@@ -21,6 +21,7 @@ matrix, no sprites) is written to --out:
 APPRUN_VICE_ARGS: more VICE arguments (a printer on device 4, ...).
 APPRUN_DRIVE_A: drive A's image instead of the oracle disk (a D81 too).
 APPRUN_DRIVE_C, APPRUN_DRIVE_D: images for drives C and D (none by default).
+APPRUN_PORT: VICE's monitor port (default 6504), to run beside a suite.
 APPRUN_KEEP_REU=1: the REU image is kept and written back at the end, so a
 second run sees what the first left in the REU (the scrap store, drives).
 
@@ -42,7 +43,7 @@ import localcfg  # noqa: E402
 APPS_DISK = localcfg.disk("GEOS_APPS_DISK", "neos-mouse-driver-for-geos.d64")
 REU_IMAGE = os.path.join(harness.OUT, "reu-apps.bin")
 CARTRIDGE = os.environ.get("GEOULTRA_CRT", os.path.join(harness.ROOT, "build", "geoultra64.crt"))
-PORT = 6504
+PORT = int(os.environ.get("APPRUN_PORT", "6504"))   # (another, to run beside a suite)
 KEY_STUB = 0xC0A0               # unused bytes in GeoUltra's information block
 PALETTE = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189), (139, 63, 150),
            (85, 160, 73), (64, 49, 141), (191, 206, 114), (139, 84, 41), (87, 66, 0),

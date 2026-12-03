@@ -21,10 +21,12 @@ column:         .byte 0
 prevBit:        .byte 0
 clipLo:         .byte 0             ; the cell's first column inside the margins
 clipEnd:        .byte 0             ; and the column after its last (ClipCols)
-fastOn:         .byte 0             ; $80: DrawCell draws by bytes (FastRow)
-fShift:         .byte 0             ; FastRow's shift: count, bit 7 to the left
+fastOn:         .byte 0             ; $80: DrawCell draws by bytes (FastGlyph)
+fShift:         .byte 0             ; FastGlyph's shift: count, bit 7 to the left
 fMaskH:         .byte 0             ; the cell's columns as screen bits, in the
 fMaskL:         .byte 0             ; first card and the next (FastSetup)
+fInvH:          .byte 0             ; their complements (the bits the glyph
+fInvL:          .byte 0             ; leaves alone)
 digits:         .res 5
 digitCount:     .byte 0
 decFormat:      .byte 0
@@ -229,7 +231,10 @@ DrawCell:
         cmp baselineOffset      ; GEOS 2.0, measured: not even the rows
         bcs @top                ; below line 0; tests/conformance/text.py)
         rts
-@top:   lda cardDataPntr
+@top:   bit fastOn
+        bpl @slow
+        jmp FastGlyph
+@slow:  lda cardDataPntr
         sta r4L
         lda cardDataPntr+1
         sta r4H
@@ -252,11 +257,7 @@ DrawCell:
         lda r10H
         cmp #SC_PIX_HEIGHT
         bcs @next
-        bit fastOn
-        bmi @fast
         jsr DrawRow
-        jmp @next
-@fast:  jsr FastRow
 @next:  clc
         lda r4L
         adc curSetWidth
@@ -281,26 +282,28 @@ DrawCell:
 FastSetup:
         lda #0
         sta fastOn
-        lda currentMode
+        beq @test
+@out:   rts                     ; (the branches' near exit)
+@test:  lda currentMode
         and #SET_UNDERLINE | SET_BOLD | SET_REVERSE
-        bne @no
+        bne @out
         lda glyphWidth
         cmp #9
-        bcs @no
+        bcs @out
         lda clipLo
-        bne @no
+        bne @out
         lda clipEnd
         cmp glyphWidth
-        bcc @no
+        bcc @out
         lda r11H
         beq @in
         cmp #1
-        bne @no
+        bne @out
         lda r11L                ; (x 256-319: x + width <= 320)
         clc
         adc glyphWidth
         cmp #<320 + 1
-        bcs @no
+        bcs @out
 @in:    ldx glyphWidth          ; the mask: glyphWidth bits from the left
         lda #0
         beq @mtest
@@ -319,7 +322,13 @@ FastSetup:
         ror fMaskL
         dex
         bne @ms
-@shift: lda r9L                 ; fShift = (x & 7) - (r9 & 7)
+@shift: lda fMaskH
+        eor #$FF
+        sta fInvH
+        lda fMaskL
+        eor #$FF
+        sta fInvL
+        lda r9L                 ; fShift = (x & 7) - (r9 & 7)
         and #7
         sta r1L
         lda r11L
@@ -346,14 +355,59 @@ FastSetup:
         sta fastOn
 @no:    rts
 
-; FastRow: one pixel row as FastSetup prepared it (font row at r4,
-; screen line r10H): two font bytes shifted into place, masked, and the
+; FastGlyph (DrawCell, FastSetup's fastOn): the glyph's rows that are
+; visible (one block: inside windowTop..windowBottom and the screen) by
+; bytes: the screen address computed once and stepped (+1 in a card,
+; +313 into the next card row), the font pointer stepped by
+; curSetWidth. Per row two font bytes are shifted into place and the
 ; cell's columns written into the screen's two bytes (the first card and
 ; the next) of both buffers as the pixel path does: set where the glyph
 ; has a bit, cleared elsewhere in the cell. Destroys A, X, Y, r2, r3,
-; r5-r7.
-FastRow:
-        ldx r10H
+; r5, r6, r10H, rowNo.
+FastGlyph:
+        lda r1H                 ; r10H = the glyph's top line
+        sec
+        sbc baselineOffset
+        sta r10H
+        clc                     ; rowNo = its end line (exclusive), at
+        adc curHeight           ; most the window's bottom + 1 and 200
+        bcc :+
+        lda #$FF
+:       sta rowNo
+        lda windowBottom
+        cmp #SC_PIX_HEIGHT - 1
+        bcc :+
+        lda #SC_PIX_HEIGHT - 1
+:       clc
+        adc #1
+        cmp rowNo
+        bcs :+
+        sta rowNo
+:       lda cardDataPntr        ; r2 = the font's first row + the glyph's
+        clc                     ; first byte
+        adc r9L
+        sta r2L
+        lda cardDataPntr+1
+        adc r9H
+        sta r2H
+@skip:  lda r10H                ; rows above the window: skipped
+        cmp windowTop
+        bcs @first
+        cmp rowNo
+        bcs @none
+        inc r10H
+        clc
+        lda r2L
+        adc curSetWidth
+        sta r2L
+        lda r2H
+        adc curSetWidth+1
+        sta r2H
+        jmp @skip
+@first: cmp rowNo
+        bcc :+
+@none:  rts
+:       tax
         jsr GetScanLine
         clc
         lda r5L
@@ -369,14 +423,7 @@ FastRow:
         lda r6H
         adc r8H
         sta r6H
-        clc                     ; r2 = the glyph's font bytes in this row
-        lda r4L
-        adc r9L
-        sta r2L
-        lda r4H
-        adc r9H
-        sta r2H
-        ldy #1
+@row:   ldy #1
         lda (r2),y
         sta r3L
         dey
@@ -397,39 +444,62 @@ FastRow:
         rol r3H
         dex
         bne @l
-@put:   lda fMaskH              ; the first card
-        tax
-        and r3H
+@put:   lda r3H                 ; the first card (Y = 0)
+        and fMaskH
         sta r3H
-        txa
-        eor #$FF
-        sta r7L
-        ldy #0
         lda (r5),y
-        and r7L
+        and fInvH
         ora r3H
         sta (r5),y
         lda (r6),y
-        and r7L
+        and fInvH
         ora r3H
         sta (r6),y
         lda fMaskL              ; the next card, when the cell reaches it
-        beq @end
-        tax
+        beq @step
         and r3L
         sta r3L
-        txa
-        eor #$FF
-        sta r7L
         ldy #8
         lda (r5),y
-        and r7L
+        and fInvL
         ora r3L
         sta (r5),y
         lda (r6),y
-        and r7L
+        and fInvL
         ora r3L
         sta (r6),y
+@step:  inc r10H
+        lda r10H
+        cmp rowNo
+        bcs @end
+        clc                     ; the font's next row
+        lda r2L
+        adc curSetWidth
+        sta r2L
+        lda r2H
+        adc curSetWidth+1
+        sta r2H
+        lda r10H                ; the screen's next line
+        and #7
+        beq @card
+        inc r5L                 ; (in the card: its low 3 bits, no carry)
+        inc r6L
+        jmp @row
+@card:  clc                     ; into the next card row: + 320 - 7
+        lda r5L
+        adc #<313
+        sta r5L
+        lda r5H
+        adc #>313
+        sta r5H
+        clc
+        lda r6L
+        adc #<313
+        sta r6L
+        lda r6H
+        adc #>313
+        sta r6H
+        jmp @row
 @end:   rts
 
 ; One pixel row of the character: font row at r4, glyph at bit r9.
@@ -644,7 +714,7 @@ ClipCols:
         .segment "CODE"
 
 ; Escape codes below 32 and StringWidth: overlay module 132 (room in
-; the resident kernal for FastRow). Stubs entered like the routines.
+; the resident kernal for the fast path). Stubs entered like the routines.
 Escape: jsr OvlCall
         .byte 132, 0
 StringWidth:

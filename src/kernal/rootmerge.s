@@ -1,13 +1,16 @@
-; Fonts and desk accessories from the drive's root folder (overlay module
-; 17; docs/design/DESIGN.md "Directories", user 2026-10-30): on a native drive
-; inside a folder, FindFTypes for DESK_ACC or FONT adds the root's after
-; the folder's, and the FindFile fallback (SysFindFile, sysdrive.s) looks
-; for a desk accessory, font or printer driver in the root before drive
-; E. A file in the
-; root is on the same drive, so its track/sector pairs are valid from any
-; folder: only the search needs the root, done by making the root the
-; drive's current folder (folderT/folderS, which FirstDirBlock reads) for
-; a moment. Then drive E as before (module 15). Own code.
+; Fonts and desk accessories from the folders above (overlay module 17;
+; docs/design/DESIGN.md "Directories", user 2026-10-30; the parents too
+; since 2026-12-02, the user's choice: a geoPublish in Publishing/MegaPatch
+; did not find the fonts in Publishing): on a native drive inside a
+; folder, FindFTypes for DESK_ACC or FONT adds each parent folder's after
+; the folder's, up to and with the root, and the FindFile fallback
+; (SysFindFile, sysdrive.s) looks for a desk accessory, font or printer
+; driver in the parents in turn before drive E. A file in a parent is on
+; the same drive, so its track/sector pairs are valid from any folder:
+; only the search needs the parent, done by making it the drive's current
+; folder (folderT/folderS, which FirstDirBlock reads) for a moment; a
+; folder's header has its parent's header at $22/$23 (0 at the root).
+; Then drive E as before (module 15). Own code.
 
         .include "geos.inc"
         .include "kcalls.inc"
@@ -35,6 +38,8 @@ rootA:          .byte 0
 rootY:          .byte 0
 
         .segment "KCODE"        ; (CODE is full)
+upT:            .byte 0         ; the folder searched last (its header);
+upS:            .byte 0         ; resident: the searches load modules
 rootBusy:       .byte 0         ; a root search running: the searches'
                                 ; own ends (FindFTypes > SysFTypes,
                                 ; FindFile > SysFindFile) come back here
@@ -73,23 +78,44 @@ InFolder:
 @yes:   clc                     ; folder" and recursed without end)
         rts
 
-; ToRoot: the drive's current folder made its root (1/1) for the search,
-; the folder kept in rootLink. Until 2026-11-27 curDirHead's directory
-; link was pointed at the root's directory, but since 2026-11-16 the
-; directory's first block comes from the drive's own folderT/folderS
-; (FirstDirBlock, module 117), so the root's fonts and desk accessories
-; were no longer found from inside a folder (the user's hand test:
-; geoWrite's font menu in /c/Writing without C's own fonts). C clear.
-; Destroys A, Y.
-ToRoot: ldy curDrive
+; Start: the drive's folder kept in rootLink and as the first one whose
+; parent Up takes. Destroys A, Y.
+Start:  ldy curDrive
         lda folderT-8,y
         sta rootLink
+        sta upT
         lda folderS-8,y
         sta rootLink+1
-        lda #1
+        sta upS
+        rts
+
+; Up: the parent of the folder searched last (upT/upS, its header's
+; $22/$23) made the drive's current folder for the next search; C set
+; when there is none (the root was searched, or its header could not be
+; read). Destroys A, X, Y, r1, r4.
+PARENT          = $22           ; a native folder header's parent link
+Up:     lda upT
+        sta r1L
+        lda upS
+        sta r1H
+        lda #<diskBlkBuf
+        sta r4L
+        lda #>diskBlkBuf
+        sta r4H
+        jsr GetBlock
+        txa
+        bne @none
+        lda diskBlkBuf + PARENT
+        beq @none               ; (the root: no parent)
+        sta upT
+        ldy curDrive
         sta folderT-8,y
+        lda diskBlkBuf + PARENT + 1
+        sta upS
         sta folderS-8,y
         clc
+        rts
+@none:  sec
         rts
 
 ; Back: the drive's folder again. Keeps X (FindFile's error). Destroys
@@ -118,11 +144,14 @@ OvRootFTypes:
         beq @ok
         jsr InFolder            ; (uses X: X = 0 again below)
         bcs @ok
-        jsr ToRoot
-        bcs @back
+        jsr Start
+@up:    jsr Up                  ; each parent up to the root, while the
+        bcs @back               ; list has room
         inc rootBusy            ; (r6 at the next free name: files.s
-        jsr FindFTypes          ; FindFTypes; an error in the root is dropped: the
-        dec rootBusy            ; folder's own list stands, drive E next)
+        jsr FindFTypes          ; FindFTypes; an error in a parent is dropped: the
+        dec rootBusy            ; list so far stands, drive E next)
+        lda r7H
+        bne @up
 @back:  jsr Back
 @ok:    ldx #0
 @e:     jmp ETypes
@@ -145,7 +174,8 @@ OvRootFind:
         sta rootR6+1
         jsr InFolder
         bcs @e
-        jsr ToRoot
+        jsr Start
+@up:    jsr Up                  ; each parent up to the root
         bcs @back
         lda sysName
         sta r6L
@@ -154,17 +184,17 @@ OvRootFind:
         inc rootBusy
         jsr FindFile
         dec rootBusy
-        jsr Back
         txa
-        bne @e
+        bne @up                 ; (not here: the next parent)
         lda dirEntryBuf + OFF_GFILE_TYPE
         cmp #DESK_ACC
         beq @found
         cmp #FONT
         beq @found
         cmp #PRINTER_FILE
-        beq @found
-        bne @e
+        bne @up                 ; (another kind of file: on upwards)
+@found: jsr Back                ; (keeps X = 0)
+        rts
 @back:  jsr Back
 @e:     lda rootR6
         sta r6L
@@ -174,7 +204,6 @@ OvRootFind:
         ldy rootY
         ldx #FILE_NOT_FOUND
         jmp EFind
-@found: rts
 
 ; EFirst (module 15's OvFTypes, after drive E's search; r7H as it
 ; left it): an application's desk accessories: the drive's (rows 0 to d-1)

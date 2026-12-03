@@ -30,7 +30,7 @@
         .export startGush
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
-        .import bypassOn
+        .import bypassOn, y2kOff
 .endif
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
@@ -471,10 +471,6 @@ ReadSettings:
         and #$DF
         cmp #'P'
         bne @serial
-        lda r1L                 ; (Match reads on: back for the next key)
-        sta keyAt
-        lda r1H
-        sta keyAt+1
 .ifdef BYPASS
         ldx #protKey - keys     ; "ROTECTION=BYPASS"
         jsr Match
@@ -484,10 +480,6 @@ ReadSettings:
         jmp @skip
 :       jsr KeyBack
 .endif
-        lda r1L                 ; (the key's start, for the next try)
-        sta keyAt
-        lda r1H
-        sta keyAt+1
         ldx #ptrKey - keys      ; "OINTER=" a design (pointer.s, module 86)
         jsr Match
         bne :+
@@ -560,12 +552,17 @@ ReadSettings:
         sta ramExpSize
         jmp @skip
 @serial4:
+        cmp #'Y'                ; "2K=OFF": no century correction (y2k.s,
+        bne @serial5            ; issue #10; on without the key)
+        ldx #y2kKey - keys
+        jsr Match
+        bne @skip0
+        lda #$80
+        sta y2kOff
+        jmp @skip
+@serial5:
         cmp #'S'
         bne @skip0
-        lda r1L                 ; (Match reads on: back for the next key)
-        sta keyAt
-        lda r1H
-        sta keyAt+1
         ldx #serialKey - keys   ; "ERIAL="
         jsr Match
         beq @isSerial
@@ -639,6 +636,7 @@ protKey:        .byte "ROTECTION=BYPASS", 0
 ptrKey:         .byte "OINTER=", 0
 pcolKey:        .byte "OINTERCOLOUR=", 0
 legacyKey:      .byte "EGACY=", 0
+y2kKey:         .byte "2K=OFF", 0
 LegacyDigit:    .byte "5124"            ; legacy= 512, 1024, 2048, 4096 KB
 LegacyBanks:    .byte 8, 16, 32, 64     ; (64 KB banks)
 .endif
@@ -675,7 +673,11 @@ Decimal:
 
 ; Match: the next characters (upper case) against keys + X up to its 0.
 ; Z set when they match (C clear).
-Match:  lda keys,x
+Match:  lda r1L                 ; (the key's start, for KeyBack and the
+        sta keyAt               ; next try)
+        lda r1H
+        sta keyAt+1
+@char:  lda keys,x
         beq @yes
         jsr GetChar
         cmp #'a'
@@ -684,7 +686,7 @@ Match:  lda keys,x
 @cmp:   cmp keys,x
         bne @no
         inx
-        bne Match
+        bne @char
 @yes:   clc
         lda #0
         rts

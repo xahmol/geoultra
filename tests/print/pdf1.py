@@ -5,7 +5,8 @@ blank), printed directly and through the spooler, the driver and its
 scripts from drive E (GetFile's fallback; FE_OPEN /e/GU PDF A4 data for real).
 VICE has no Ultimate, so the test answers the file engine for the
 Ultimate's paths (FE_HOME, FE_MKDIR, FE_OPEN, FE_WRITE, FE_CLOSE on its
-own handle) at the engine's entry and keeps what is written. Checks:
+own handle, FE_PDFCOL as modules 136-137 do it) at the engine's entry and
+keeps what is written. Checks:
 the file's path (GEOULTRA/print/<program>-20YYMMDD-HHMMSS.pdf), made for
 the first page and appended to for the second, mutool reads the PDF
 without a repair (its xref and the update's /Prev right) and finds two
@@ -46,7 +47,7 @@ def zp(n):
     return b[0] | b[1] << 8
 def string(a):
     return bytes(v.mem_get(a, a + 80)).split(b"\0")[0].decode("latin1")
-log, out, bufs = [], bytearray(), None
+log, out, bufs, tmp = [], bytearray(), None, bytearray()
 while True:
     v.events.clear()
     v.resume()
@@ -77,9 +78,25 @@ while True:
     elif f == 4 and y == %(handle)d:                 # FE_CLOSE
         log.append("close")
         answer = (0, 0)
+    elif f == 37 and v.mem_get(7, 7)[0] == 0:       # FE_PDFCOL: a band (r4 the rows
+        rows, c = zp(10), zp(2)                     # before it, r0 its colours)
+        if rows == 0:
+            tmp = bytearray()
+        tmp[rows * 10:rows * 10 + 80] = bytes(v.mem_get(c, c + 79)) if c else bytes([1]) * 80
+        answer = (0, 0)
+    elif f == 37:                                   # FE_PDFCOL: the page's end, pass 1
+        p = v.mem_get(7, 7)[0]                      # (paper) or 2 (ink), at the length
+        at = zp(2) | v.mem_get(6, 6)[0] << 16       # given; the new length back
+        del out[at:]
+        out += bytes((b & 15) if p == 1 else (b >> 4) for b in tmp)
+        log.append("pdfcol %%d at %%d, %%d bytes" %% (p, at, len(tmp)))
+        n = len(out)
+        v.mem_set(2, bytes([n & 0xFF, (n >> 8) & 0xFF]))
+        v.mem_set(6, bytes([n >> 16]))
+        answer = (0, 0)
     elif f in (13, 14, 4, 8, 33):
         log.append("engine %%d" %% f)              # (drive E, FE_SPOOL: real)
-    if answer:
+    if answer is not None:
         v.mem_set(0x8300, b"\xEE" * 0x100)        # (as the engine: uCmd, feName in fileTrScTab)
         v.regs_set({"PC": 0x033F, "A": answer[0], "X": answer[1]})
 v.ping()
@@ -155,7 +172,7 @@ def main():
     check("the file: GEOULTRA/print/<program>-20YYMMDD-HHMMSS.pdf",
           re.fullmatch(r"/USB0/GEOULTRA/print/[A-Za-z0-9]+-20\d{6}-\d{6}\.pdf", path) is not None, path)
     check("made for page 1 (write), appended to for every other call",
-          [m for _, m in opens][:1] == ["1"] and all(m == "2" for _, m in opens[1:]) and len(opens) == 2 * (2 + ep1.BANDS),
+          [m for _, m in opens][:1] == ["1"] and all(m == "2" for _, m in opens[1:]) and len(opens) == 2 * (4 + ep1.BANDS),
           [m for _, m in opens])
     check("the folder made (FE_MKDIR, there already: not minded)", "mkdir /USB0/GEOULTRA/print" in log, log[:3])
     code, out, err = mutool("info", pdf)
@@ -164,7 +181,7 @@ def main():
           err[:300])
     check("two pages", pages and pages.group(1) == "2", out[:200])
     want = image(data)
-    for obj, page in ((3, 1), (6, 2)):
+    for obj, page in ((3, 1), (8, 2)):
         code, got, err = mutool("show", "-b", pdf, str(obj))
         check("page %d's image (object %d): the rows as sent, the rest blank" % (page, obj),
               got == want, "%d bytes, %s" % (len(got), err[:100]))

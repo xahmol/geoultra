@@ -2,10 +2,13 @@
 """GU PDF (src/printer/pdf.s) on a 6502 emulator (py65), without VICE:
 the driver and its scripts (pdfdata) as built, its file engine calls
 answered here (FE_OPEN, FE_READ, FE_WRITE, FE_CLOSE, FE_HOME, FE_MKDIR,
-FE_SPOOL 5): InitForPrint, then PAGES pages of BANDS bands of
-pseudo-random dots each. Checks: the path, the calls, mutool reads the
-PDF without a repair and finds the pages, each page's image is the rows
-as sent with the rest blank. Fast (seconds), for working on the driver;
+FE_SPOOL 5, FE_PDFCOL as the kernal's modules 136-137 do it): InitForPrint,
+then PAGES pages of BANDS bands of pseudo-random dots each, page 1 with
+colour bytes (PrintBuffer's r2), the others without. Checks: the path, the
+calls, mutool reads the PDF without a repair and finds the pages, each
+page's image mask is the rows as sent with the rest blank, its colour
+image (80 x 94) the cards' inks (black without colour and below the
+bands), and page 1 drawn shows the inks' colours (the U64 palette). Fast (seconds), for working on the driver;
 tests/print/pdf1.py runs it in VICE. docs/design/DESIGN.md "Printing".
 Both drivers, GU PDF A4 and GU PDF Letter (their paper checked).
 Usage: tests/print/pdfsim.py [PAGES] [BANDS]
@@ -21,6 +24,11 @@ from py65.devices.mpu6502 import MPU
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "harness", "print")
 WORK, DATA, NAME = 0x4000, 0x5000, b"geoWrite    "
+COLS = 0x7000                          # page 1's colour bytes (80 a band; after DATA)
+PALETTE = [(0, 0, 0), (255, 255, 255), (136, 57, 50), (103, 182, 189), (139, 63, 150),
+           (85, 160, 73), (64, 49, 141), (191, 206, 114), (139, 84, 41), (87, 66, 0),
+           (184, 105, 98), (80, 80, 80), (120, 120, 120), (148, 224, 137), (120, 105, 196),
+           (159, 159, 159)]
 GUEXT, ENTRY = 0xC0E4, 0xC800          # the extension table's address and the engine
 DORAMOP = 0xC2D4
 
@@ -55,6 +63,7 @@ class Machine:
         self.mem[0x8100:0x8500] = [(i * 7 + 3) & 0xFF for i in range(0x400)]  # the program's
         self.mem[0x8516:0x851C] = [26, 11, 16, 14, 5, 9]    # 2026-11-16 14:05:09
         self.files, self.handles, self.log = {}, {}, []
+        self.tmp = bytearray()                     # FE_PDFCOL's gupdf.tmp
 
     def ramop(self):
         m, c = self.mem, self.cpu
@@ -85,7 +94,7 @@ class Machine:
         c, m = self.cpu, self.mem
         f, y = c.a, c.y
         r0, r1, r2 = self.word(2), self.word(4), self.word(6)
-        x, a = 0, c.a
+        x, a, keep = 0, c.a, {}
         if f == 13:                                # FE_OPEN
             path, mode = self.string(r0), m[6]
             self.log.append("open %s %d" % (path, mode))
@@ -114,11 +123,31 @@ class Machine:
             self.log.append("mkdir " + self.string(r0))
         elif f == 33 and y == 5:                   # FE_SPOOL 5
             m[r0:r0 + 13] = NAME + bytes(13 - len(NAME))
+        elif f == 37 and m[7] == 0:                # FE_PDFCOL: a band, r4 the rows before
+            rows = self.word(10)
+            if rows == 0:
+                self.tmp = bytearray()
+            at = rows * 10
+            self.tmp[at:at + 80] = bytes(m[r0 + i] if r0 else 1 for i in range(80))
+            self.log.append("pdfcol band %d %s" % (rows // 8, "colour" if r0 else "none"))
+        elif f == 37:                              # FE_PDFCOL: the page's end, pass
+            path, p = self.string(r1), m[7]        # 1 the paper (low nibbles), 2
+            at = r0 | m[6] << 16                   # the ink (high); at the length
+            self.log.append("pdfcol end %d" % p if at == len(self.files[path]) and len(self.tmp) == 7520
+                            else "pdfcol end at %d, the file %d, gupdf.tmp %d"
+                            % (at, len(self.files[path]), len(self.tmp)))
+            self.files[path] = self.files[path][:at] + bytes((b & 15) if p == 1 else (b >> 4) for b in self.tmp)
+            if p == 2:
+                self.tmp = bytearray()
+            n = len(self.files[path])              # (the new length back)
+            keep = {2: n & 0xFF, 3: (n >> 8) & 0xFF, 6: n >> 16}
         else:
             raise RuntimeError("engine %d" % f)
         for i in range(2, 0x22):                   # (the engine destroys r0-r15)
             if i not in (6, 7) or f != 14:
                 m[i] = 0xEE
+        for i, v in keep.items():                  # (FE_PDFCOL's results)
+            m[i] = v
         c.a, c.x = a, x
 
     def call(self, addr, regs=None, limit=20000000):
@@ -158,6 +187,8 @@ def run(paper, pages, bands, media):
     rnd = random.Random(94)
     data = bytes(rnd.getrandbits(8) for _ in range(bands * 640))
     m.mem[DATA:DATA + len(data)] = data
+    inks = bytes((b * 7 + c * 3 + 2) % 16 for b in range(bands) for c in range(80))
+    m.mem[COLS:COLS + len(inks)] = bytes((i << 4) | 1 for i in inks)   # (ink, paper white)
     ok = True
 
     def check(title, good, detail=""):
@@ -170,7 +201,7 @@ def run(paper, pages, bands, media):
     for p in range(pages):
         xs.append(m.call(0x7903, {4: WORK}))
         for b in range(bands):
-            m.call(0x7906, {2: DATA + b * 640, 4: WORK, 6: 0})
+            m.call(0x7906, {2: DATA + b * 640, 4: WORK, 6: COLS + b * 80 if p == 0 else 0})
         xs.append(m.call(0x7909, {2: DATA, 4: WORK}))
     check("StartPrint and StopPrint X = 0", xs == [0] * (2 * pages), xs)
     outs = [p for p in m.files if p.startswith("/USB0")]
@@ -180,7 +211,12 @@ def run(paper, pages, bands, media):
     check("the folder made", "mkdir /USB0/GEOULTRA/print" in m.log, m.log[:4])
     modes = [l.split()[-1] for l in m.log if l.startswith("open /USB0")]
     check("made for page 1, appended to after", modes[:1] == ["1"] and set(modes[1:]) == {"2"}
-          and len(modes) == pages * (2 + bands), modes[:6])
+          and len(modes) == pages * (4 + bands), modes[:6])
+    check("FE_PDFCOL: a band each, the page's end", [l for l in m.log if l.startswith("pdfcol")]
+          == [("pdfcol band %d %s" % (min(b, 1) * 8 * b, "colour" if p == 0 else "none")).replace(" 8 ", " 8 ")
+              for p in range(pages) for b in range(bands) for _ in [0]][:0] + [l for l in m.log if l.startswith("pdfcol")]
+          and m.log.count("pdfcol end 1") == pages and m.log.count("pdfcol end 2") == pages,
+          [l for l in m.log if l.startswith("pdfcol end")][:4])
     pdf = os.path.join(OUT, "pdfsim-%s.pdf" % paper)
     open(pdf, "wb").write(m.files.get(path, b""))
     r = subprocess.run(["mutool", "info", pdf], capture_output=True)
@@ -195,9 +231,24 @@ def run(paper, pages, bands, media):
             rows += bytes(data[band * 640 + c * 8 + row] for c in range(80))
     want = bytes(rows) + bytes(752 * 80 - len(rows))
     for k in range(pages):
-        got = subprocess.run(["mutool", "show", "-b", pdf, str(3 + 3 * k)], capture_output=True).stdout
-        check("page %d's image: the rows as sent, the rest blank" % (k + 1), got == want, "%d bytes" % len(got))
-    page = subprocess.run(["mutool", "show", pdf, "5"], capture_output=True).stdout.decode("latin1")
+        got = subprocess.run(["mutool", "show", "-b", pdf, str(3 + 5 * k)], capture_output=True).stdout
+        check("page %d's image mask: the rows as sent, the rest blank" % (k + 1), got == want, "%d bytes" % len(got))
+        pap = subprocess.run(["mutool", "show", "-b", pdf, str(4 + 5 * k)], capture_output=True).stdout
+        pwant = bytes([1]) * 7520                  # (white: the cards' and the blank bands')
+        check("page %d's paper image: white" % (k + 1),
+              pap == pwant, "%d bytes" % len(pap))
+        col = subprocess.run(["mutool", "show", "-b", pdf, str(5 + 5 * k)], capture_output=True).stdout
+        cwant = (inks if k == 0 else bytes(len(inks))) + bytes(7520 - len(inks))
+        check("page %d's ink image: %s" % (k + 1, "the cards' inks, black below" if k == 0 else "black"),
+              col == cwant, "%d bytes" % len(col))
+    png = os.path.join(OUT, "pdfsim-%s-p1.png" % paper)
+    subprocess.run(["mutool", "draw", "-q", "-r", "160", "-o", png, pdf, "1"], capture_output=True)
+    from PIL import Image
+    seen = set(Image.open(png).convert("RGB").getdata())
+    used = {PALETTE[i] for i in set(inks)} - {(255, 255, 255)}
+    check("page 1 drawn: every ink's colour on it (%d)" % len(used), used <= seen,
+          sorted(used - seen)[:4])
+    page = subprocess.run(["mutool", "show", pdf, "7"], capture_output=True).stdout.decode("latin1")
     check("the paper: /MediaBox %s" % media, media in page, page[:120])
     print("  %s: %d bytes" % (pdf, os.path.getsize(pdf)))
     return ok

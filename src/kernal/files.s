@@ -14,6 +14,7 @@
         .include "kcalls.inc"
 
         .import SysFTypes
+        .import Y2kScan, y2kOn, y2kFrom
         .export FindFile, ReadFile, ReadByte, FollowChain, GetFHdrInfo
         .export FindFTypes, DirName
 
@@ -98,6 +99,10 @@ DirName:
 ; diskBlkBuf), r7 = end of the data, r2 = bytes left. Destroys Y, r1, r4,
 ; r5L.
 ReadFile:
+        lda r7L                 ; (where the data starts: y2k.s)
+        sta y2kFrom
+        lda r7H
+        sta y2kFrom+1
         lda r1L
         sta fileTrScTab+2
         lda r1H
@@ -153,7 +158,10 @@ ReadFile:
         sta r1L
         sta fileTrScTab,y
         bne @block
-        ldx #0
+        bit y2kOn               ; a listed program runs: its century
+        bpl :+                  ; (y2k.s, issue #10)
+        jsr Y2kScan
+:       ldx #0
 @end:   rts
 
         .segment "IOCODE"

@@ -139,6 +139,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 118, 0            ; FE_DRVSWAP (drvswap.s)
         .byte 55, 3             ; FE_RUNDOC (sysdrive.s)
         .byte 126, 3            ; FE_SERIALS (serials.s)
+        .byte 136, 0            ; FE_PDFCOL (enginepdf.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),
@@ -257,19 +258,18 @@ Setup:  jsr Magic
         .assert FE_HANDLES + FE_HANDLES_N * FE_HSIZE - FE_CWD <= $200, error, "Setup: more than diskBlkBuf and fileHeader"
 
 ; Magic: r0-r2 for the three bytes at FE_MAGIC <-> diskBlkBuf.
-Magic:  lda #<diskBlkBuf
+Magic:  lda #<diskBlkBuf         ; (0: r0L, r1L and r2H at once)
         sta r0L
+        sta r1L
+        sta r2H
         lda #>diskBlkBuf
         sta r0H
-        lda #<FE_MAGIC
-        sta r1L
         lda #>FE_MAGIC
         sta r1H
         lda #3
         sta r2L
-        lda #0
-        sta r2H
         rts
+        .assert <diskBlkBuf = 0 && <FE_MAGIC = 0, error, "Magic: the low bytes 0"
 
 ; FE_VERSION: r0 = FE_VER.
 OvVersion:
