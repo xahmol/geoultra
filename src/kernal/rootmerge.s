@@ -40,6 +40,8 @@ rootY:          .byte 0
         .segment "KCODE"        ; (CODE is full)
 upT:            .byte 0         ; the folder searched last (its header);
 upS:            .byte 0         ; resident: the searches load modules
+upLeft:         .byte 0         ; levels still allowed (a damaged image's
+                                ; parent links in a loop: no endless search)
 rootBusy:       .byte 0         ; a root search running: the searches'
                                 ; own ends (FindFTypes > SysFTypes,
                                 ; FindFile > SysFindFile) come back here
@@ -80,7 +82,10 @@ InFolder:
 
 ; Start: the drive's folder kept in rootLink and as the first one whose
 ; parent Up takes. Destroys A, Y.
-Start:  ldy curDrive
+UP_MAX          = 16            ; folders deep, at most
+Start:  lda #UP_MAX
+        sta upLeft
+        ldy curDrive
         lda folderT-8,y
         sta rootLink
         sta upT
@@ -92,9 +97,11 @@ Start:  ldy curDrive
 ; Up: the parent of the folder searched last (upT/upS, its header's
 ; $22/$23) made the drive's current folder for the next search; C set
 ; when there is none (the root was searched, or its header could not be
-; read). Destroys A, X, Y, r1, r4.
+; read, or UP_MAX levels searched). Destroys A, X, Y, r1, r4.
 PARENT          = $22           ; a native folder header's parent link
-Up:     lda upT
+Up:     dec upLeft
+        bmi @none               ; (UP_MAX levels searched: no more)
+        lda upT
         sta r1L
         lda upS
         sta r1H
