@@ -85,6 +85,9 @@ def main():
     if os.path.exists(cimg):
         os.remove(cimg)
     subprocess.run(TOOL + ["import", cpic, cimg, "Colour", "--colour"], capture_output=True, check=True)
+    mode = gptool.find(Image(cimg), "Colour").header[gptool.COLOUR_MODE]
+    check("colour: geoPaint's colour mode on in the header ($86 = 1: opens and prints in colour)",
+          mode == 1, mode)
     full = os.path.join(OUT, "colour-full.png")
     subprocess.run(TOOL + ["export", cimg, "Colour", full], capture_output=True, check=True)
     px = PImage.open(full).convert("RGB")

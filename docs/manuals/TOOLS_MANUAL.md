@@ -462,6 +462,8 @@ VICE's `c1541`, as `gwtool` does.
     The picture's most common colour counts as its background: it fills
     the page around the picture, and shapes in other colours become set
     pixels, so they also show where geoPaint shows no colour.
+    The document is marked for geoPaint's colour mode, so geoPaint opens
+    it in colour and prints its colours (to GU PDF, for example).
 
 Examples:
 

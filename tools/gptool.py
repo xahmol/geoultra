@@ -316,7 +316,12 @@ def records_of(bits, cols):
     return recs + [None] * (127 - RECORDS)        # (all 127 entries: gwtool EMPTY)
 
 
-def new_header(info):
+COLOUR_MODE = 0x86     # header byte: 1 = geoPaint opens the picture in its
+                       # colour mode (and prints its colours); geoPaint 2.0
+                       # reads it at load (its options menu: "color on/off")
+
+
+def new_header(info, colour=False):
     h = bytearray(256)
     h[1] = 0xFF
     h[2:5] = bytes([3, 21, 0x80 + 63])
@@ -331,19 +336,20 @@ def new_header(info):
     h[0x44:0x4D] = bytes([0x83, 7, 1, 0, 0, 0xFF, 0xFF, 0, 0])
     h[0x4D:0x61] = CLASS.ljust(20, b"\0")
     h[0x75:0x89] = b"geoPaint    V2.0".ljust(20, b"\0")
+    h[COLOUR_MODE] = 1 if colour else 0
     t = info.encode("ascii")[:95]
     h[0xA0:0xA0 + len(t)] = t
     return bytes(h)
 
 
-def make(name, recs, info):
+def make(name, recs, info, colour=False):
     entry = bytearray(30)
     entry[0] = 0x83
     entry[3:19] = name.encode("latin1")[:16].ljust(16, b"\xa0")
     entry[0x15], entry[0x16] = 1, 7
     now = datetime.datetime.now()
     entry[0x17:0x1C] = bytes([now.year % 100, now.month, now.day, now.hour, now.minute])
-    return GeoFile(bytes(entry), new_header(info), None, recs)
+    return GeoFile(bytes(entry), new_header(info, colour), None, recs)
 
 
 def option(argv, key, default, conv=int):
@@ -370,10 +376,12 @@ def main(argv):
         print("%s: %d x %d" % (args[3], size[0], size[1]))
         return
     if cmd == "import" and len(args) == 4:
-        bits, cols = from_picture(args[1], "--colour" in argv or "--color" in argv, "--no-dither" not in argv,
+        colour = "--colour" in argv or "--color" in argv
+        bits, cols = from_picture(args[1], colour, "--no-dither" not in argv,
                                   "--fit" in argv, option(argv, "ink", 0), option(argv, "paper", 1),
                                   option(argv, "threshold", 128))
-        gf = make(args[3], records_of(bits, cols), "From %s by GeoUltra's gptool." % os.path.basename(args[1]))
+        gf = make(args[3], records_of(bits, cols), "From %s by GeoUltra's gptool." % os.path.basename(args[1]),
+                  colour)
         gwtool.output([gf], args[2])
         return
     sys.exit(__doc__.strip().split("\n\n")[1])
