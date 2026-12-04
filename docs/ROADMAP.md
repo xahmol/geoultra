@@ -67,6 +67,7 @@ After 1.0:
 - geoWrite's close icon not responding after a document was closed
 - A dialog box does not clear the colours below it (the desktop's coloured headings show through)
 - Changing drive and reading a long file list at 1 MHz still slow; an hourglass pointer while the system is busy
+- Themes: programs that do not follow the theme (geoPaint, for example) still get its palette; they should get the standard palette
 
 ## Known limitations
 

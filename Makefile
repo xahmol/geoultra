@@ -280,7 +280,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 # start then reads its real-time clock).
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
-VERSION_PATCH = 0
+VERSION_PATCH = 1
 BUILD_STAMP  := $(shell date "+%y %m %d %H %M")
 BUILDDATE    := $(shell echo $(BUILD_STAMP) | awk '{printf "-D BUILD_YEAR=%d -D BUILD_MONTH=%d -D BUILD_DAY=%d -D BUILD_HOUR=%d -D BUILD_MINUTE=%d", $$1, $$2, $$3, $$4, $$5}') \
                 -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) \
@@ -450,8 +450,8 @@ deploy: check-deploy release
 
 # The release archive (make release): what a user needs, nothing of the
 # design record; the PC tools are used from the repository (tools
-# manual). RELEASE_TAG names a pre-release (beta1); empty for a release.
-RELEASE_TAG ?= beta1
+# manual). RELEASE_TAG names a pre-release (beta2); empty for a release.
+RELEASE_TAG ?= beta2
 RELEASE_NAME = geoultra-$(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(RELEASE_TAG),-$(RELEASE_TAG))
 release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	rm -rf build/release && mkdir -p build/release/$(RELEASE_NAME)/samples
