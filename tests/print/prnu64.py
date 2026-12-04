@@ -224,8 +224,10 @@ def main():
         f.quit()
         img, cols = page(640, 94, "GU PDF A4 " + ("without colour" if plain else "in colour"), True)
         sc = u.read(0x851E, 1)[0]                        # screencolors
-        if plain:
-            cols = [bytes([sc]) * 80 for _ in cols]
+        if plain:                       # as geoPaint passes it outside its colour mode:
+            cols = [bytes(sc if (i + band) % 3 else sc & 0x0F    # screencolors, and black
+                          for i in range(80))                   # on the system's paper
+                    for band in range(len(cols))]
         else:
             cols[1] = bytes([sc]) + bytes(cols[1][1:])
         tag = "GU PDF A4" + (" without colour" if plain else "")

@@ -430,14 +430,22 @@ TmpName:        .byte "gupdf.tmp", 0
 
 ; OvScan (module 137, in the print folder already): pCol = $80 when a
 ; card of the page in gupdf.tmp has colour, else 0. No colour means every
-; card holds the system's own colours (screencolors: geoPaint outside its
-; colour mode passes them for every card, a theme's or GEOS's grey) or
-; $01 (black on white: the bands without colour). A page with colour
+; card has the system's paper colour (screencolors' low nibble) with
+; black or the system's ink, or is $01 (black on white: the bands without
+; colour): geoPaint outside its colour mode passes screencolors for empty
+; cards and black on the system's paper for cards with drawing (the
+; user's print, 2026-12-04: 7200 $BF, 430 $0F, 320 $01). A page with colour
 ; prints every card as it came, also those in the system's colours (the
 ; user's choice, 2026-12-04: a colour picture may use them on purpose;
 ; the theme in use must not change a colour print). Reads gupdf.tmp a
 ; piece at a time (as module 137 copies it). X = 0 or the error.
-OvScan: lda #0
+OvScan: lda screencolors        ; r4L: the system's paper, r4H: its ink
+        and #$0F
+        sta r4L
+        lda screencolors
+        and #$F0
+        sta r4H
+        lda #0
         sta pCol
         sta pOff
         sta pOff+1
@@ -487,9 +495,16 @@ OvScan: lda #0
         inx
         cmp #$01
         beq @byte
-        cmp screencolors
+        tay
+        and #$0F                ; the system's paper?
+        cmp r4L
+        bne @col
+        tya
+        and #$F0                ; and black or the system's ink?
         beq @byte
-        lda #$80                ; colour: done
+        cmp r4H
+        beq @byte
+@col:   lda #$80                ; colour: done
         sta pCol
         ldx #0
 @ret:   rts
