@@ -879,3 +879,22 @@ Protection", and the user's disks.)
   D64/D71/D81 to text (for MP3/GDOS64 sources).
 - `~/.claude/tools/geos/hg2gapi.py`: regenerates `GEOS_API_REFERENCE.md`
   from the HG2G text.
+- **geoProgrammer 2.1** (Paul Murdaugh's 2022 release; geoAssembler,
+  geoLinker, geoDebugger, with Jean Major's geoSourcer and Marc F.
+  Brouillette's Disassembler): GEOS's own assembler suite. A program is
+  three geoWrite files: source, header, linker file. Murdaugh also
+  revised the Hitchhiker's Guide (860 pages; DiskName code p. 508).
+- **geoModules** (Bo Zimmerman, https://www.zimmers.net/geos/geomods.html):
+  22 assembler modules for GEOS applications (file box, file list,
+  copying, CVT, sequential I/O, geoWrite 2.0 read/write with pictures,
+  REU as a file, two windows, text boxes, RS-232 modem, X-Modem) over a
+  common layer (APIcommon; a normal and an `i_` call per function).
+  Assembled and source as .LNX. **No licence stated: read for behaviour
+  only, do not copy** (ask the author for a licence first).
+- **Wrong Is Write** (Joe Buckley; versions 6.2-8.1): converts geoWrite
+  to PostScript/ASCII. Its output files are SEQ but keep a GEOS header
+  link (directory entry bytes 19/20, the header's track/sector), so
+  outside GEOS they start with a GEOS header block instead of `%!PS`;
+  zeroing the two bytes makes them plain files (Bruce Thomas, column
+  "Programming GEOS part III", November 2026; Bill Coleman's
+  geoexport-v1.prg on zimmers.net exports geoWrite to text without it).
