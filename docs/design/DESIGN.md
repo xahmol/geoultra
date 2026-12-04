@@ -924,7 +924,9 @@ Log:
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for
-the 1 MHz items; VICE regression b22 and the U64 colour PDF test passed):
+the 1 MHz items; build v0.9.0-20261203-1848, still labelled Beta 1 until
+the release; VICE regression b25 and the U64 colour PDF and /usb2 checks
+passed):
 
 1. Speed at 1 MHz (#12): clicks in the file list, opening folders, menus,
    dialogs, the file box; anything still slow, noted for the speed sweep.
@@ -945,6 +947,11 @@ the 1 MHz items; VICE regression b22 and the U64 colour PDF test passed):
    no `gupdf.tmp` left in GEOULTRA/print.
 8. Printing on the Ultimate's printer (GU Epson FX-80, GU Commodore MPS)
    still as before (the drivers unchanged, the kernal's file engine not).
+9. The Ultimate's devices (#14 changed their tables): the sidebar's
+   Ultimate lines (usb0, sd) open their roots; drag a file onto one;
+   gush's `usb0:` and `sd:`; the home folder found at the start as
+   before. (A stick on USB2 itself: the reporter tests, the user's
+   USB2 port powers a Blingboard64.)
 
 To do (updated 2026-11-13 evening), on the U64 with the cartridge from
 `/SD/idi8b/geoultra/` (drive C is the apps DNP, 8 MB). The whole list
