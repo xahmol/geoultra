@@ -11,6 +11,7 @@ subtitle: Version 0.9.1 (Beta 2), Ultimate 64 family
 <ul>
 <li><a href="#what-you-need">What you need</a></li>
 <li><a href="#installing">Installing</a></li>
+<li><a href="#upgrading-from-an-earlier-version">Upgrading from an earlier version</a></li>
 <li><a href="#starting">Starting</a></li>
 <li><a href="#your-first-disk-images">Your first disk images</a></li>
 <li><a href="#serial-numbers-of-your-applications">Serial numbers of your applications</a></li>
@@ -163,6 +164,27 @@ That is all. At the first start GeoUltra makes its home folder
 an empty list of disk images to mount. The Ultimate names a USB stick
 after the port it is in: a stick in the Ultimate 64's internal
 port is `/USB2`.
+
+## Upgrading from an earlier version
+
+Your settings and files stay where they are: the home folder `GEOULTRA`
+(MOUNTS.INI, SETTINGS.INI, RECENT.INI, your disk images, fonts and the
+print folder) is used by the new version as it is. To upgrade:
+
+1. In the old version, save your documents and close your programs.
+   Do not hibernate: a hibernated session is only resumed by the very
+   build that saved it, so the new version starts fresh and the session
+   would be lost (the disk images are written back as usual).
+2. Copy a backup of the `GEOULTRA` folder to your PC (a good habit with
+   a beta).
+3. Replace `geoultra64.crt` and `geoultra64.cfg` with the new ones from
+   the zip, in the folder you start GeoUltra from; copy the new manuals
+   and samples along if you like.
+4. Start the new `geoultra64.crt`. The info box (geos > GeoUltra > GeoUltra info)
+   shows the new version.
+
+The release notes of each version say what changed and whether
+anything more is needed for that upgrade.
 
 ## Starting
 
@@ -1244,6 +1266,9 @@ a 16 MB REU):
   Pad and others); only starting was checked, not working with each.
 - GeoUltra's own routines are compared with GEOS 2.0's behaviour by an
   automated test set (over 300 cases), on 1541 and 1581 disk images.
+- Reported working by testers on their own machines: **Auto Calendar**
+  as an auto-exec at boot, without a separate mouse auto-exec before it
+  (Bruce Thomas, Beta 2).
 
 Reports of what works and what does not are welcome: see
 `CONTRIBUTING.md` for what a bug report needs.

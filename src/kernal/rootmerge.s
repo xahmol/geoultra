@@ -2,10 +2,10 @@
 ; docs/design/DESIGN.md "Directories", user 2026-10-30; the parents too
 ; since 2026-12-02, the user's choice: a geoPublish in Publishing/MegaPatch
 ; did not find the fonts in Publishing): on a native drive inside a
-; folder, FindFTypes for DESK_ACC or FONT adds each parent folder's after
+; folder, FindFTypes for DESK_ACC, FONT or APPLICATION adds each parent folder's after
 ; the folder's, up to and with the root, and the FindFile fallback
 ; (SysFindFile, sysdrive.s) looks for a desk accessory, font or printer
-; driver in the parents in turn before drive E. A file in a parent is on
+; driver, or an application, in the parents in turn before drive E. A file in a parent is on
 ; the same drive, so its track/sector pairs are valid from any folder:
 ; only the search needs the parent, done by making it the drive's current
 ; folder (folderT/folderS, which FirstDirBlock reads) for a moment; a
@@ -146,7 +146,11 @@ OvRootFTypes:
         cmp #DESK_ACC
         beq @type
         cmp #FONT
-        bne @ok
+        beq @type
+        cmp #APPLICATION        ; an application looking for itself by its
+        bne @ok                 ; class from its document's folder (geoPaint
+                                ; does: FindFTypes, then OpenRecordFile of
+                                ; the name; the user's hand test, 2026-12-04)
 @type:  lda r7H
         beq @ok
         jsr InFolder            ; (uses X: X = 0 again below)
@@ -199,7 +203,13 @@ OvRootFind:
         cmp #FONT
         beq @found
         cmp #PRINTER_FILE
-        bne @up                 ; (another kind of file: on upwards)
+        beq @found
+        cmp #APPLICATION        ; an application in a folder above: the
+        bne @up                 ; program started from its document's
+                                ; folder below it finds its own file (its
+                                ; VLIR records; the desktop keeps the
+                                ; document's folder current, appfind.s
+                                ; Above; the user's geoPaint, 2026-12-04)
 @found: jsr Back                ; (keeps X = 0)
         rts
 @back:  jsr Back

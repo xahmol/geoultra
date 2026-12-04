@@ -140,10 +140,10 @@ def main():
                 + [0xA5, 0x04, 0x8D, (RES + 2) & 0xFF, RES >> 8, 0xA5, 0x05, 0x8D, (RES + 3) & 0xFF,
                    RES >> 8])
         name = v.mem_get(0x8290, 0x829F).split(b"\xA0")[0]
-        x, _ = find("GEOWRITE")
-        check("SetCurDir", r[0] == 0 and r[1] == 0 and (r[2], r[3]) != (1, 1)
-              and name == b"GU folder" and x == 5,
-              "X=$%02X, folder %d/%d, disk name %r, a root file: FindFile X=$%02X"
+        x, _ = find("GEOWRITE")                       # an application at the
+        check("SetCurDir", r[0] == 0 and r[1] == 0 and (r[2], r[3]) != (1, 1)   # root: found
+              and name == b"GU folder" and x == 0,    # from the folder (rootmerge.s,
+              "X=$%02X, folder %d/%d, disk name %r, the root's application: FindFile X=$%02X"  # 2026-12-04)
               % (r[0], r[2], r[3], name, x))
         fbuf = 0x5000                                     # inside the folder: the
         v.mem_set(fbuf, bytes(17 * 15))                   # root's fonts (rootmerge.s;

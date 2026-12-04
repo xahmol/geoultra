@@ -22,7 +22,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
-        .import appName, appClass, docDrive, FileEngine
+        .import appName, appClass, docDrive, FileEngine, path
         .export Ov_AppFind, Ov_AppGo
 
 FindFile        = $C20B         ; (GEOS jump table)
@@ -112,6 +112,8 @@ AppGo:  ldx #NAME_MAX - 1
         lda bestSub
         cmp #DOC_FOLDER         ; the document's folder: current already
         beq @end
+        jsr Above               ; a folder above the document's on its
+        bcc @end                ; drive: the document's stays current
         lda bestDrv
         jsr SetDevice
         jsr Root
@@ -153,6 +155,35 @@ SwapDoc:
         lda #9
         sta docDrive
 @end:   rts
+
+; Above: C clear when the winner's folder lies above the document's on
+; the same drive: its root, or the folder below the root that path (the
+; document's folder, "/x/Folder/...") lies in. The document's folder then
+; stays current, so the program finds its document there as on a GEOS
+; disk, and its own file through the kernal's search of the folders above
+; (rootmerge.s; the user's hand test, 2026-12-04: geoPaint in Graphics/
+; started for a document in Graphics/Samples/ showed its open dialog: it
+; looked in Graphics/). Else C set. Destroys A, X, Y.
+Above:  lda bestDrv
+        cmp docDrive
+        bne @no
+        lda bestSub
+        beq @yes                ; (the root: above every folder)
+        ldy #0                  ; path from its 4th character: the folder
+@ch:    lda bestFold,y          ; name, then "/"
+        beq @end
+        cmp path + 3,y
+        bne @no
+        iny
+        cpy #NAME_MAX
+        bcc @ch
+@no:    sec
+        rts
+@end:   lda path + 3,y
+        cmp #'/'
+        bne @no
+@yes:   clc
+        rts
 
 ; Folders: the folders right below drive drv's root (FE_OPENDIR "/x"),
 ; their short names into fold (nFold of them, at most FOLD_MAX); none on
