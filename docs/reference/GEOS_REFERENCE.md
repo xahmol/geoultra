@@ -898,3 +898,40 @@ Protection", and the user's disks.)
   zeroing the two bytes makes them plain files (Bruce Thomas, column
   "Programming GEOS part III", November 2026; Bill Coleman's
   geoexport-v1.prg on zimmers.net exports geoWrite to text without it).
+
+## 19. COMPUTE!'s Gazette: Bruce Thomas's GEOS column (2026)
+
+The user's issues: `D:\Compute Gazette\YYYY-MM\` (WSL `/mnt/d/Compute Gazette/`;
+text with `mutool draw -F txt`; the GEOS column is headed "THE GEOS
+COLUMN"). Companion disks (e.g. `CGDISK-2026-11`) carry a GEOS D81.
+- **2026-03, "Getting started with Ultimate GEOS"** (U2+L and C64
+  Ultimate, firmware 3.12a): how Ultimate users run GEOS 2.0 today:
+  folders geosd64/geosd81/RAMDisks0 on USB0; REU 4 MB (GEOS uses no
+  more than 1581-size RAM drives), Dev A 1541 ID 8, saved to flash;
+  boot disk from cbmfiles.com plus Gazette files (GazetteGEOS0326.zip on
+  commodore.software): **1541U RTC** (auto-exec: GEOS clock from the
+  Ultimate's RTC; also runnable from the deskTop), **M64DBL** (mouse
+  driver: right button double-clicks), **GEOSCONF64** (a Configure that
+  sees 4096K and offers RAM 1581, RAM reboot, DMA), MPS-803, Joystick-2;
+  the REU saved as a .reu ("4MB-geoTemplate") and reloaded, then
+  `LOAD"RBOOT",8,1` for a fast boot (auto-execs do not run then).
+  MicroMys interface more reliable than mouSTer with GEOS on the U2+L.
+- **2026-06, "GEOS Games: In Praise of Un-Productivity"**: Bruce has
+  104 GEOS games on five sorted D81s on Commodore.Software (16 of them
+  desk accessories, several in BASIC or geoBASIC; after a BASIC game
+  reset the clock). Named: the Markt & Technik PD collection (4 disks,
+  Dredge Driver by Volker Goehrke), geoPuzzle (Gazette Oct 1987, source
+  in Nov 1987), geoBackgammon (Douglas Curtis, Gazette disk Oct 1990),
+  Parachutes3 (geoBASIC sample), geoInvaders (Bill Coleman, 80-column
+  colour, needs the 128's 64 KB VDC), geoMines/geoMille/ScoreUp (Dale
+  D. Lutes; geoMines 40 and 80 columns), Sean Huxter's geoGlyph (2009,
+  developer's diary) and geoComix source (http://www.huxter.org/c64/c64.htm),
+  geoSenso (keeps the clock running), geoChopsticks (Bruce, geoBASIC,
+  2026). Older reviews: GeoWorld #18, RUN #87, Commodore Network
+  Australia Feb and Mar/Apr 1996, Gazette Mar 1994, Commodore World #2
+  and #20 (all on archive.org).
+- **2026-11, "Programming GEOS part III: geoProgrammer"**: see
+  geoProgrammer 2.1, geoModules and Wrong Is Write in section 18; the
+  companion disk has geoProgrammer sources with their binaries
+  (BadHeaderGone, Beeper, geoElectric, Pause!, Demo-Appl., Dialogboxen;
+  RPN, autodate, dirmaster, ClockCMD, RULER.64 as source).

@@ -49,7 +49,7 @@ After 1.0:
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
-- More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules
+- More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's 1541U RTC and M64DBL (right button double-clicks)
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))
 
