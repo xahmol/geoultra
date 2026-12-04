@@ -93,7 +93,7 @@ def run(name, hook, png, env=None, prehook=None):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"),
                     "--wait", "20" if name == "GEOPUBLISH" else "12",
                     "--out", os.path.join(OUT, png + ".png"), name, "h:" + hook],
-                   env=e, capture_output=True, text=True, timeout=300)
+                   env=e, capture_output=True, text=True, timeout=900)  # (two waits of up to 180 s)
     return json.load(open(result)) if os.path.exists(result) else None
 
 

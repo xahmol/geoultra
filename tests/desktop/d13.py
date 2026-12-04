@@ -10,7 +10,8 @@ C=M) into a new /b/dst; drag and drop (): gush dragged from /b
 onto the right pane (the same drive: moved), F1 dragged onto a new
 folder box in the same list (moved into it); two panes off: the view
 from before back; in one list F1 dropped on drive b's sidebar line
-(moved to /b). Screens: build/harness/gush/desktop-d13*.png.
+(moved to /b); two panes again, both /b: F1 dropped on the folder box
+in the other pane moves into /b/box. Screens: build/harness/gush/desktop-d13*.png.
 Usage: tests/desktop/d13.py
 """
 import os
@@ -228,6 +229,23 @@ def main():
         settle(5)
         g.png("desktop-d13-side")
         check("/b: .., box, dst, F1", (here(), word("count")), ("/b", 4))
+        # P7: a drop on a folder row of the other pane goes into that
+        # folder (before 2026-12-04 it went into the other pane's folder:
+        # with both panes in /b nothing happened). Both panes /b, F1 from
+        # the left onto box in the right pane: moved into /b/box.
+        call(k["TwoPanes"], 0, s=8)
+        g.keys([0x80 | ord(" ")], settle=1)                        # right active:
+        settle(3)
+        call(k["Drive"], ord("b"))                                 # /b there too
+        g.keys([0x80 | ord(" ")], settle=1)                        # left again
+        settle(3)
+        check("two panes, both in /b", (byte("panes"), byte("active"), here(), word("count")),
+              (1, 0, "/b", 4))
+        drag(60, row_y(3), 240, row_y(1), shot="desktop-d13-otherrow")
+        check("F1 dropped on box in the other pane: gone from /b", word("count"), 3)
+        g.keys([KEY_HOME, KEY_DOWN, 13], settle=0.5)               # into box
+        settle(5)
+        check("/b/box holds F1 again", (here(), word("count")), ("/b/box", 2))
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

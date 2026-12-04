@@ -26,6 +26,7 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - A USB stick in the Ultimate's internal port (`/USB2`) found and shown ([#14](https://github.com/xahmol/geoultra/issues/14))
 - Copying onto a device's root (for example a file from the SD card onto `usb0` in the sidebar) works; a copy that would lose a long name is refused before anything is deleted
 - GU PDF: a black and white geoPaint picture prints on white again, not on the screen's grey
+- Two panes: a file dropped on a folder in the other pane goes into that folder (it went into the other pane's own folder)
 
 ## In progress
 

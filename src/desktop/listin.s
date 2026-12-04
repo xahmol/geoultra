@@ -12,6 +12,7 @@
         .include "hw.inc"
 
         .import EntryUnder, pick, last, Modifiers, mods, ClearSel, Select, cur
+        .import SwapPane, IsDotDot
         .import DrawRow, Status, RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
         .import cDesk, cIconP, tIcons, iconCard, listL, stripL, viewMode, rows, row
         .import Paint, px0, px1, py0, py1, pcol
@@ -1347,7 +1348,9 @@ Drag:   lda pick
         bcs @list               ; "drag to trash: where?"); the others,
         lda tbMode              ; and the menu bar without a toolbar:
         cmp #TB_OFF             ; nothing
-        beq @none
+        bne :+
+        jmp @none
+:
         lda mouseXPos+1         ; the card: x / 8
         lsr a
         lda mouseXPos
@@ -1367,6 +1370,8 @@ Drag:   lda pick
         jsr PaneAt
         cmp active
         beq @entry
+        jsr OtherRow            ; a folder row of the other pane: into it
+        bcc @path
         jsr OtherPath           ; (its path: for the comparisons)
         jsr SamePath            ; (the same folder in both: nothing)
         beq @none
@@ -1402,6 +1407,34 @@ Drag:   lda pick
         eor #1
         sta dropReq
 @none:  clc
+        rts
+
+; OtherRow: the other pane's row under the pointer, when it is a folder
+; (not ".."): dropPath = its path, C clear; else C set. The other pane's
+; state (path, top, count, entryBank) swapped in for EntryUnder and Fetch
+; and back again (SwapPane only exchanges it with the REU; two panes are
+; always the list view, so both have the same rows). Before: a drop on a
+; folder in the other pane went into that pane's folder, not into the
+; folder (the user's hand test, 2026-12-04). Destroys A, X, Y, r0-r3,
+; entryInfo, entryName.
+OtherRow:
+        jsr SwapPane            ; (the other pane's state here)
+        jsr EntryUnder
+        bcs @no
+        jsr Fetch
+        lda entryInfo + FI_KIND
+        cmp #K_FOLDER
+        beq :+
+        cmp #K_UDIR
+        bne @no
+:       jsr IsDotDot
+        beq @no
+        jsr EntryPath           ; (path: the other pane's)
+        jsr SwapPane            ; (ours back)
+        clc
+        rts
+@no:    jsr SwapPane
+        sec
         rts
 
 ; EntryPath: dropPath = path, "/" (unless it ends in one), entryName;

@@ -409,6 +409,12 @@ LineOp's whole cards in a tight loop (FullCards), a menu drawn in module
 133: a click in the list 25 -> 15 frames (U64 with turbo off: 0.55 ->
 0.33 s); the user: "spectacularly faster at 1 MHz". BitmapClip and
 BitOtherClip moved to module 135 for the room (72 bytes free in CODE).
+**Test to fix (2026-12-04):** tests/apps/y2k.py is unreliable in VICE:
+geoPublish's ReadFile of record 5 in its hook sometimes takes minutes
+(b26, b27, b29 in test-desktop's parallel runs; once alone too, 3 of 6),
+other times seconds. The correction itself works (the user's hand test,
+2026-12-04). To find out why the read is that slow (the REU drive, the
+Y2K scan per ReadFile, or the harness's resume steps).
 **The Ultimate's devices** (issue #14, a tester on Discord, 2026-12-03):
 the Ultimate names a USB stick after its port, so a stick in the U64's
 internal port is /USB2, which GeoUltra did not know (tables of usb0,
