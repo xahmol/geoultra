@@ -10,7 +10,9 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed, in the next release (0.9.x)
+## Fixed in 0.9.1 Beta 2 (released 2026-12-04)
+
+[Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.1-beta2).
 
 - Double click at 1 MHz (Ultimate II+ or turbo off) ([#7](https://github.com/xahmol/geoultra/issues/7))
 - Much faster screen drawing at 1 MHz: text, rectangles, file list clicks (first part of [#12](https://github.com/xahmol/geoultra/issues/12))
