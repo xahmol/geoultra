@@ -17,13 +17,18 @@ SaveSrc:
         rts
 
 ; IntoFolder: when the target names an existing folder, the source's
-; last part added to it (fePos at the new "/"). C set: too long.
+; last part added to it (fePos at the new "/", feName set: the path has
+; a last part now, also when the folder was a top such as /usb0, whose
+; feName was 0; without it UCd went into the whole path: "Not found"
+; for every copy into a device's root, the user's drop, 2026-12-04).
+; C set: too long.
 IntoFolder:
         jsr UCdAll              ; (a folder: entered)
         txa
         bne @end                ; (not a folder: the target named; C clear)
         jsr EndOf
         sty fePos
+        inc feName              ; (0 or 1 before: nonzero after)
         lda #'/'
         sta fePath,y
         ldx cSrcFT

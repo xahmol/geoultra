@@ -172,6 +172,8 @@ OvUCopy:
         txa
         bne @end
         jsr SaveSrc
+        jsr Short               ; (a long name refused before anything
+        bcs @long               ; is deleted)
         lda argR1
         sta r0L
         lda argR1+1
@@ -242,6 +244,39 @@ OvUCopy:
         bcs @long
         jsr UNoData
         jmp UExec
+
+; Short: C clear when the source's last part (diskBlkBuf after cSrcFT)
+; is an 8.3 name: at most 8 characters, at most one ".", at most 3
+; after it. The Ultimate's COPY (firmware 3.15a) writes other names
+; shortened ("MANDEL01.UPIC" as "MANDEL01.upi"): an overwrite deleted
+; the target and then found the short name there (the user's test,
+; 2026-12-04), so such copies are refused (FE_BAD_PATH) until the
+; engine copies them itself. Destroys A, X, Y, r4L.
+Short:  ldx cSrcFT
+        ldy #0                  ; characters in this part
+        lda #8
+        sta r4L                 ; its limit: 8, after the "." 3
+@ch:    inx
+        lda diskBlkBuf,x
+        beq @ok
+        cmp #'.'
+        beq @dot
+        iny
+        cpy r4L
+        bcc @ch
+        beq @ch
+        rts                     ; (C set: too long)
+@dot:   lda r4L
+        cmp #3
+        beq @no                 ; (a second ".")
+        lda #3
+        sta r4L
+        ldy #0
+        beq @ch                 ; (always)
+@no:    sec
+        rts
+@ok:    clc
+        rts
 
 Via:    jsr OvlCall             ; (module 85: through GU.TMP)
         .byte 85, 0
