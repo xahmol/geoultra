@@ -64,12 +64,14 @@ After 1.0:
 
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
-- The pointer chosen in the Preference Manager
-- Opening a geoPaint document by double-clicking it starts geoPaint without the document
-- geoWrite's close icon not responding after a document was closed
-- A dialog box does not clear the colours below it (the desktop's coloured headings show through)
-- Changing drive and reading a long file list at 1 MHz still slow; an hourglass pointer while the system is busy
-- Themes: programs that do not follow the theme (geoPaint, for example) still get its palette; they should get the standard palette
+- The pointer chosen in the Preference Manager ([#15](https://github.com/xahmol/geoultra/issues/15))
+- Opening a geoPaint document by double-clicking it starts geoPaint without the document: fixed, waiting for a hand test ([#16](https://github.com/xahmol/geoultra/issues/16))
+- geoWrite's close not responding after a document was closed ([#17](https://github.com/xahmol/geoultra/issues/17))
+- A dialog box does not clear the colours below it (the desktop's coloured headings show through) ([#18](https://github.com/xahmol/geoultra/issues/18))
+- Changing drive and reading a long file list at 1 MHz still slow; an hourglass pointer while the system is busy ([#20](https://github.com/xahmol/geoultra/issues/20))
+- Themes: programs that do not follow the theme (geoPaint, for example) still get its palette; they should get the standard palette ([#19](https://github.com/xahmol/geoultra/issues/19))
+- GU PDF: the file is complete only some time after the print dialog closes, when gupdf.tmp is gone ([#21](https://github.com/xahmol/geoultra/issues/21))
+- Copies within the Ultimate of files with names longer than 8.3: refused now, to be done by GeoUltra's file engine ([#22](https://github.com/xahmol/geoultra/issues/22))
 
 ## Known limitations
 
