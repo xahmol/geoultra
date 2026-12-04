@@ -24,6 +24,8 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 - Text clipped at the margins (geoPublish columns) ([#1](https://github.com/xahmol/geoultra/issues/1))
 - The repository can be cloned on Windows ([#2](https://github.com/xahmol/geoultra/issues/2))
 - A USB stick in the Ultimate's internal port (`/USB2`) found and shown ([#14](https://github.com/xahmol/geoultra/issues/14))
+- Copying onto a device's root (for example a file from the SD card onto `usb0` in the sidebar) works; a copy that would lose a long name is refused before anything is deleted
+- GU PDF: a black and white geoPaint picture prints on white again, not on the screen's grey
 
 ## In progress
 
@@ -39,6 +41,8 @@ C64 Ultimate):
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass)
 - `ifconfig` in gush: WiFi on the Ultimate II+L as well ([#6](https://github.com/xahmol/geoultra/issues/6))
 - Validate for a disk from the desktop ([#11](https://github.com/xahmol/geoultra/issues/11))
+- Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself
+- GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed
@@ -58,6 +62,10 @@ After 1.0:
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
 - The pointer chosen in the Preference Manager
+- Opening a geoPaint document by double-clicking it starts geoPaint without the document
+- geoWrite's close icon not responding after a document was closed
+- A dialog box does not clear the colours below it (the desktop's coloured headings show through)
+- Changing drive and reading a long file list at 1 MHz still slow; an hourglass pointer while the system is busy
 
 ## Known limitations
 

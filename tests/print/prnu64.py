@@ -209,16 +209,26 @@ def main():
         check("%s: a PNG page from the Ultimate's printer" % driver.decode(), len(new) == 1, new)
         return new[0] if new else None
 
-    def pdf_job():
+    def pdf_job(plain=False):
         """GU PDF A4: a page into GEOULTRA/print on the Ultimate, read
-        back (mutool), then taken away again."""
+        back (mutool), then taken away again. In colour: the 16 bars, and
+        one card in the system's own colours (screencolors) that must stay
+        as it is on a page with colour; plain: every card in the system's
+        colours (geoPaint outside its colour mode), printed black on white
+        (module 138's rule, 2026-12-04)."""
         f = ftp()
         try:
             old = set(f.nlst(HOME + "print"))
         except ftplib.error_perm:
             old = set()
         f.quit()
-        img, cols = page(640, 94, "GU PDF A4 in colour", True)
+        img, cols = page(640, 94, "GU PDF A4 " + ("without colour" if plain else "in colour"), True)
+        sc = u.read(0x851E, 1)[0]                        # screencolors
+        if plain:
+            cols = [bytes([sc]) * 80 for _ in cols]
+        else:
+            cols[1] = bytes([sc]) + bytes(cols[1][1:])
+        tag = "GU PDF A4" + (" without colour" if plain else "")
         u.write(NAME, b"GU PDF A4\0")
         x = run(r(0x0E, NAME) + [0xA9, 0, 0x85, 0x02] + jsr(jt["GetFile"]))
         check("GU PDF A4: loaded from drive E", x == 0, "X=%02X" % x)
@@ -257,12 +267,12 @@ def main():
                   r2.stderr[:200])
             print("  " + local)
             pap = subprocess.run(["mutool", "show", "-b", local, "4"], capture_output=True).stdout
-            pwant = b"".join(bytes(b & 15 for b in band) for band in cols)
-            check("GU PDF A4: the paper image, the cards' backgrounds (7520 bytes)", pap == pwant,
+            pwant = (b"\x01" * 7520 if plain else b"".join(bytes(b & 15 for b in band) for band in cols))
+            check(tag + ": the paper image, the cards' backgrounds (7520 bytes)", pap == pwant,
                   "%d bytes, %d differ" % (len(pap), sum(1 for a, b in zip(pap, pwant) if a != b)))
             col = subprocess.run(["mutool", "show", "-b", local, "5"], capture_output=True).stdout
-            want = b"".join(bytes(b >> 4 for b in band) for band in cols)
-            check("GU PDF A4: the ink image, the cards' inks (7520 bytes)", col == want,
+            want = (b"\x00" * 7520 if plain else b"".join(bytes(b >> 4 for b in band) for band in cols))
+            check(tag + ": the ink image, the cards' inks (7520 bytes)", col == want,
                   "%d bytes, %d differ" % (len(col), sum(1 for a, b in zip(col, want) if a != b)))
             png = local[:-4] + ".png"
             subprocess.run(["mutool", "draw", "-q", "-r", "100", "-o", png, local, "1"], capture_output=True)
@@ -271,7 +281,8 @@ def main():
                    (85, 160, 73), (64, 49, 141), (191, 206, 114), (139, 84, 41), (87, 66, 0),
                    (184, 105, 98), (80, 80, 80), (120, 120, 120), (148, 224, 137), (120, 105, 196),
                    (159, 159, 159)]
-            check("GU PDF A4: the 16 bars in their colours", set(pal) <= seen, sorted(set(pal) - seen))
+            if not plain:
+                check("GU PDF A4: the 16 bars in their colours", set(pal) <= seen, sorted(set(pal) - seen))
             f = ftp()
             tmp = [n for n in f.nlst(HOME + "print") if n.lower().endswith("gupdf.tmp")]
             f.quit()
@@ -295,6 +306,10 @@ def main():
         bus(True)
         u.boot(crt)
         time.sleep(15)
+        if os.environ.get("PRNU64_ONLY") == "pdf":        # (GU PDF's two pages only)
+            pdf_job()
+            pdf_job(True)
+            return
         img, cols = page(640, 94, "GU Epson FX-80 on the Ultimate", True)
         png = job(b"GU Epson FX-80", img, cols, "prn-epson")
         if png:
@@ -324,6 +339,7 @@ def main():
         if png:
             u.ftp_get(OUTDIR + png, os.path.join(shots, "u64-" + png))
         pdf_job()
+        pdf_job(True)
     finally:
         for key, value in before.items():
             try:

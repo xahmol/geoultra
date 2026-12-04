@@ -831,7 +831,13 @@ it and its ink colour for the dots, in the Ultimate 64's palette, so the
 PDF looks like the screen. geoPaint passes its colours only in its
 colour mode: if a picture prints in black and white, choose "color off"
 in geoPaint's options menu (it then reads "color on") and print again.
-Pages and programs without colour print black on white as before.
+Pages and programs without colour print black on white as before. A
+page whose cards all have the system's own colours (geoPaint outside
+its colour mode passes those, grey or a theme's colours) counts as a
+page without colour and prints black on white too; on a page with any
+other colour every card prints as on the screen. A colour page is finished after the program's print dialog has
+gone: the print queue then adds the colours to the PDF, and the PDF is
+complete once the file `gupdf.tmp` has gone from `GEOULTRA/print`.
 
 The **timing** row on the Printing page: **fast** sends to the printer
 faster than the serial bus standard allows. The Ultimate's emulation
@@ -1209,7 +1215,9 @@ geoWrite=58B5        (an application's own serial, by its class)
   the Calendar desk accessory (versions 1.0 and 1.2), so they show 2026,
   not 1926; the files on disk are not changed. As with Werner Weicht's Y2K
   patches, such a program then shows an old file's 1988 as 2088.
-  `y2k=off` in `[system]` of SETTINGS.INI switches the correction off.
+  `y2k=off` in `[system]` of SETTINGS.INI switches the correction off,
+  from the next fresh start (geos > GeoUltra > reboot fresh); a plain
+  reboot keeps the session as it was.
 - **BASIC programs** must load between $0801 and $9FFF to start from a
   GeoUltra drive (see "BASIC programs").
 - Folders with more than 384 entries are shown in the order on disk; a

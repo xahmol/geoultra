@@ -53,7 +53,9 @@ def load5(buf, flag):
     v.mem_set(0x02F0, b"\xEE")
     v.mem_set(start, bytes(code))
     v.regs_set({"PC": start})
-    for _ in range(60):                         # (until ReadFile's X is there)
+    for _ in range(180):                        # (until ReadFile's X is there; 60 s
+                                                # was too short with test-desktop's
+                                                # parallel runs, b26/b27)
         v.resume(); time.sleep(1); v.ping()
         if v.mem_get(0x2F0, 0x2F0)[0] != 0xEE:
             break

@@ -43,6 +43,7 @@ pOff            = feInfo        ; gupdf.tmp's bytes copied (3)
 pDone           = feInfo + 3    ; bytes written to the PDF (2)
 pGot            = feInfo + 5    ; this piece's bytes
 pIdx            = feInfo + 6    ; a loop's index (UPut destroys Y)
+pCol            = feInfo + 7    ; $80: the page has colour (module 138)
 
         .segment "OVL136"
         .scope Mod136
@@ -128,8 +129,8 @@ OvPdfCol:
         lda argR0+1
         sta r5H
         ldy pIdx
-        lda (r5),y              ; (the whole byte: ink and paper)
-@put:   jsr UPut
+        lda (r5),y              ; (the whole byte: ink and paper; a page
+@put:   jsr UPut                ; without colour: module 138 decides)
         inc pIdx
         lda pIdx
         cmp #80
@@ -219,7 +220,11 @@ TmpName:        .byte "gupdf.tmp", 0
 ; OvPageEnd (module 136, in the print folder already): gupdf.tmp's bytes
 ; written to the PDF from its end on, a piece at a time.
 OvPageEnd:
-        lda #0
+        jsr Scan                ; (module 138: pCol)
+        txa
+        beq :+
+        rts
+:       lda #0
         sta pOff
         sta pOff+1
         sta pOff+2
@@ -278,7 +283,10 @@ OvPageEnd:
         sta pIdx
 @byte:  ldx pIdx
         lda diskBlkBuf,x
-        ldy argR2+1             ; pass 1: the paper (low nibble), 2: the
+        bit pCol                ; a page without colour: every card black
+        bmi :+                  ; on white
+        lda #$01
+:       ldy argR2+1             ; pass 1: the paper (low nibble), 2: the
         dey                     ; ink (high nibble)
         bne @ink
         and #$0F
@@ -405,7 +413,133 @@ PutName:
         bne PutName
 :       rts
 
+Scan:   jsr OvlCall
+        .byte 138, 0
+
 Names:
 TmpName:        .byte "gupdf.tmp", 0
 
         .endscope
+
+        .segment "OVL138"
+        .scope Mod138
+
+        jmp OvScan              ; entry 0
+
+        .include "feult.inc"
+
+; OvScan (module 137, in the print folder already): pCol = $80 when a
+; card of the page in gupdf.tmp has colour, else 0. No colour means every
+; card holds the system's own colours (screencolors: geoPaint outside its
+; colour mode passes them for every card, a theme's or GEOS's grey) or
+; $01 (black on white: the bands without colour). A page with colour
+; prints every card as it came, also those in the system's colours (the
+; user's choice, 2026-12-04: a colour picture may use them on purpose;
+; the theme in use must not change a colour print). Reads gupdf.tmp a
+; piece at a time (as module 137 copies it). X = 0 or the error.
+OvScan: lda #0
+        sta pCol
+        sta pOff
+        sta pOff+1
+        sta pOff+2
+@piece: lda #UO_READ
+        jsr OpenTmp
+        beq :+
+        rts
+:       lda #U_SEEK
+        jsr UBegin
+        lda pOff
+        jsr UPut
+        lda pOff+1
+        jsr UPut
+        lda pOff+2
+        jsr UPut
+        lda #0
+        jsr UPut
+        jsr Exec
+        bne @shut
+        lda #U_READ
+        jsr UBegin
+        lda #PIECE
+        jsr UPut
+        lda #0
+        jsr UPut
+        lda #<diskBlkBuf
+        sta r0L
+        clc
+        adc #PIECE
+        sta uEnd
+        lda #>diskBlkBuf
+        sta r0H
+        adc #0
+        sta uEnd+1
+        jsr UExec
+        lda r0L                 ; the bytes that came
+        sec
+        sbc #<diskBlkBuf
+        sta pGot
+@shut:  jsr Close
+        bne @ret
+        ldx #0
+@byte:  cpx pGot
+        beq @next
+        lda diskBlkBuf,x
+        inx
+        cmp #$01
+        beq @byte
+        cmp screencolors
+        beq @byte
+        lda #$80                ; colour: done
+        sta pCol
+        ldx #0
+@ret:   rts
+@next:  clc                     ; the next piece
+        lda pOff
+        adc pGot
+        sta pOff
+        bcc :+
+        inc pOff+1
+:       lda pGot
+        cmp #PIECE
+        bne @end                ; (fewer: the end, no colour; X = 0)
+        jmp @piece
+@end:   ldx #0
+        rts
+
+; OpenTmp: gupdf.tmp opened with attribute A. X = 0 or the error, Z set
+; when none.
+OpenTmp:
+        pha
+        lda #U_OPEN
+        jsr UBegin
+        pla
+        jsr UPut
+        ldx #0
+@ch:    lda TmpName,x
+        beq Exec
+        jsr UPut
+        inx
+        bne @ch
+
+; Exec: uCmd sent, no data back. X = 0 or the error, Z set when none.
+Exec:   jsr UNoData
+        jsr UExec
+        txa
+        rts
+
+; Close: the open file closed; X = the first error (X at the call, else
+; the close's), Z set when there was none.
+Close:  stx feMN
+        lda #U_CLOSE
+        jsr UBegin
+        jsr Exec
+        lda feMN
+        beq :+
+        tax
+:       txa
+        rts
+
+TmpName:        .byte "gupdf.tmp", 0
+
+        .endscope
+
