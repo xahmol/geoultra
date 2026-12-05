@@ -705,6 +705,7 @@ test-settings: all
 	$(PYTHON) tests/settings/s6.py
 	$(PYTHON) tests/settings/s7.py
 	$(PYTHON) tests/settings/s8.py
+	$(PYTHON) tests/settings/s10.py
 
 # GeoUltra's own desktop (docs/design/DESKTOP.md): VICE; test-desktop-u64 on the
 # U64 (SETTINGS.INI desktop=geoultra, made and deleted again).

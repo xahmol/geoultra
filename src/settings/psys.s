@@ -12,7 +12,8 @@
 
         .import ChoiceDraw, ChoicePress, ButtonDraw, OnButton
         .import IniFind, IniSet, IniDel, iniSkip, sel, dirty, NoRoom
-        .import FileEngine, Dialog
+        .import FileEngine, Dialog, Plain, Write, IniPaths, IniSave, iniBase, iniLen
+        .import UseSettings
         .export Ov_SysDraw, Ov_SysPress
 
         .segment "OV3"
@@ -49,6 +50,9 @@ Ov_SysDraw:
         jsr ButtonDraw
         lda #<Remove
         ldx #>Remove
+        jsr ButtonDraw
+        lda #<Defaults
+        ldx #>Defaults
         jsr ButtonDraw
         jmp SlowDraw
 
@@ -91,6 +95,11 @@ Ov_SysPress:
         jsr OnButton
         bcs :+
         jmp RemoveSlow
+:       lda #<Defaults
+        ldx #>Defaults
+        jsr OnButton
+        bcs :+
+        jmp ToDefaults
 :       jmp ListPress
 @end:   rts
 
@@ -552,6 +561,237 @@ STEPS           = 16            ; the U64's speed steps
 MODE_OFF        = 1             ; the turbo row: full speed, off, step
 SLOW_MAX        = 6             ; the kernal's slow list (mount.s)
 NAME_MAX        = 12            ; a slow name's characters (SLOW_NAME)
+; --- back to defaults (issue #24, the user's decision of 2026-12-05)
+
+; ToDefaults ("defaults"): asked first; the text as it is written as
+; SETTINGS.OLD, then every setting taken out (KeepOnly) and SETTINGS.INI
+; written (Write, which also hands [serials] to the kernal); the note
+; that a new start applies them all. Kept: the serial numbers ([serials],
+; [system] serial=), the favourites, the version (version=) and lines
+; before the first section. Nothing when SETTINGS.OLD cannot be written.
+ToDefaults:
+        lda #<AskDlg
+        ldx #>AskDlg
+        jsr Plain
+        cmp #YES
+        beq :+
+        rts
+:       jsr UseSettings
+        lda #<OldName           ; the old text as SETTINGS.OLD first
+        sta r0L
+        lda #>OldName
+        sta r0H
+        lda #<TmpName
+        sta r1L
+        lda #>TmpName
+        sta r1H
+        jsr IniPaths
+        bcs @fail
+        jsr IniSave
+        txa
+        bne @fail
+        jsr KeepOnly
+        lda #1
+        sta dirty
+        jsr Write               ; (its own paths: SETTINGS.INI)
+        bcs @end                ; (its error shown)
+        lda #<DoneDlg
+        ldx #>DoneDlg
+        jsr Plain
+        jmp Ov_SysDraw          ; (the rows from the text again)
+@fail:  lda #<OldDlg
+        ldx #>OldDlg
+        jmp Plain
+@end:   rts
+
+; KeepOnly: the text (iniBase, iniLen) without its settings, in place:
+; a line is kept before the first section, in [serials] and
+; [favourites], and in [system] only serial= and version= (its section
+; line too); other sections go with their lines. Line ends (CR, LF) go
+; with their line. Destroys A, X, Y, r0-r3.
+KeepOnly:
+        lda iniBase             ; r0: where the next line is read
+        sta r0L                 ; r1: where a kept line goes
+        sta r1L
+        lda iniBase+1
+        sta r0H
+        sta r1H
+        lda #KEEP_ALL           ; (before the first section: kept)
+        sta mode
+@line:  ldy #0
+        lda (r0),y
+        beq @done               ; (the text's zero)
+        cmp #'['
+        bne @key
+        jsr Section             ; mode for this section; its line kept
+        lda mode                ; unless the section goes
+        cmp #KEEP_NONE
+        beq @drop
+        bne @keep
+@key:   lda mode
+        cmp #KEEP_ALL
+        beq @keep
+        cmp #KEEP_NONE
+        beq @drop
+        ldx #KSerial - Words    ; [system]: serial= and version= only
+        jsr Starts
+        beq @keep
+        ldx #KVersion - Words
+        jsr Starts
+        beq @keep
+@drop:  jsr LineLen             ; Y = the line with its end
+        jmp @next
+@keep:  jsr LineLen
+        sty r2L
+        ldy #0
+@copy:  cpy r2L
+        beq @kept
+        lda (r0),y
+        sta (r1),y
+        iny
+        bne @copy
+@kept:  lda r1L
+        clc
+        adc r2L
+        sta r1L
+        bcc @next
+        inc r1H
+@next:  tya                     ; (Y: the line's length)
+        clc
+        adc r0L
+        sta r0L
+        bcc @line
+        inc r0H
+        bne @line
+@done:  lda #0                  ; the text's new end and length
+        tay
+        sta (r1),y
+        lda r1L
+        sec
+        sbc iniBase
+        sta iniLen
+        lda r1H
+        sbc iniBase+1
+        sta iniLen+1
+        rts
+
+; LineLen: Y = the length of the line at r0, its CR and LF included
+; (at most 255; the text's zero ends it too).
+LineLen:
+        ldy #0
+@c:     lda (r0),y
+        beq @end
+        cmp #CR
+        beq @eol
+        cmp #10
+        beq @eol
+        iny
+        bne @c
+        dey
+@end:   rts
+@eol:   iny
+        lda (r0),y
+        cmp #CR
+        beq @eol
+        cmp #10
+        beq @eol
+        rts
+
+; Section: mode for the section line at r0 ("[name]"): KEEP_ALL for
+; serials and favourites, KEEP_SYS for system, else KEEP_NONE.
+Section:
+        lda #KEEP_NONE
+        sta mode
+        ldx #SSerials - Words
+        jsr InBrackets
+        bne :+
+        lda #KEEP_ALL
+        sta mode
+        rts
+:       ldx #SFavs - Words
+        jsr InBrackets
+        bne :+
+        lda #KEEP_ALL
+        sta mode
+        rts
+:       ldx #SSys - Words
+        jsr InBrackets
+        bne :+
+        lda #KEEP_SYS
+        sta mode
+:       rts
+
+; InBrackets: Z set when the line at r0 is "[" Words+X "]" (any case).
+InBrackets:
+        ldy #1
+        jsr Same
+        bne @r
+        lda (r0),y
+        cmp #']'
+@r:     rts
+
+; Starts: Z set when the line at r0 starts with Words+X (any case; the
+; word ends in "=").
+Starts: ldy #0
+        ; (falls into Same)
+; Same: Z set when the text at r0 from Y is the zero-ended Words+X
+; (letters in any case); Y after it.
+Same:   lda Words,x
+        beq @yes
+        lda (r0),y
+        ora #$20                ; (letters: lower case; "=" and digits
+        cmp Words,x             ; are unchanged by it)
+        bne @r
+        iny
+        inx
+        bne Same
+@yes:   lda #0                  ; (Z set)
+@r:     rts
+
+KEEP_ALL        = 0
+KEEP_SYS        = 1
+KEEP_NONE       = 2
+mode:           .byte 0
+Words:
+SSerials:       .byte "serials", 0
+SFavs:          .byte "favourites", 0
+SSys:           .byte "system", 0
+KSerial:        .byte "serial=", 0
+KVersion:       .byte "version=", 0
+OldName:        .byte "SETTINGS.OLD", 0
+TmpName:        .byte "SETTINGS.TMP", 0
+TDefaults:      .byte "defaults", 0
+
+AskDlg: .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word Ask1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+        .word Ask2
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_3_Y + 6
+        .word Ask3
+        .byte YES, 1, DBI_Y_2
+        .byte NO, DBI_X_2, DBI_Y_2
+        .byte 0
+Ask1:   .byte BOLDON, "Back to the defaults?", PLAINTEXT, 0
+Ask2:   .byte "Serials and favourites stay;", 0
+Ask3:   .byte "the old file: SETTINGS.OLD.", 0
+DoneDlg:
+        .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word Done1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_2_Y + 6
+        .word Done2
+        .byte OK, DBI_X_2, DBI_Y_2
+        .byte 0
+Done1:  .byte "Back to the defaults: start", 0
+Done2:  .byte "GeoUltra again to use all.", 0
+OldDlg: .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, TXT_LN_1_Y + 6
+        .word Old1
+        .byte OK, DBI_X_2, DBI_Y_2
+        .byte 0
+Old1:   .byte "Not done: no SETTINGS.OLD.", 0
+
 LABEL_X         = PAGE_LEFT + 2
 ROW_Y           = PAGE_TOP + 20 ; the turbo row's baseline
 STEP_Y          = ROW_Y + 18    ; the stepper's
@@ -593,6 +833,10 @@ Add:    .word BTN_X
 Remove: .word BTN_X
         .byte LIST_TOP + 16, 50
         .word TRemove
+Defaults:
+        .word BTN_X
+        .byte LIST_TOP + 48, 50
+        .word TDefaults
 
 PickDlg:
         .byte DEF_DB_POS | 1
