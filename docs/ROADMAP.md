@@ -48,7 +48,7 @@ C64 Ultimate; and a C64 with an Ultimate II+ or II+L):
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass)
-- `ifconfig` in gush: WiFi on the Ultimate II+L as well ([#6](https://github.com/xahmol/geoultra/issues/6))
+- `ifconfig` in gush: every network interface the Ultimate has (wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), a disabled one shown as such ([#6](https://github.com/xahmol/geoultra/issues/6))
 - Validate for a disk from the desktop ([#11](https://github.com/xahmol/geoultra/issues/11))
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
