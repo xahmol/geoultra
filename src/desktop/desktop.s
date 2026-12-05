@@ -32,7 +32,7 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .import Root, Home, Top, ListEnd, Up, Fonts
         .import Eject, HasImage, EjectIcon, IconUp
         .import ThemeName, Paint, px0, px1, py0, py1, pcol
-        .import ThemeUse, themeNames, themeCount, curName, hasPal, PalReset
+        .import ThemeUse, themeNames, themeCount, curName, PalAway
         .import PaintAll, PaintSide, Neutral, MenuNeutral, Recover
         .import ClockDraw, ClockTick, TextWidth, boldOn, clockMode, viewMode
         .import tHead, tIcons, cHeadP, cSide, cSideIconP, cSideAccentP
@@ -1087,8 +1087,6 @@ RunDA:  sec                     ; (item A: the accessory A - GEOS_FIXED)
 ; (side.s, SETTINGS.INI [desktop]), the screen drawn in it.
 Theme:  sta tmp
         jsr GotoFirstMenu
-        lda hasPal              ; (the theme left had a palette?)
-        sta tmp2
         lda tmp
         jsr ThemeAt
         lda r1L
@@ -1096,12 +1094,8 @@ Theme:  sta tmp
         lda r1H
         sta r0H
         jsr ThemeUse
-        lda tmp2                ; it had, the new one has none: the
-        beq :+                  ; Ultimate's own palette back
-        lda hasPal
-        bne :+
-        jsr PalReset
-:       jsr ThemeSave
+        jsr ThemeSave           ; (ThemeUse sent its palette, or the
+                                ; Ultimate's own for one without)
         jmp Back
 
 ; ThemeAt: r1 = the name of the theme menu's item A (a file's, or a
@@ -1209,8 +1203,11 @@ RunSys: pha                     ; (the name kept: GotoFirstMenu, with a
 
 ; Leave: before a program or a desk accessory takes the screen: the
 ; other pane's folder kept (inifile.s, overlay 4), GEOS's colours
-; (theme.s Neutral). From the core only (the overlay call).
+; (theme.s Neutral) and the Ultimate's own palette (themefile.s
+; PalAway). From the
+; core only (the overlay call).
 Leave:  jsr PanesKeep
+        jsr PalAway
         jmp Neutral
 
 
@@ -1560,7 +1557,6 @@ sideTops:       .res SIDE_MAX   ; and its top pixel row
 handle:         .byte 0
 any:            .byte 0
 tmp:            .byte 0
-tmp2:           .byte 0
 at:             .byte 0
 daCount:        .byte 0
 nThemes:        .byte 0         ; the theme menu's items

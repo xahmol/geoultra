@@ -455,6 +455,7 @@ DayHi:          .repeat 7, i
                 .endrepeat
 
 .include "bigicons.inc"
+        .assert BIG_N * 64 <= $1C0, error, "big icons: into the palette kept at $FFC0 (themefile.s PalKeep)"
 
 ; Scratch while drawing (overlay data: fetched anew with the overlay).
 bits:           .res 1 + 2 * FRAME_ROWS ; a button's compacted bitmap

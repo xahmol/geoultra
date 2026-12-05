@@ -35,7 +35,8 @@ OvlFail:
 
         Stub ThemeFiles, 1      ; overlay 1: themefile.s
         Stub ThemeUse, 1
-        Stub PalReset, 1
+        Stub PalAway, 1         ; (issue #19: programs in the
+        Stub PalBack, 1         ; Ultimate's own palette)
         Stub Derive, 1          ; (theme.s: the layout from the theme)
         Stub Copy, 2            ; overlay 2: actions.s, tree.s
         Stub Cut, 2

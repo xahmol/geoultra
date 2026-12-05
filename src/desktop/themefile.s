@@ -21,8 +21,9 @@
 ; palette (user, 2026-11-11): "palette=" and 16 RRGGBB values in the C64
 ; colours' order, sent to the Ultimate 64 (firmware 3.15a; not yet on
 ; the C64 Ultimate, nothing on an Ultimate II+ or in VICE) when the theme
-; is used; it then shows for every program, as the Ultimate's own
-; palette setting does. Own design and code.
+; is used; it shows while the desktop does: programs and desk
+; accessories run in the Ultimate's own palette (PalAway, PalBack;
+; issue #19). Own design and code.
 
         .include "geos.inc"
         .include "desktop.inc"
@@ -30,11 +31,12 @@
         .import FileEngine, ThemeName, Derive, tMenu, themeNo
         .import tCols, viewMode, cProgs, cIconT, tByType
         .import text            ; (side.s's INI text: never in use at the same time)
-        .export Ov_ThemeFiles, Ov_ThemeUse, Ov_PalReset   ; (overlay 1: ovl.s)
+        .export Ov_ThemeFiles, Ov_ThemeUse, Ov_PalAway, Ov_PalBack ; (overlay 1: ovl.s)
         .export themeNames, themeCount, curName, hasPal
 Ov_ThemeFiles = ThemeFiles
 Ov_ThemeUse = ThemeUse
-Ov_PalReset = PalReset
+Ov_PalAway = PalAway
+Ov_PalBack = PalBack
 
 FO_READ_        = FO_READ
 NAME_MAX        = 15            ; a theme's name (and its zero)
@@ -269,6 +271,8 @@ ThemeUse:
         jsr PalReset            ; tried in Settings and Cancel, or a
         jmp :+                  ; program's own; the user, 2026-11-13)
 @pal:   jsr PalSend
+        ldy #PK_STASH           ; (kept for PalAgain)
+        jsr PalKeep
 :       lda cProgs              ; its programs' colours (programs=): GEOS's
         sta screencolors        ; screen colours now, and the kernal's for
         sta PROG_COLOURS        ; FirstInit (info.s)
@@ -603,6 +607,53 @@ Hex:    ldy #0
         rts
 @no:    sec
         rts
+
+; PalAway: a theme with a palette: the Ultimate's own palette back, as
+; programs and desk accessories do not follow the theme (desktop.s
+; Leave, list.s TaskPress; issue #19, the user's hand test of Beta 2:
+; geoPaint ran in the theme's colours). PalBack: the theme's palette
+; again, from the copy PalKeep made (palCmd is scratch): the desktop
+; back after a desk accessory, a failed start or the task popup (a
+; program's end restarts the desktop, which sends it anyway, side.s).
+; Destroy A, X, Y, r0-r3.
+PalAway:
+        lda hasPal
+        beq PalNone
+        jmp PalReset
+PalBack:
+        lda hasPal
+        beq PalNone
+        ldy #PK_FETCH
+        jsr PalKeep
+        jmp PalSend
+PalNone:
+        rts
+
+; PalKeep: Y = PK_STASH or PK_FETCH: the palette in palCmd to or from
+; the desktop's REU bank, after the big icons (BIG_BANK, $FFC0).
+PAL_KEEP        = BIG_PAGE * 256 + $1C0
+PK_STASH        = 0
+PK_FETCH        = 1
+        .assert BIG_PAGE = $FE, error, "PalKeep: the big icons moved"
+PalKeep:
+        lda #<(palCmd + 2)
+        sta r0L
+        lda #>(palCmd + 2)
+        sta r0H
+        lda #<PAL_KEEP
+        sta r1L
+        lda #>PAL_KEEP
+        sta r1H
+        lda #PAL_LEN
+        sta r2L
+        lda #0
+        sta r2H
+        lda #BIG_BANK
+        sta r3L
+        cpy #PK_FETCH
+        beq :+
+        jmp StashRAM
+:       jmp FetchRAM
 
 ; PalSend: palCmd (SET_PALETTE and the 48 bytes) to the Ultimate
 ; (FE_UCI); PalReset: the Ultimate's own palette back (RESET_PALETTE).
@@ -1076,8 +1127,8 @@ Themes:
 
 ; The built-in themes' palettes (user, 2026-11-11: GeoUltra keeps the
 ; C64's own, the others tuned freely in RGB): 16 RRGGBB triplets in
-; the C64 colours' order; each colour keeps its character, as programs
-; started from the desktop see the palette too.
+; the C64 colours' order; each colour keeps its character (a C= +
+; RUN/STOP task switch from the desktop still shows a program in it).
 PalLo:  .byte 0, <Pal1, <Pal2, <Pal3, <Pal4, <Pal5
 PalHi:  .byte 0, >Pal1, >Pal2, >Pal3, >Pal4, >Pal5
 Pal1:   ; GEOS classic

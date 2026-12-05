@@ -14,6 +14,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
+        .import PalBack
         .import FileEngine, ListRead, ListDraw, Fetch, entryInfo, entryName
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .export Open, Up, Drive, Into, Document, Back
@@ -274,7 +275,8 @@ Launch: ldx docDrive
         jsr GetFile
 ; Back: the screen drawn again after GetFile came back (a desk accessory
 ; ended, or the start failed), the menu bar too: Redraw clears it.
-Back:   jsr Redraw
+Back:   jsr PalBack             ; (desktop.s: the theme's palette again)
+        jsr Redraw
         jmp ReDoMenu
 
 ; RunE (ctxmenu.s MakePS): appName on drive E started with docShort of

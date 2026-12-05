@@ -428,6 +428,8 @@ LoadWord:       .byte "LOAD"
         .segment "OVL129"               ; overlay module 129: the boot
                                         ; files of other GEOS systems
         jmp OvGuardBoot         ; entry 0
+        jmp DlgColours          ; entry 3 (load.s: the kernal's own boxes
+                                ; over the desktop, its colours neutral)
 
 ; Guard: C set and r0 = the refusal dialog when bName is a boot file of
 ; GEOS 2.0, Wheels, MegaPatch3 or GDOS64 (the names on their disks;

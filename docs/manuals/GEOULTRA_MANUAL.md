@@ -814,7 +814,10 @@ status on or off. A file needs only the lines it changes. On an
 Ultimate 64 a theme may also set the 16 colours: `palette=` and 16
 RRGGBB values (black ... light grey), as in the Night theme's file.
 The desktop's menus and dialogues take the menu bar's colours; programs
-and desk accessories keep GEOS's own.
+and desk accessories keep GEOS's own, and run in the Ultimate's own
+palette: the theme's comes back when the desktop does. (Switching from
+the desktop to another task with C= + RUN/STOP still keeps the theme's
+palette; the task list in the status line does not.)
 
 Icons coloured by type: a theme's `icons-apps=`, `icons-documents=`,
 `icons-accessories=`, `icons-system=` (fonts, drivers, boot files),
@@ -857,9 +860,14 @@ Pages and programs without colour print black on white as before. A
 page whose cards all have the system's own colours (geoPaint outside
 its colour mode passes those, grey or a theme's colours) counts as a
 page without colour and prints black on white too; on a page with any
-other colour every card prints as on the screen. A colour page is finished after the program's print dialog has
-gone: the print queue then adds the colours to the PDF, and the PDF is
-complete once the file `gupdf.tmp` has gone from `GEOULTRA/print`.
+other colour every card prints as on the screen.
+
+**When the PDF is ready:** a colour page is finished after the
+program's print dialog has gone: the print queue then adds the colours
+to the PDF in the background. Until the file `gupdf.tmp` has gone from
+`GEOULTRA/print`, the PDF is not complete and will not open; wait for
+it before copying or opening the PDF, and before switching the
+machine off.
 
 The **timing** row on the Printing page: **fast** sends to the printer
 faster than the serial bus standard allows. The Ultimate's emulation

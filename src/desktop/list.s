@@ -16,6 +16,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
+        .import PalAway, PalBack
         .import FileEngine, Open, OpenTask, Mount, IsImage, MountIcon
         .import IconUp, IconFor, TextWidth, Paint, PaintList, px0, px1, py0, py1, pcol
         .import tTitle, tIcons, tSel, tCur, tScroll, tStatus, cSel, cAccentP
@@ -1552,9 +1553,11 @@ TaskPress:
         lda mouseXPos+1
         sbc taskX+1
         bcc @no
-        ldy #1
-        lda #FE_TASK
+        jsr PalAway             ; (desktop.s: another task, or the popup,
+        ldy #1                  ; in the Ultimate's own palette; the
+        lda #FE_TASK            ; theme's again when the desktop is back)
         jsr FileEngine
+        jsr PalBack
         lda #$80
         sta taskRedraw
         clc

@@ -583,6 +583,7 @@ OvEnterDeskTop:
         iny
         cpy #12
         bne @other
+        jsr BoxColours
         lda #<deskDlg
         sta r0L
         lda #>deskDlg
@@ -673,12 +674,22 @@ PanicMsg:
         jsr Hex
         lda r0L
         jsr Hex
+        jsr BoxColours
         lda #<panicDlg
         sta r0L
         lda #>panicDlg
         sta r0H
         jsr DoDlgBox
         jmp EnterDeskTop
+
+; BoxColours: the colour cells under the box in the programs' colours
+; (dlgcolour.inc, in module 129 for room; the user's hand test of Beta
+; 2, issue #18: the desktop's headings showed through the System error
+; box). Not given back: both boxes end in EnterDeskTop or a new start.
+; Destroys A, X, Y, r1.
+BoxColours:
+        jsr OvlCall
+        .byte 129, 3
 
 Hex:    pha
         lsr
