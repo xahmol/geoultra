@@ -37,7 +37,9 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 ## Planned
 
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
-C64 Ultimate; and a C64 with an Ultimate II+ or II+L):
+C64 Ultimate; and a C64 with an Ultimate II+ or II+L). A Beta 3 comes
+first, with the fixes found since Beta 2, the new upgrade path and the
+Ultimate II+ basics, so testers can try them before 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed
   at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to
@@ -46,12 +48,10 @@ C64 Ultimate; and a C64 with an Ultimate II+ or II+L):
   II+ and II+L
 
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
-- Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass)
 - `ifconfig` in gush: every network interface the Ultimate has (wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), a disabled one shown as such ([#6](https://github.com/xahmol/geoultra/issues/6))
 - Validate for a disk from the desktop ([#11](https://github.com/xahmol/geoultra/issues/11))
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself
-- GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed
@@ -59,6 +59,8 @@ C64 Ultimate; and a C64 with an Ultimate II+ or II+L):
 After 1.0:
 
 - The C128
+- Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
+- GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
