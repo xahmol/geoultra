@@ -24,6 +24,7 @@
 UpdateRecordFile = $C295        ; (jump table)
         .import GetNextChar, Rectangle, FrameRectangle, InvertRectangle
         .import PutString, SetPattern, UseSystemFont
+        .import KeyReset, frameCount, pointerPic, PtrCopy
         .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (DESIGN "REU map")
@@ -150,6 +151,8 @@ Names:  jsr OvlCall             ; (module 98: the table to TBLBUF)
         .byte 98, 3
 Draw:   jsr OvlCall             ; (module 97: the popup drawn)
         .byte 97, 0
+KeysUp: jsr OvlCall             ; (module 97: the keys let go first)
+        .byte 97, 3
 Ask:    jsr OvlCall             ; (module 131: "Close this task?"; Z set
         .byte 131, 0            ; for YES)
 SpoolStep:
@@ -269,8 +272,10 @@ Popup:  pha                     ; the spooler's playback: a record each
 @cancel:
         lda #$FF
         sta P_CHOICE
-@end:   ldy #REU_FETCH          ; the screen back
-        jsr ScreenOp
+@end:   jsr KeysUp              ; (the chosen task must not see RETURN
+        ldy #REU_FETCH          ; still held as a new key: it opened
+        jsr ScreenOp            ; the desktop's cursor entry; the user's
+                                ; hand test 2026-12-05)
         pla
         sta dispBufferOn
         ldx #$38
@@ -389,13 +394,49 @@ ScreenOp:
         .scope Mod97
 
         jmp Draw                ; entry 0 (module 95)
+        jmp OvKeysUp            ; entry 3 (module 95, the popup's end)
 
 TEXT_X          = BOX_CARD * 8 + 12
+KEYS_WAIT       = 100           ; frames at most (a key stuck: on anyway)
+
+; OvKeysUp: until no key and no button of port 1 is held (the keyboard
+; matrix with all columns driven), at most KEYS_WAIT frames; then the
+; key queue emptied (KeyReset). The key that chose an item is otherwise
+; still down when the chosen task runs on, and its keyboard state (as it
+; was put away) takes it for a new key. Destroys A, X.
+OvKeysUp:
+        lda frameCount
+        clc
+        adc #KEYS_WAIT
+        sta kuEnd
+@w:     lda CPU_PORT
+        pha
+        lda #RAM_IO
+        sta CPU_PORT
+        lda #0
+        sta $DC00
+        ldx $DC01
+        lda #$FF
+        sta $DC00
+        pla
+        sta CPU_PORT
+        cpx #$FF
+        beq @up
+        lda frameCount
+        cmp kuEnd
+        bne @w
+@up:    jmp KeyReset
+kuEnd:  .byte 0
 
 ; Draw: the box (its cells dark grey on light grey), its frame, the
 ; title, each item (the current task with a "*"), the selection
 ; inverted. The table in TBLBUF, the items in P_ITEMS.
-Draw:   lda #<(COLOR_MATRIX + BOX_ROW * 40 + BOX_CARD)
+Draw:   lda #<pointerPic        ; the pointer: the design while the popup
+        sta msePicPtr           ; is open (a program's own, geoPaint's
+        lda #>pointerPic        ; pencil, has its point elsewhere; the
+        sta msePicPtr+1         ; popup keeps msePicPtr with $22-$38 and
+        jsr PtrCopy             ; gives it back; irq.s PtrPic)
+        lda #<(COLOR_MATRIX + BOX_ROW * 40 + BOX_CARD)
         sta r0L
         lda #>(COLOR_MATRIX + BOX_ROW * 40 + BOX_CARD)
         sta r0H

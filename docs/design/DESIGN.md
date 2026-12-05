@@ -1212,6 +1212,50 @@ Requests from the same session, to do:
   default, and takes the expected mount list and MOUNTS.INI line from
   the file itself (it had A and B only); 52 of 52 pass on the U64.
 
+**Flaky conformance cases (2026-12-05):** GetString's cases fail now and
+then in the full conformance run (b35: "ignores shortcuts", the GEOS 2.0
+side's result never written; b36: "prompt after typing", one character
+more on our side) and pass alone each time. Suspected: the harness's
+key timing in warp (a key repeat). To look into before the next release.
+
+## Upgrades (the user's decisions, 2026-12-05)
+
+Issue #23 (a tester replaced Beta 1's crt and cfg: no pointer, no keys;
+a fresh home folder worked) and Bruce Thomas's note on keeping serials.
+Aim: people move to a newer version effortlessly; the user, 2026-12-05:
+"prioritise proper version upgrade instructions and safeguards".
+- **Detection:** `[system] version=` in SETTINGS.INI, written by each
+  build. A start that finds another version (or none: before this
+  scheme) runs an upgrade pass: what changed format checked or rebuilt,
+  an old hibernation handled (below), then one line on the screen:
+  "Updated from 0.9.1 to 0.9.2".
+- **Format numbers (the user, 2026-12-05):** every file GeoUltra writes
+  and reads back carries its own format number, not the release
+  version: SETTINGS.INI, MOUNTS.INI and RECENT.INI a `[geoultra]
+  format=` line, theme files a `format=` line (read leniently), FONTS.DNP
+  a marker in the image, HIBERNAT.BIN the release version in its header
+  (besides the build ID). No number: format 0 (before 0.9.2). A file is
+  converted only when its own format changed; the release version stays
+  in SETTINGS.INI only. User data (disk images, BACKUP, prints, font
+  CVTs, gush's scripts and history) is not stamped.
+- **Old hibernation:** a HIBERNAT.BIN of another build (never resumed:
+  the build ID) is renamed HIBERNAT.OLD, with a note that the session
+  could not be resumed (the images were written back before it was
+  saved).
+- **Ways out:** CTRL held at the start: a safe start for this session
+  (built-in theme, no auto-execs, no hibernation, nothing on the stick
+  changed), so Settings can repair things; the start screen names the
+  key. Settings' System page: "back to defaults" (SETTINGS.INI kept as
+  SETTINGS.OLD). No automatic safe start after a failed one (decided
+  against).
+- **What the user does:** replace geoultra64.crt and .cfg, start.
+  The manual adds a checklist for careful users (a backup of GEOULTRA,
+  no hibernated session, the version in the info box afterwards). An
+  upgrade tool on the PC: after 1.0.
+- **Test before each release:** an upgrade from the previous release's
+  home folder (on a test copy) to the new build, on the U64.
+- First: reproduce #23 (Beta 1, then Beta 2 on the same home folder).
+
 ## Still open
 
 - A default icon (the user, 2026-11-27): done the same day for 0.9.1. A

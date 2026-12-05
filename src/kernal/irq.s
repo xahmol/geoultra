@@ -4,7 +4,7 @@
         .include "hw.inc"
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
-        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY
+        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy
         .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
         .import SleepTick, WakeSleepers, CallRoutine, TimeUpdate, AlarmTick
