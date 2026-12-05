@@ -64,7 +64,7 @@ After 1.0:
 
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
-- The pointer chosen in the Preference Manager ([#15](https://github.com/xahmol/geoultra/issues/15))
+- The pointer chosen in the Preference Manager: fixed (the picture from msePicPtr, as GEOS 2.0), waiting for a hand test ([#15](https://github.com/xahmol/geoultra/issues/15))
 - Opening a geoPaint document by double-clicking it starts geoPaint without the document: fixed, waiting for a hand test ([#16](https://github.com/xahmol/geoultra/issues/16))
 - geoWrite's close not responding after a document was closed ([#17](https://github.com/xahmol/geoultra/issues/17))
 - A dialog box does not clear the colours below it (the desktop's coloured headings show through): fixed for the kernal's own boxes (System error, mount a disk with a desktop), waiting for a hand test ([#18](https://github.com/xahmol/geoultra/issues/18))
