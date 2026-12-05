@@ -37,7 +37,13 @@ record, [docs/design/DESIGN.md](design/DESIGN.md).
 ## Planned
 
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
-C64 Ultimate):
+C64 Ultimate; and a C64 with an Ultimate II+ or II+L):
+
+- The Ultimate II+ and II+L on a C64: most of the work is done (the speed
+  at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to
+  do: the start and the settings without the U64's turbo and palette,
+  the cartridge and the REU as the II+ offers them, and tests on a real
+  II+ and II+L
 
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
@@ -52,7 +58,7 @@ C64 Ultimate):
 
 After 1.0:
 
-- The Ultimate II+ and II+L on a C64 (1.1), then the C128
+- The C128
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
