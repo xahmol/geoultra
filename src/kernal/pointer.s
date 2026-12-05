@@ -13,7 +13,7 @@
         .include "geos.inc"
         .include "engine.inc"
 
-        .import pointerPic, PtrDX, PtrDY, ptrColour
+        .import pointerPic, PtrDX, PtrDY, ptrOffX, ptrOffY, ptrColour
         .include "hw.inc"
 
 POS_DX          = 24            ; PosPointer's offsets for a hot spot 0, 0
@@ -87,10 +87,12 @@ OvApply:
         sec
         sbc PointerHot,y
         sta PtrDX
+        sta ptrOffX + 1         ; (irq.s PtrPic: for the design's picture)
         lda #POS_DY
         sec
         sbc PointerHot + 1,y
         sta PtrDY
+        sta ptrOffY + 1
         lda #<Pointers          ; its picture: Pointers + X * 63
         sta r0L                 ; (r0: the caller's are kept by the file
         lda #>Pointers          ; engine's dispatcher; at boot free)
@@ -108,6 +110,7 @@ OvApply:
 @b:     lda (r0),y
         sta pointerPic,y
         sta SPRITE_PICS,y
+        sta mousePicData,y      ; (MainLoop's source, irq.s PtrPic)
         dey
         bpl @b
 @end:   rts

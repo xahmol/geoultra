@@ -766,7 +766,7 @@ so on their page.
 | **Time** | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |
 | **Drives** | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP |
 | **REU** | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks, free); the REU older applications see (512 KB to 4 MB per task) and the number of task slots; the print queue's size. Taken at the next start |
-| **Pointer** | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour |
+| **Pointer** | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
 | **Start** | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
 | **Printing** | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
 | **Serials** | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |

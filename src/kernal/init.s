@@ -78,9 +78,10 @@ ColdStart:                      ; $4F00: the boot ROM jumps here
         bne @col
         jsr ExtraColours
 
-        ldx #63                 ; mouse pointer: sprite 0 from $8A00
-@spr:   lda pointerPic,x
-        sta SPRITE_PICS,x
+        ldx #62                 ; mouse pointer: sprite 0 from $8A00,
+@spr:   lda pointerPic,x        ; and mousePicData, where MainLoop takes
+        sta SPRITE_PICS,x       ; it from (irq.s PtrPic)
+        sta mousePicData,x
         dex
         bpl @spr
         lda #(SPRITE_PICS - $8000) / 64

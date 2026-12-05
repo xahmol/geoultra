@@ -4,7 +4,8 @@
         .include "hw.inc"
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
-        .export MainLoopCall, PtrDX, PtrDY
+        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY
+        .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
         .import SleepTick, WakeSleepers, CallRoutine, TimeUpdate, AlarmTick
         .import TaskTick, TaskCheck
@@ -15,6 +16,9 @@
 irqSaveRegs:    .res 32         ; r0-r15 during the IRQ
 irqSavePort:    .res 1
 frameCount:     .res 1          ; counts frames (IRQs)
+ptrOffX:        .byte 24, 24    ; PosPointer's offsets: [0] another picture
+ptrOffY:        .byte 50, 50    ; than the design (hot spot top left, as
+                                ; GEOS 2.0), [1] the design's (pointer.s)
 
         .segment "CODE"
 
@@ -118,6 +122,29 @@ PtrDY = * + 1
         sta vicSpr0Y
         rts
 
+; PtrPic (MainLoop, while the mouse is on): sprite 0's picture from
+; msePicPtr, as GEOS 2.0 draws it on every pass (mist64/geos mouse2.s
+; ProcessMouse, behaviour only): mousePicData holds the design (init.s,
+; pointer.s) unless a program wrote its own there (the Preference
+; Manager, issue #15) or pointed msePicPtr elsewhere. The design's hot
+; spot only for the design's own picture. Destroys A, X, Y.
+PtrPic: bit mouseOn
+        bpl @end
+        ldx #1                  ; (1: the design, until a byte differs)
+        ldy #62
+@copy:  lda (msePicPtr),y
+        sta SPRITE_PICS,y
+        cmp pointerPic,y
+        beq :+
+        ldx #0
+:       dey
+        bpl @copy
+        lda ptrOffX,x
+        sta PtrDX
+        lda ptrOffY,x
+        sta PtrDY
+@end:   rts
+
 ; Jump table MainLoop: appMain, then input events, then processes. Like
 ; GEOS 2.0 it enables interrupts on every pass (a routine may have been
 ; entered with them off, e.g. DoDlgBox).
@@ -130,7 +157,8 @@ MainLoop:
         ora appMain+1
         beq @input
         jsr CallApp
-@input: jsr HandleInput
+@input: jsr PtrPic
+        jsr HandleInput
         jsr MenuTick
         jsr IconTick
         jsr RunProcesses
