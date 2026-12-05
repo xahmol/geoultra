@@ -67,10 +67,10 @@ After 1.0:
 - The pointer chosen in the Preference Manager ([#15](https://github.com/xahmol/geoultra/issues/15))
 - Opening a geoPaint document by double-clicking it starts geoPaint without the document: fixed, waiting for a hand test ([#16](https://github.com/xahmol/geoultra/issues/16))
 - geoWrite's close not responding after a document was closed ([#17](https://github.com/xahmol/geoultra/issues/17))
-- A dialog box does not clear the colours below it (the desktop's coloured headings show through) ([#18](https://github.com/xahmol/geoultra/issues/18))
+- A dialog box does not clear the colours below it (the desktop's coloured headings show through): fixed for the kernal's own boxes (System error, mount a disk with a desktop), waiting for a hand test ([#18](https://github.com/xahmol/geoultra/issues/18))
 - Changing drive and reading a long file list at 1 MHz still slow; an hourglass pointer while the system is busy ([#20](https://github.com/xahmol/geoultra/issues/20))
-- Themes: programs that do not follow the theme (geoPaint, for example) still get its palette; they should get the standard palette ([#19](https://github.com/xahmol/geoultra/issues/19))
-- GU PDF: the file is complete only some time after the print dialog closes, when gupdf.tmp is gone ([#21](https://github.com/xahmol/geoultra/issues/21))
+- Themes: programs that do not follow the theme (geoPaint, for example) still get its palette; they should get the standard palette: fixed (programs, desk accessories and task switches from the task list), waiting for a hand test; C= + RUN/STOP from the desktop still keeps the theme's palette ([#19](https://github.com/xahmol/geoultra/issues/19))
+- GU PDF: the file is complete only some time after the print dialog closes, when gupdf.tmp is gone: now in the manual ([#21](https://github.com/xahmol/geoultra/issues/21))
 - Copies within the Ultimate of files with names longer than 8.3: refused now, to be done by GeoUltra's file engine ([#22](https://github.com/xahmol/geoultra/issues/22))
 
 ## Known limitations
