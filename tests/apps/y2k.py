@@ -40,19 +40,23 @@ on = kl["y2kOn"]
 out = {"on": v.mem_get(on, on)[0]}
 def load5(buf, flag):
     v.mem_set(on, bytes([flag]))
-    code = ([0x78, 0xA9, 0x09] + jsr("SetDevice") + jsr("OpenDisk")
+    # (through appMain, from MainLoop, as a program calls it: setting the
+    # PC where VICE stopped could land in an interrupt or a ROM routine,
+    # and the call then never came back, depending on the build's stamp)
+    am = v.mem_get(0x849B, 0x849C)
+    code = ([0xA9, am[0], 0x8D, 0x9B, 0x84, 0xA9, am[1], 0x8D, 0x9C, 0x84,
+             0xA9, 0x09] + jsr("SetDevice") + jsr("OpenDisk")
             + [0xA9, 0x80, 0x85, 0x02, 0xA9, 0x03, 0x85, 0x03] + jsr("OpenRecordFile")
             + [0xA9, 0x05] + jsr("PointRecord")
             + [0xA9, buf & 0xFF, 0x85, 0x10, 0xA9, buf >> 8, 0x85, 0x11,
                0xA9, 0x00, 0x85, 0x06, 0xA9, 0x10, 0x85, 0x07]
-            + jsr("ReadFile") + [0x8E, 0xF0, 0x02])
+            + jsr("ReadFile") + [0x8E, 0xF0, 0x02, 0x60])
     start = 0x0340
-    end = start + len(code)
-    code += [0x4C, end & 0xFF, end >> 8]
+    assert start + len(code) <= 0x0380
     v.mem_set(0x0380, b"GEOPUBLISH\0")
     v.mem_set(0x02F0, b"\xEE")
     v.mem_set(start, bytes(code))
-    v.regs_set({"PC": start})
+    v.mem_set(0x849B, bytes([start & 0xFF, start >> 8]))
     for _ in range(180):                        # (until ReadFile's X is there; 60 s
                                                 # was too short with test-desktop's
                                                 # parallel runs, b26/b27)
