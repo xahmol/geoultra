@@ -742,6 +742,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d42.py
 	$(PYTHON) tests/desktop/d43.py
 	$(PYTHON) tests/desktop/d44.py
+	$(PYTHON) tests/desktop/d44.py --palette
 	$(PYTHON) tests/desktop/d45.py
 	$(PYTHON) tests/desktop/d46.py
 	$(PYTHON) tests/desktop/d47.py

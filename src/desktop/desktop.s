@@ -1205,7 +1205,9 @@ RunSys: pha                     ; (the name kept: GotoFirstMenu, with a
 ; other pane's folder kept (inifile.s, overlay 4), GEOS's colours
 ; (theme.s Neutral) and the Ultimate's own palette (themefile.s
 ; PalAway). From the
-; core only (the overlay call).
+; core only (the overlay call). Destroys A, X, Y, r0-r3 (PalAway's call
+; to the Ultimate): a caller sets r0-r3 for GetFile after it (open.s
+; Launch; the user's hand test 2026-12-05).
 Leave:  jsr PanesKeep
         jsr PalAway
         jmp Neutral

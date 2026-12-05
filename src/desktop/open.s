@@ -14,7 +14,7 @@
         .include "geos.inc"
         .include "desktop.inc"
 
-        .import PalBack
+        .import PalBack, ThemeBorder
         .import FileEngine, ListRead, ListDraw, Fetch, entryInfo, entryName
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .export Open, Up, Drive, Into, Document, Back
@@ -256,8 +256,11 @@ Select: lda #<entryName
 ; Launch: appName (on the current drive, in its current folder) started
 ; with docShort of docDrive (an application does not come back; an error
 ; leaves the desktop drawn again).
-Launch: ldx docDrive
-        lda DiskLo-8,x
+Launch: jsr Leave               ; (desktop.s: the panes kept, GEOS's colours;
+        ldx docDrive            ; first: its palette call to the Ultimate
+        lda DiskLo-8,x          ; destroys r0-r3, the user's hand test
+                                ; 2026-12-05, issue #19: the document's
+                                ; names lost, geoPaint not started)
         sta r2L
         lda DiskHi-8,x
         sta r2H
@@ -269,13 +272,13 @@ Launch: ldx docDrive
         sta r6L
         lda #>appName
         sta r6H
-        jsr Leave               ; (desktop.s: the panes kept, GEOS's colours)
         lda #ST_LD_DATA
         sta r0L
         jsr GetFile
 ; Back: the screen drawn again after GetFile came back (a desk accessory
 ; ended, or the start failed), the menu bar too: Redraw clears it.
 Back:   jsr PalBack             ; (desktop.s: the theme's palette again)
+        jsr ThemeBorder         ; (theme.s: and its border)
         jsr Redraw
         jmp ReDoMenu
 

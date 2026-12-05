@@ -10,7 +10,9 @@ PalSend (themefile.s, overlay 1) show which one runs and when:
   Leave, PalAway);
 - the accessory ends (RstrAppl through appMain): PalSend again with that
   palette (open.s Back, PalBack: from the REU copy, as palCmd is
-  overlay scratch).
+  overlay scratch); and the theme's border again (open.s Back,
+  ThemeBorder; the user's hand test 2026-12-05: GEOS's border stayed),
+  the theme's border set to red here so it differs from GEOS's.
 Usage: tests/desktop/d46.py
 """
 import os
@@ -86,6 +88,7 @@ def main():
         time.sleep(3)
         v.ping()
         check("a theme with a palette in use (hasPal)", v.mem_get(hp, hp)[0], 1)
+        v.mem_set(k["cBorder"], b"\x02")                   # (red: not GEOS's)
         g.keys([KEY_HOME, CR], settle=1)                   # "/": a first
         time.sleep(4)
         call(k["GeosMenu"], 0)                             # (the geos menu's list)
@@ -108,6 +111,7 @@ def main():
         v.resume()
         time.sleep(6)
         v.ping()
+        check("the theme's border again", v.mem_get(0xD020, 0xD020, bank="io")[0] & 0x0F, 2)
         g.png("desktop-d46")
     finally:
         g.stop()

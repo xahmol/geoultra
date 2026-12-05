@@ -12,8 +12,13 @@ FindFTypes and FindFile for applications) and opens the picture: its name
 in dataFileName, the disk's name in dataDiskName (not the folder
 "Graphics"), and no dialog box (before: its open dialog, then "Disk error
 encountered" while it looked for itself).
-Screen: build/harness/gush/desktop-d44.png.
-Usage: tests/desktop/d44.py
+With --palette: the same with a theme that carries a palette in use
+(hasPal; VICE has no theme files): the start sends the Ultimate's own
+palette first (desktop.s Leave), which destroyed the document's names in
+r2 and r3 (the user's hand test 2026-12-05, issue #19: geoPaint did not
+start, and the desktop's task kept geoPaint's name).
+Screen: build/harness/gush/desktop-d44.png (desktop-d44p.png).
+Usage: tests/desktop/d44.py [--palette]
 """
 import os
 import subprocess
@@ -56,7 +61,9 @@ def main():
     for line in open(os.path.join(ROOT, "build", "desktop", "desktop.lbl")):
         p = line.split()
         k.setdefault(p[2].lstrip("."), int(p[1], 16))
-    g = Gush("desktop-d44", 6642, disk=disk())
+    palette = "--palette" in sys.argv
+    tag = "desktop-d44p" if palette else "desktop-d44"
+    g = Gush(tag, 6642, disk=disk())
     check, v = g.check, g.v
 
     def path():
@@ -64,6 +71,9 @@ def main():
         return bytes(v.mem_get(k["path"], k["path"] + 31)).split(b"\0")[0].decode("latin1")
     try:
         check("the desktop started", g.runsys("GeoUltra Desktop", wait=6), None)
+        if palette:
+            v.ping()
+            v.mem_set(k["hasPal"], b"\x01")                    # (a theme with one)
         g.keys([KEY_HOME, KEY_DOWN, CR], settle=1)             # "/": a, b ...: b
         time.sleep(4)
         for _ in ("Graphics", "Samples"):                     # (.., then the folder)
@@ -88,7 +98,7 @@ def main():
         check("geoPaint started with the picture (dataFileName, dataDiskName)",
               (name, dname), (DOC.encode(), b"D44TEST"))
         check("no dialog box (its open dialog, a disk error)", dialog, False)
-        g.png("desktop-d44")
+        g.png(tag)
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

@@ -169,7 +169,10 @@ port is `/USB2`.
 
 Your settings and files stay where they are: the home folder `GEOULTRA`
 (MOUNTS.INI, SETTINGS.INI, RECENT.INI, your disk images, fonts and the
-print folder) is used by the new version as it is. To upgrade:
+print folder) is used by the new version as it is. `SETTINGS.INI` holds
+everything you set in Settings, your serial numbers included, and
+`MOUNTS.INI` the mounted images; `geoultra64.crt` and `.cfg` hold no
+settings of yours, so replacing them loses nothing. To upgrade:
 
 1. In the old version, save your documents and close your programs.
    Do not hibernate: a hibernated session is only resumed by the very
@@ -818,9 +821,9 @@ Ultimate 64 a theme may also set the 16 colours: `palette=` and 16
 RRGGBB values (black ... light grey), as in the Night theme's file.
 The desktop's menus and dialogues take the menu bar's colours; programs
 and desk accessories keep GEOS's own, and run in the Ultimate's own
-palette: the theme's comes back when the desktop does. (Switching from
-the desktop to another task with C= + RUN/STOP still keeps the theme's
-palette; the task list in the status line does not.)
+palette: the theme's comes back when the desktop does. (A switch to
+another task, with C= + RUN/STOP or the task list in the status line,
+still keeps the theme's palette for now.)
 
 Icons coloured by type: a theme's `icons-apps=`, `icons-documents=`,
 `icons-accessories=`, `icons-system=` (fonts, drivers, boot files),

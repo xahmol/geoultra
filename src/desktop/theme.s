@@ -23,7 +23,7 @@
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
         .export Paint, px0, px1, py0, py1, pcol, PaintAll, PaintSide, PaintList
-        .export Neutral, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
+        .export Neutral, ThemeBorder, Dialog, MenuNeutral, Recover, ClockTick, MenuCells, ShadowCells
         .export TextWidth, boldOn, clockMode, viewMode, MonthName, Ov_Derive
         .export lettersDue, rootsSeen, sortDue, cIconT, cDesk, tByType, cIconP
         .import Status, taskRedraw, FontImport
@@ -424,18 +424,26 @@ Neutral:
         sta COLOR_MATRIX + $2E8,x
         inx
         bne @c
+        lda origBorder
+; SetBorder: the VIC's border A. ThemeBorder: the theme's (open.s Back:
+; a desk accessory leaves GEOS's, Neutral; the user's hand test
+; 2026-12-05). Destroy A, X.
+SetBorder:
         php
         sei
-        lda CPU_PORT
         pha
+        lda CPU_PORT
+        tax
         lda #RAM_IO
         sta CPU_PORT
-        lda origBorder
-        sta VIC_BORDER
         pla
-        sta CPU_PORT
+        sta VIC_BORDER
+        stx CPU_PORT
         plp
         rts
+ThemeBorder:
+        lda cBorder
+        jmp SetBorder
 
 ; MenuCells: cells px0-px1 by py0-py1 in the menu bar's colours (the
 ; matrix only: the shadow keeps the desktop's), under a menu or one of

@@ -123,7 +123,7 @@ LdApplic:
         sta y2kOn               ; Y2kApp knows the program)
         jsr LdFile
         txa
-        bne @end
+        bne @fail
         jsr Y2kApp              ; a listed program: its century (issue #10)
         ldx #0                  ; (X = 0 again: LdFile's, returned below
         lda loadOpt             ; with an own load address)
@@ -136,6 +136,11 @@ LdApplic:
         sta r7H
         jmp StartAppl
 @end:   rts
+@fail:  ldy #0                  ; not loaded: AppGate's name for the task
+        sty taskName            ; taken back (the caller that gets the error
+        rts                     ; is the desktop, whose name is empty; the
+                                ; user's hand test 2026-12-05: a failed start
+                                ; left the desktop's task named geoPaint)
 
         .segment "KCODE"
 

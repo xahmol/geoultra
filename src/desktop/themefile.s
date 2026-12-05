@@ -610,10 +610,10 @@ Hex:    ldy #0
 
 ; PalAway: a theme with a palette: the Ultimate's own palette back, as
 ; programs and desk accessories do not follow the theme (desktop.s
-; Leave, list.s TaskPress; issue #19, the user's hand test of Beta 2:
+; Leave; issue #19, the user's hand test of Beta 2:
 ; geoPaint ran in the theme's colours). PalBack: the theme's palette
 ; again, from the copy PalKeep made (palCmd is scratch): the desktop
-; back after a desk accessory, a failed start or the task popup (a
+; back after a desk accessory or a failed start (a
 ; program's end restarts the desktop, which sends it anyway, side.s).
 ; Destroy A, X, Y, r0-r3.
 PalAway:
