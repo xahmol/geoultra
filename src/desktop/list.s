@@ -45,7 +45,7 @@ PANE_DIV        = 159           ; two panes: the line between them
         .export ProgressBlock, progN, progTotal, Words, Dec16, stBuf, progLen, StatusShow
         .export OfWord, ColonWord
         .exportzp PROG_NAME_END
-        .import Busy, Idle
+        .import Busy, Idle, IdleKeep
         .import text            ; (side.s's INI text, PathPress's path: not
                                 ; in use while a folder is entered)
 cutPath = text
@@ -92,6 +92,7 @@ ListRead:
         cmp #2                  ; one)
         bcc :++
 :       inc sortPending
+        jmp IdleKeep            ; (the hourglass until SortNow has drawn it)
 :       jmp Idle
 
 ; FontsEntry (ReadList, ".." placed): in drive E's root ("/e"), when the
@@ -149,8 +150,8 @@ SortNow:
         sta sortPending
         jsr Busy
         jsr SortList
-        jsr Idle
-        jmp ListDraw
+        jsr ListDraw
+        jmp Idle                ; (and ListRead's hourglass, IdleKeep)
 ReadList:
         lda #<path
         sta r0L

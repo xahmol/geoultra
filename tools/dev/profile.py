@@ -38,7 +38,7 @@ from gushvice import Gush  # noqa: E402
 
 DBL_CLICK = 0x8515
 IDLE_RUN = 25                               # idle samples in a row: the action done
-IDLE = {"k:MainLoop", "k:HandleInput", "k:TimeUpdate", "k:FromBCD", "k:RunProcesses",
+IDLE = {"k:MainLoop", "k:PtrPic", "k:PtrCopy", "k:HandleInput", "k:TimeUpdate", "k:FromBCD", "k:RunProcesses",
         "k:WakeSleepers", "k:TaskCheck", "k:RtcCheck", "k:IconTick", "k:ProcessTimers",
         "k:MainLoopCall", "d:ClockTick", "d:SpoolTick", "k:IrqEntry", "k:InterruptMain",
         "k:KeyScan", "k:CheckMousePos", "k:UpdateMouse", "k:SleepTick", "k:WbCheck",

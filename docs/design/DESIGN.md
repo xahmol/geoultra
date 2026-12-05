@@ -413,8 +413,10 @@ BitOtherClip moved to module 135 for the room (72 bytes free in CODE).
 geoPublish's ReadFile of record 5 in its hook sometimes takes minutes
 (b26, b27, b29 in test-desktop's parallel runs; once alone too, 3 of 6),
 other times seconds. The correction itself works (the user's hand test,
-2026-12-04). To find out why the read is that slow (the REU drive, the
-Y2K scan per ReadFile, or the harness's resume steps).
+2026-12-04). **Found (2026-12-05):** the test's own hook set the PC
+wherever VICE had stopped geoPublish (an interrupt, a ROM routine), so
+the call could hang, by the build's stamp; now through appMain from
+MainLoop (23ca832), stable.
 **The Ultimate's devices** (issue #14, a tester on Discord, 2026-12-03):
 the Ultimate names a USB stick after its port, so a stick in the U64's
 internal port is /USB2, which GeoUltra did not know (tables of usb0,

@@ -9,7 +9,7 @@
         .include "desktop.inc"
 
         .import entryInfo, IsImage
-        .export IconUp, IconFor, Busy, Idle, BusyPause, BusyResume, Icons
+        .export IconUp, IconFor, Busy, Idle, IdleKeep, BusyPause, BusyResume, Icons
 
 FONT            = 8             ; GEOS file type
 ICON_BYTES      = 9             ; the packet's count byte and 8 rows
@@ -80,85 +80,78 @@ IconFor:
 @file:  lda #IC_FILE
         rts
 
-; Busy: the mouse pointer an hourglass (sprite 0's picture saved first)
-; while the desktop works (reading a folder, copying, mounting); Idle:
-; the pointer back. Nested: only the outermost pair changes it. Keeps
-; A, X, Y.
+; Busy: the mouse pointer an hourglass while the desktop works (reading
+; a folder, copying, mounting); Idle: the pointer back. Nested: only the
+; outermost pair changes it. Shown the GEOS way, through msePicPtr (the
+; kernal's MainLoop draws sprite 0 from it, irq.s PtrPic, issue #15), and
+; drawn at once for work that does not pass MainLoop. IdleKeep (list.s
+; ListRead, a list still to be sorted): as Idle, but the hourglass stays
+; until SortNow has drawn the list (issue #20). Keep A, X, Y.
 Busy:   php
-        pha
-        txa
         pha
         lda busyDepth
         inc busyDepth
         cmp #0
-        bne @end
-        ldx #SPRITE_LEN - 1
-@save:  lda SPRITE_PICS,x
-        sta pointerSave,x
-        lda #0
-        cpx #HOURGLASS_LEN
-        bcs :+
-        lda Hourglass,x
-:       sta SPRITE_PICS,x
-        dex
-        bpl @save
-@end:   pla
-        tax
-        pla
-        plp
-        rts
+        bne BusyOut
+        jsr Glass
+        jmp BusyOut
 Idle:   php
         pha
-        txa
+        lda busyDepth
+        beq BusyOut             ; (not busy: nothing)
+        dec busyDepth
+        bne BusyOut
+        jsr Arrow
+        jmp BusyOut
+IdleKeep:
+        php
         pha
         lda busyDepth
-        beq @end                ; (not busy: nothing)
+        beq BusyOut
         dec busyDepth
-        bne @end
-        ldx #SPRITE_LEN - 1
-@back:  lda pointerSave,x
-        sta SPRITE_PICS,x
-        dex
-        bpl @back
-@end:   pla
-        tax
-        pla
-        plp
-        rts
+        jmp BusyOut
 
 ; BusyPause, BusyResume (theme.s, Dialog): while busy, the arrow back
 ; for a dialog, the hourglass again after it. Keep A, X, Y.
 BusyPause:
-        pha
-        txa
+        php
         pha
         lda busyDepth
         beq BusyOut
-        ldx #SPRITE_LEN - 1
-@back:  lda pointerSave,x
-        sta SPRITE_PICS,x
-        dex
-        bpl @back
+        jsr Arrow
+        jmp BusyOut
+BusyResume:
+        php
+        pha
+        lda busyDepth
+        beq BusyOut
+        jsr Glass
 BusyOut:
         pla
-        tax
-        pla
+        plp
         rts
-BusyResume:
+
+; Glass, Arrow: msePicPtr to the hourglass or to mousePicData (the
+; pointer the kernal keeps: the design, or the Preference Manager's),
+; and that picture in sprite 0 now. Keep X, Y.
+Glass:  lda #<Hourglass
+        sta msePicPtr
+        lda #>Hourglass
+        bne Show
+Arrow:  lda #<mousePicData
+        sta msePicPtr
+        lda #>mousePicData
+Show:   sta msePicPtr+1
+        tya
         pha
-        txa
-        pha
-        lda busyDepth
-        beq BusyOut
-        ldx #SPRITE_LEN - 1
-@glass: lda #0
-        cpx #HOURGLASS_LEN
-        bcs :+
-        lda Hourglass,x
-:       sta SPRITE_PICS,x
-        dex
-        bpl @glass
-        bmi BusyOut
+        ldy #SPRITE_LEN - 1
+@copy:  lda (msePicPtr),y
+        sta SPRITE_PICS,y
+        dey
+        bpl @copy
+        pla
+        tay
+        rts
 
 ; The busy pointer: an hourglass, 11 x 14 pixels (own drawing), rows of
 ; three bytes; the rest of the sprite empty.
@@ -167,8 +160,8 @@ Hourglass:
         .byte $1F, $00, $00, $0E, $00, $00, $04, $00, $00, $04, $00, $00
         .byte $0A, $00, $00, $11, $00, $00, $24, $80, $00, $4E, $40, $00
         .byte $BF, $A0, $00, $FF, $E0, $00
-HOURGLASS_LEN = * - Hourglass
 SPRITE_LEN      = 63
+        .res SPRITE_LEN - (* - Hourglass), 0    ; (a whole picture: msePicPtr)
 
 ; The icons, rows top to bottom, bit 7 left (the mock-up's drawings).
 Icons:  .byte $88, $00, $70, $8F, $81, $81, $81, $FF, $00     ; folder
@@ -193,4 +186,3 @@ busyDepth:      .byte 0
 
         .segment "BSS"
 
-pointerSave:    .res SPRITE_LEN

@@ -16,6 +16,7 @@
 irqSaveRegs:    .res 32         ; r0-r15 during the IRQ
 irqSavePort:    .res 1
 frameCount:     .res 1          ; counts frames (IRQs)
+ptrFrame:       .res 1          ; PtrPic: the frame it last copied in
 ptrOffX:        .byte 24, 24    ; PosPointer's offsets: [0] another picture
 ptrOffY:        .byte 50, 50    ; than the design (hot spot top left, as
                                 ; GEOS 2.0), [1] the design's (pointer.s)
@@ -122,29 +123,6 @@ PtrDY = * + 1
         sta vicSpr0Y
         rts
 
-; PtrPic (MainLoop, while the mouse is on): sprite 0's picture from
-; msePicPtr, as GEOS 2.0 draws it on every pass (mist64/geos mouse2.s
-; ProcessMouse, behaviour only): mousePicData holds the design (init.s,
-; pointer.s) unless a program wrote its own there (the Preference
-; Manager, issue #15) or pointed msePicPtr elsewhere. The design's hot
-; spot only for the design's own picture. Destroys A, X, Y.
-PtrPic: bit mouseOn
-        bpl @end
-        ldx #1                  ; (1: the design, until a byte differs)
-        ldy #62
-@copy:  lda (msePicPtr),y
-        sta SPRITE_PICS,y
-        cmp pointerPic,y
-        beq :+
-        ldx #0
-:       dey
-        bpl @copy
-        lda ptrOffX,x
-        sta PtrDX
-        lda ptrOffY,x
-        sta PtrDY
-@end:   rts
-
 ; Jump table MainLoop: appMain, then input events, then processes. Like
 ; GEOS 2.0 it enables interrupts on every pass (a routine may have been
 ; entered with them off, e.g. DoDlgBox).
@@ -228,3 +206,46 @@ CallInput:
         jmp (inputVector)
 CallMouse:
         jmp (mouseVector)
+
+        .segment "CODE"
+
+; PtrPic (MainLoop, while the mouse is on): sprite 0's picture from
+; msePicPtr, as GEOS 2.0 draws it on every pass (mist64/geos mouse2.s
+; ProcessMouse, behaviour only): mousePicData holds the design (init.s,
+; pointer.s) unless a program wrote its own there (the Preference
+; Manager, issue #15) or pointed msePicPtr elsewhere. The design's hot
+; spot only for the design's own picture. Once a frame (the VIC shows
+; it once; on every pass it took MainLoop ~1.4 ms at 1 MHz). The copy
+; (PtrCopy) in IOCODE for room, so only with $01 = $30 (a program that
+; came back with I/O on: the picture waits for the next frame).
+; Destroys A, X, Y.
+PtrPic: bit mouseOn
+        bpl @end
+        lda frameCount
+        cmp ptrFrame
+        beq @end
+        lda CPU_PORT
+        cmp #RAM_ALL
+        bne @end
+        lda frameCount
+        sta ptrFrame
+        jmp PtrCopy
+@end:   rts
+
+        .segment "IOCODE"
+
+PtrCopy:
+        ldx #1                  ; (1: the design, until a byte differs)
+        ldy #62
+@copy:  lda (msePicPtr),y
+        sta SPRITE_PICS,y
+        cmp pointerPic,y
+        beq :+
+        ldx #0
+:       dey
+        bpl @copy
+        lda ptrOffX,x
+        sta PtrDX
+        lda ptrOffY,x
+        sta PtrDY
+        rts
