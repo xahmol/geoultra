@@ -19,7 +19,7 @@
         .import SideLoad, SideLists, SidePress, FavAdd, ThemeSave, ClockSave
         .import ViewSave, ToolbarSave, ToolDraw, ToolPress, tbMode, topY, Derive
         .import HistAdd, BigInit, Frame, Info, SelAll, HistBack, HistForward
-        .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue
+        .import Refresh, TaskPress, TaskOpen, OpenTask, ClipShow, ClipSave, ClipClear, fontDue, StartNote
         .import SpoolPress, QueueWin
         .import PaneInit, DrawPanes, PaneSwitch, TwoPanes, PaneAt, panes, active
         .import CopyOther, MoveOther, CdPath
@@ -27,7 +27,7 @@
         .import text
 dropPath = text + 1024           ; a drop's target folder (listin.s; text's
                                 ; start is Paste's "full"; 256 bytes)
-        .export openReq
+        .export openReq, verNew, oldVer, SSys, KVersion, VerText
         .import TaskOrMount
         .import Root, Home, Top, ListEnd, Up, Fonts
         .import Eject, HasImage, EjectIcon, IconUp
@@ -94,6 +94,7 @@ Start:  jsr OvlInit             ; (ovl.s: the overlays into the REU, while
         jsr SideLoad            ; favourites, recent documents, the theme
         jsr Draw
         jsr HistAdd             ; (the first place in the history)
+        jsr StartNote           ; (note.s: updated, a session set aside)
         jsr TaskOpen            ; (a new task's path: opened, side.s)
         lda #$80                ; (theme.s ClockTick: CVT files dropped
         sta fontDue             ; into GEOULTRA/fonts installed, once the
@@ -1572,8 +1573,19 @@ itemName:       .word 0
 itemIcon:       .byte 0
 itemEject:      .byte 0
 
+        .segment "DATA"
+
+; SETTINGS.INI's [system] version= (inifile.s VerCheck, in the core for
+; overlay 4's room; issue #24).
+SSys:           .byte "system", 0
+KVersion:       .byte "version", 0
+VerText:        .byte VERSION_TEXT, 0
+verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
+                                ; (DATA: 0 at each start; BSS is not cleared)
+
         .segment "BSS"
 
+oldVer:         .res 16         ; (note.s StartNote; the old version, VER_MAX + 1)
 dname:          .res 64
 uInfo:          .res 16
 daNames:        .res DA_MAX * DA_NAME_LEN

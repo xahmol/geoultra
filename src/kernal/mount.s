@@ -27,7 +27,7 @@
         .include "sysdrive.inc"
 
         .export MountAll, SerialFromDisk, TurboInit, PointerInit
-        .export startGush
+        .export startGush, turboOff, turboStep
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
         .import bypassOn, y2kOff

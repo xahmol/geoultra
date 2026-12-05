@@ -167,27 +167,45 @@ port is `/USB2`.
 
 ## Upgrading from an earlier version
 
+**In short:** replace `geoultra64.crt` and `geoultra64.cfg` with the new
+ones and start the new `geoultra64.crt`. That is all an upgrade needs.
+
 Your settings and files stay where they are: the home folder `GEOULTRA`
 (MOUNTS.INI, SETTINGS.INI, RECENT.INI, your disk images, fonts and the
 print folder) is used by the new version as it is. `SETTINGS.INI` holds
 everything you set in Settings, your serial numbers included, and
 `MOUNTS.INI` the mounted images; `geoultra64.crt` and `.cfg` hold no
-settings of yours, so replacing them loses nothing. To upgrade:
+settings of yours, so replacing them loses nothing.
 
-1. In the old version, save your documents and close your programs.
-   Do not hibernate: a hibernated session is only resumed by the very
-   build that saved it, so the new version starts fresh and the session
-   would be lost (the disk images are written back as usual).
-2. Copy a backup of the `GEOULTRA` folder to your PC (a good habit with
-   a beta).
-3. Replace `geoultra64.crt` and `geoultra64.cfg` with the new ones from
-   the zip, in the folder you start GeoUltra from; copy the new manuals
-   and samples along if you like.
-4. Start the new `geoultra64.crt`. The info box (geos > GeoUltra > GeoUltra info)
-   shows the new version.
+At its first start the new version notes its version in `SETTINGS.INI`
+(`[system] version=`). From then on, a start after an upgrade shows
+"GeoUltra was updated from ... to ..." once. A session hibernated by
+another version (or another build) cannot be resumed by this one: it is
+renamed `HIBERNAT.OLD` and the same note says so. Nothing else is
+needed; your disk images were written back before the session was
+saved.
 
-The release notes of each version say what changed and whether
-anything more is needed for that upgrade.
+**For extra safety**, if you like to be careful:
+
+1. In the old version, save your documents and close your programs,
+   then leave GeoUltra (geos > GeoUltra > BASIC, or switch off). A
+   hibernated session is not lost (it is kept as `HIBERNAT.OLD`), but
+   it cannot be resumed by the new version.
+2. Copy the whole `GEOULTRA` folder to your PC as a backup.
+3. Replace `geoultra64.crt` and `geoultra64.cfg` in the folder you start
+   GeoUltra from; copy the new manuals and samples along if you like.
+4. Start the new `geoultra64.crt`. The info box (geos > GeoUltra >
+   GeoUltra info) shows the new version.
+
+**If GeoUltra does not start normally after an upgrade**, hold **CTRL**
+while it starts (see "Starting"): a safe start with the defaults, from
+which you can repair the settings. If that does not help either, please
+report it as an issue on GitHub (github.com/xahmol/geoultra/issues)
+and keep the `GEOULTRA` folder as it is, so the problem can be
+replayed.
+
+The release notes of each version say what changed and whether anything
+more is needed for that upgrade.
 
 ## Starting
 
@@ -212,6 +230,14 @@ REU, then the desktop. Keys held while it starts:
 - **SHIFT**: the auto-exec programs are not run (see "Settings",
   Start page).
 - **C=**: a hibernated session is not resumed; GeoUltra starts fresh.
+- **CTRL**: a safe start. This session uses the defaults: no hibernated
+  session, no auto-execs, the standard turbo, no protection bypass, the
+  desktop (not gush) in its default theme, and no automatic hibernation.
+  Your disk images are mounted as usual and nothing on the stick is
+  changed by the start itself. Use it when a setting or an upgrade keeps
+  GeoUltra from starting normally: fix things in Settings (or on a PC),
+  then start again without CTRL. The desktop says once that it is a safe
+  start.
 
 ## Your first disk images
 

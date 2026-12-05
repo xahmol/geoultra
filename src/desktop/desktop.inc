@@ -219,3 +219,8 @@ L_DESK          = 2             ; SETTINGS.INI's [desktop] lines
 WANT_LEN        = 16            ; the theme's name a [desktop] line names
 OPEN_MOUNT      = $80           ; openReq: mount the cursor's disk image
                                 ; (listin.s IconHit -> desktop.s OpenReq)
+
+; The release (the Makefile's VERSION_MAJOR, _MINOR, _PATCH, given to the
+; desktop's assembly): SETTINGS.INI's [system] version= (inifile.s
+; VerCheck) and the update note (note.s). Issue #24.
+.define VERSION_TEXT .sprintf("%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH)

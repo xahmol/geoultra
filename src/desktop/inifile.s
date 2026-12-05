@@ -18,7 +18,7 @@
         .import panes, wantPanes, sortMode, deskPrefs
         .import wantTheme, wantView, wantToolbar, curName, clockMode, viewMode, tbMode
         .importzp sp
-        .import entryName, Error
+        .import entryName, Error, verNew, oldVer, SSys, KVersion, VerText
         .export Ov_LoadAll, Ov_Save, Ov_ThemeSave, Ov_ViewSave, Ov_ClockSave, Ov_ToolbarSave
         .export Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
 Ov_LoadAll = LoadAll            ; (the stubs in ovl.s, overlay 4)
@@ -444,10 +444,13 @@ DeskRead:
         lda #0                  ; (sort=: by name unless named; copy=ask,
         sta sortMode            ; delete=ask)
         sta deskPrefs
+        bit GU_SAFE             ; (a safe start: the defaults, nothing
+        bmi @none               ; written; safe.s, issue #24)
         jsr DeskText
         bcc :+
-        rts                     ; (no file: the defaults)
+@none:  rts                     ; (no file: the defaults)
 :       jsr ClockAdjust         ; (after a cold start: [time] adjust=)
+        jsr VerCheck            ; ([system] version=: GeoUltra updated?)
         ldx #KEY_THEME
         jsr KeyVal             ; (A: its slot)
         bcs @view
@@ -964,12 +967,57 @@ KeyVal: jsr KeyRegs
         sta r0H
 @end:   rts
 
-; KeyRegs: r0 = "desktop", r1 = key X's name. Keeps X.
+; VerCheck (DeskRead, the text read): SETTINGS.INI's [system] version=
+; against this build's (VERSION_TEXT). Another one: it goes to oldVer
+; and verNew is set (note.s StartNote says "GeoUltra was updated");
+; none (before 0.9.2, or a file made since): written without a note,
+; as an upgrade cannot be told from a new file. Issue #24, the user's
+; decisions of 2026-12-05. Destroys A, X, Y, r0-r7.
+VerCheck:
+        ldx #KEY_VERSION
+        jsr KeyVal              ; (C clear: r0 = its value)
+        bcs @set
+        ldy #0
+@cmp:   lda VerText,y
+        beq @tail
+        cmp (r0),y
+        bne @diff
+        iny
+        bne @cmp
+@tail:  lda (r0),y              ; (the value ends here too: the same)
+        cmp #' '
+        bcc @same
+@diff:  ldy #0                  ; the old one kept for the note
+@old:   lda (r0),y
+        cmp #' '
+        bcc @kept
+        sta oldVer,y
+        iny
+        cpy #VER_MAX
+        bcc @old
+@kept:  lda #0
+        sta oldVer,y
+        lda #$80
+        sta verNew
+@set:   lda #<VerText
+        sta valPtr
+        lda #>VerText
+        sta valPtr+1
+        ldx #KEY_VERSION
+        jmp SetIn
+@same:  rts
+
+; KeyRegs: r0 = "desktop" ("system" for KEY_VERSION), r1 = key X's
+; name. Keeps X.
 KeyRegs:
         lda #<SDesk
-        sta r0L
-        lda #>SDesk
-        sta r0H
+        ldy #>SDesk
+        cpx #KEY_VERSION
+        bcc :+
+        lda #<SSys
+        ldy #>SSys
+:       sta r0L
+        sty r0H
         lda KeyLo,x
         sta r1L
         lda KeyHi,x
@@ -987,10 +1035,13 @@ KEY_COPY        = 7
 KEY_DEL         = 8
 KEY_ICOLS       = 9
 KEY_PRINTER     = 10
+KEY_VERSION     = 11            ; ([system]: KeyRegs; the last)
+VER_MAX         = 15            ; (oldVer: desktop.s; note.s the same)
+GU_SAFE         = $C0FE         ; the kernal's info block (info.s guSafe)
 KeyLo:  .byte <KTheme, <KView, <KClock, <KToolbar, <KPanes, <KPane2, <KSort, <KCopy, <KDel
-        .byte <KIcols, <KPrinter
+        .byte <KIcols, <KPrinter, <KVersion
 KeyHi:  .byte >KTheme, >KView, >KClock, >KToolbar, >KPanes, >KPane2, >KSort, >KCopy, >KDel
-        .byte >KIcols, >KPrinter
+        .byte >KIcols, >KPrinter, >KVersion
 SDesk:          .byte "desktop", 0
 STime:          .byte "time", 0
 KAdjust:        .byte "adjust", 0

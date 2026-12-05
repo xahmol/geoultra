@@ -192,7 +192,7 @@ build/gen/splashicon.inc: tools/dev/mkicons.py tools/fonts/system9.py
 
 build/desktop/desktop.cvt: $(DESKSRCS) src/desktop/desktop.inc $(DRVICONS) $(APPICONS) build/gen/yesall.inc build/gen/splashicon.inc build/gen/qicons.inc build/gen/bigicons.inc src/desktop/desktop.cfg src/desktop/desktop.toml $(wildcard src/inc/*.inc)
 	@mkdir -p build/desktop
-	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen -o build/desktop/$$(basename $$f .s).o $$f || exit 1; done
+	for f in $(DESKSRCS); do $(CA65) -g -I src/inc -I build/gen $(VERDEFS) -o build/desktop/$$(basename $$f .s).o $$f || exit 1; done
 	$(LD65) -C src/desktop/desktop.cfg -m build/desktop/desktop.map -Ln build/desktop/desktop.lbl -o build/desktop/desktop.bin build/desktop/desktop.o $(patsubst src/desktop/%.s,build/desktop/%.o,$(filter-out src/desktop/desktop.s,$(DESKSRCS)))
 	$(PYTHON) $(GEOSAPP) src/desktop/desktop.toml build/desktop/desktop.bin build/desktop/desktop-seq.cvt
 	$(PYTHON) tools/dev/vlircvt.py build/desktop/desktop-seq.cvt $@ build/desktop/desktop.bin.1 build/desktop/desktop.bin.2 build/desktop/desktop.bin.3 build/desktop/desktop.bin.4 build/desktop/desktop.bin.5 build/desktop/desktop.bin.6 build/desktop/desktop.bin.7 build/desktop/desktop.bin.8 build/desktop/desktop.bin.9
@@ -281,6 +281,7 @@ $(GEN)/jumptab.s: src/kernal/jumptab.txt tools/dev/genjumptab.py $(KSRCS) $(INPS
 VERSION_MAJOR = 0
 VERSION_MINOR = 9
 VERSION_PATCH = 1
+VERDEFS = -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) -D VERSION_PATCH=$(VERSION_PATCH)
 BUILD_STAMP  := $(shell date "+%y %m %d %H %M")
 BUILDDATE    := $(shell echo $(BUILD_STAMP) | awk '{printf "-D BUILD_YEAR=%d -D BUILD_MONTH=%d -D BUILD_DAY=%d -D BUILD_HOUR=%d -D BUILD_MINUTE=%d", $$1, $$2, $$3, $$4, $$5}') \
                 -D VERSION_MAJOR=$(VERSION_MAJOR) -D VERSION_MINOR=$(VERSION_MINOR) \
@@ -747,6 +748,8 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d46.py
 	$(PYTHON) tests/desktop/d47.py
 	$(PYTHON) tests/desktop/d48.py
+	$(PYTHON) tests/desktop/d49.py
+	$(PYTHON) tests/desktop/d50.py
 	$(PYTHON) tests/spool/sp1.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py

@@ -6,7 +6,7 @@
 
         .import ExtTable
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
-        .export progColours, guClockFresh, guPrnFast
+        .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
 
         .segment "INFO"
         .org $C000                      ; fixed addresses in this block
@@ -65,6 +65,15 @@ guPrnFast:      .byte 0                 ; $C0FC: bit 7: GeoUltra's printer
                                         ; Ultimate's printer takes ([print]
                                         ; fastbus=on, mount.s module 121;
                                         ; the user, 2026-11-19)
+guHibOld:       .byte 0                 ; $C0FD: bit 7: a hibernated session
+                                        ; of another build was set aside as
+                                        ; HIBERNAT.OLD at this start
+                                        ; (hibresume.s); the desktop says so
+                                        ; once and clears it (issue #24)
+guSafe:         .byte 0                 ; $C0FE: bit 7: a safe start (CTRL
+                                        ; held at the cold start, module 139:
+                                        ; defaults for this session); bit 6:
+                                        ; the desktop said so (note.s)
         .assert * <= $C100, error, "info.s: the information block reaches the jump table"
         .reloc
 

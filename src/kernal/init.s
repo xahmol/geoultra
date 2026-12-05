@@ -10,6 +10,7 @@
         .import Rectangle, SetPattern
         .import pointerPic, UseSystemFont, RecoverRectangle
         .import sysFlgCopy, DiskInit, ExtraColours, ClockInit
+        .import SafeStart
         .import MountAll, SerialFromDisk, TurboInit, SaveJumpTab, HibResumeOvl, RtcClockOvl
         .import autoIdx, OvlCall
         .import PointerInit
@@ -170,6 +171,7 @@ ColdStart:                      ; $4F00: the boot ROM jumps here
         sta vicIrq
         jsr ClockInit
         jsr MountAll            ; images from MOUNTS.INI (Ultimate only)
+        jsr SafeStart           ; CTRL held: the defaults (module 139)
         jsr TurboInit           ; the U64 at full speed
         jsr HibResumeOvl        ; a hibernated session: resumed (no return)
         jsr RtcClockOvl         ; the date and time from the Ultimate

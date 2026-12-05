@@ -17,7 +17,7 @@
         .include "kcalls.inc"
         .include "engine.inc"
 
-        .import SysRAMOp, autoIdx, FileEngine, GetFile, OvlCall, taskSlots, SpoolInit
+        .import SysRAMOp, autoIdx, FileEngine, GetFile, OvlCall, taskSlots, SpoolInit, guSafe
 
 firstBoot       = $88C5         ; GEOS: FALSE while the boot runs auto-execs
 AUTO_LIST       = $1C00         ; REU bank 1: the list (free up to $1FFF)
@@ -50,7 +50,8 @@ AutoStart:
         pha                     ; resume's key; the user, 2026-11-14)
         lda #RAM_IO
         sta CPU_PORT
-        ldx #0                  ; (X: the SHIFT keys held)
+        ldx guSafe              ; (X: the SHIFT keys held; a safe start
+                                ; counts as held: $80, safe.s)
         lda #$FD                ; left SHIFT: column 1, row bit 7
         sta $DC00
         lda $DC01

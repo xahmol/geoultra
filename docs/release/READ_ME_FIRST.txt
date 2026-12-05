@@ -12,6 +12,13 @@ geoultra64.crt, geoultra64.cfg
     SD card (for example /USB0/GEOULTRA/), keep both names, and run
     geoultra64.crt from the Ultimate's file browser.
 
+    Upgrading: replace the old geoultra64.crt and geoultra64.cfg with
+    these two and start. Your settings, serial numbers, mounted images
+    and documents stay as they are (they are in the GEOULTRA folder).
+    If GeoUltra does not start normally afterwards, hold CTRL while it
+    starts: a safe start with the defaults. The manual's "Upgrading from
+    an earlier version" has the details and a checklist.
+
 GEOULTRA_MANUAL.pdf
     The user manual: installing, the desktop, disk images, Settings,
     printing, fonts, serial numbers, gush, limits, what was tested.

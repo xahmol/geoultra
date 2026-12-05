@@ -4,7 +4,8 @@
         .include "hw.inc"
 
         .export IrqEntry, NmiEntry, InterruptMain, MainLoop, frameCount
-        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy
+        .export MainLoopCall, PtrDX, PtrDY, ptrOffX, ptrOffY, PtrCopy, SafeStart
+        .import OvlCall
         .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
         .import SleepTick, WakeSleepers, CallRoutine, TimeUpdate, AlarmTick
@@ -231,6 +232,11 @@ PtrPic: bit mouseOn
         sta ptrFrame
         jmp PtrCopy
 @end:   rts
+
+; SafeStart (init.s): module 139, the safe start.
+SafeStart:
+        jsr OvlCall
+        .byte 139, 0
 
         .segment "IOCODE"
 

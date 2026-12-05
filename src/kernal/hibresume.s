@@ -5,6 +5,7 @@
         .include "kcalls.inc"
 
         .import uciPresent, Resume, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, hibBank, OvlCall
+        .import guHibOld, guSafe
 
 HIB_RAM         = 19
 HIB_SCRATCH     = 20
@@ -16,6 +17,7 @@ DOS_OPEN        = $02
 DOS_CLOSE       = $03
 DOS_SEEK        = $06
 DOS_DELETE      = $09
+DOS_RENAME      = $0A
 DOS_CD          = $11
 DOS_LOAD_REU    = $21
 DOS_SAVE_REU    = $22
@@ -32,6 +34,8 @@ BUF             = $4000         ; cold start: free (TEXT of mount.s)
 HibResume:
         lda uciPresent
         beq @end
+        bit guSafe              ; a safe start: none (safe.s)
+        bmi @end
         lda #$7F                ; C= held: start fresh
         sta $DC00
         lda $DC01
@@ -43,7 +47,7 @@ HibResume:
         ldx #$01                ; read
         jsr NameCmd
         bne @end
-        jsr CheckFile
+        jsr CheckFile           ; (oldBuild 0: the module fresh from the REU)
         bne @close
         lda BUF+$309            ; the tasks saved (header + 8 to + 12: the
         beq @close              ; parts' sizes, HP)
@@ -72,9 +76,59 @@ HibResume:
 @close: lda #DOS_CLOSE
         jsr Begin
         jsr Simple
+        jsr SetAside
 @end:   rts
 Parts:  jsr OvlCall             ; (module 115: every part; X = 0 or an
         .byte 115, 0            ; error)
+
+; SetAside: another build's session (oldBuild, CheckFile) set aside as
+; HIBERNAT.OLD, an older one replaced; the desktop says so (guHibOld;
+; issue #24: upgrades, the user's decision of 2026-12-05).
+SetAside:
+        bit oldBuild
+        bpl @end
+        lda #DOS_DELETE
+        jsr Begin
+        jsr OldName
+        jsr Simple
+        lda #DOS_RENAME
+        jsr Begin
+        ldx #0
+@hn:    lda hibName,x
+        jsr Put
+        inx
+        cmp #0
+        bne @hn
+        jsr OldName
+        jsr Simple
+        bne @end
+        lda #$80
+        sta guHibOld
+@end:   rts
+
+; Build: Z set when the file's build ID (BUF+$306) is r2 (Fingerprint);
+; else oldBuild $80 (Z clear).
+Build:  lda BUF+$306
+        cmp r2L
+        bne @no
+        lda BUF+$307
+        cmp r2H
+        beq @r
+@no:    lda #$80
+        sta oldBuild
+@r:     rts
+
+OldName:
+        ldx #0
+@c:     lda oldTxt,x
+        beq @r
+        jsr Put
+        inx
+        bne @c
+@r:     rts
+oldTxt: .byte "HIBERNAT.OLD", 0
+oldBuild:       .byte 0         ; CheckFile: $80 the file is GeoUltra's, of
+                                ; another build
 
 ; CheckFile: Z set when the file's header has the signature and this
 ; kernal's fingerprint, and its mount table ($01:0100-$03FF: per drive
@@ -113,11 +167,7 @@ CheckFile:
         bne @end
         dex
         bpl @sig
-        lda BUF+$306
-        cmp r2L
-        bne @end
-        lda BUF+$307
-        cmp r2H
+        jsr Build
         bne @end
         ldx #$20                ; per slot: type, bank, tracks (not the
 @slot:  ldy #3                  ; flags, which change in a session)

@@ -52,6 +52,7 @@ OvlFail:
         Stub ClipShow, 3        ; (clip.s: the clipboard menu)
         Stub ClipSave, 3
         Stub ClipClear, 3
+        Stub StartNote, 3       ; (note.s: after an upgrade, once)
         Stub LoadAll, 4         ; overlay 4: inifile.s
         Stub Save, 4
         Stub ThemeSave, 4
