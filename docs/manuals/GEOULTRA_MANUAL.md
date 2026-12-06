@@ -1307,8 +1307,9 @@ a 16 MB REU):
 - GeoUltra's own routines are compared with GEOS 2.0's behaviour by an
   automated test set (over 300 cases), on 1541 and 1581 disk images.
 - Reported working by testers on their own machines: **Auto Calendar**
-  as an auto-exec at boot, without a separate mouse auto-exec before it
-  (Bruce Thomas, Beta 2).
+  as an auto-exec at boot, without a separate mouse auto-exec before it;
+  **geoCalc**, **geoFile** and **geoChart** start and run (Bruce Thomas,
+  Beta 2).
 
 Reports of what works and what does not are welcome: see
 `CONTRIBUTING.md` for what a bug report needs.

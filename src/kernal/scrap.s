@@ -131,14 +131,12 @@ Delete: lda r0L
         jsr Ready
         jsr Seek
         bcs @own
-        ldy #OFF_GHDR_PTR       ; the header block
+        ldy #OFF_GHDR_PTR + 1   ; the header block (X its sector, A its
+        lda (r5),y              ; track)
+        tax
+        dey
         lda (r5),y
         beq @data
-        pha
-        iny
-        lda (r5),y
-        tax
-        pla
         jsr FreeTS
 @data:  ldy #OFF_DE_TR_SC       ; the data chain, block by block
         lda (r5),y
@@ -172,8 +170,12 @@ NextLink:
         sta r0H
         lda #2
         sta r2L
-        ldy #REU_FETCH
-        jmp SysRAMOp
+        dec r2H                 ; (BlkRegs set 256: the length was 258, and
+        ldy #REU_FETCH          ; the fetch to curT ($9FBE) ran into the
+        jmp SysRAMOp            ; screen's first row: a scrap deleted, as
+                                ; Text and Photo Manager do before a copy;
+                                ; Bruce Thomas's test of 2026-12-05. The
+                                ; same as MapRegs's fix of 2026-11-16)
 
 
         .endscope

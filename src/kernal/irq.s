@@ -217,20 +217,23 @@ CallMouse:
 ; Manager, issue #15) or pointed msePicPtr elsewhere. The design's hot
 ; spot only for the design's own picture. Once a frame (the VIC shows
 ; it once; on every pass it took MainLoop ~1.4 ms at 1 MHz). The copy
-; (PtrCopy) in IOCODE for room, so only with $01 = $30 (a program that
-; came back with I/O on: the picture waits for the next frame).
+; (PtrCopy) in IOCODE for room, so with $01 = $30 for it, the program's
+; value given back (geoCalc runs MainLoop with I/O on now and then: its
+; column pointer stayed; Bruce Thomas's test of 2026-12-05).
 ; Destroys A, X, Y.
 PtrPic: bit mouseOn
         bpl @end
         lda frameCount
         cmp ptrFrame
         beq @end
-        lda CPU_PORT
-        cmp #RAM_ALL
-        bne @end
-        lda frameCount
         sta ptrFrame
-        jmp PtrCopy
+        lda CPU_PORT
+        pha
+        lda #RAM_ALL
+        sta CPU_PORT
+        jsr PtrCopy
+        pla
+        sta CPU_PORT
 @end:   rts
 
 ; SafeStart (init.s): module 139, the safe start.
