@@ -46,6 +46,8 @@ each one stands.
 - Copying in Text Manager or Photo Manager no longer garbles the menu bar ([#25](https://github.com/xahmol/geoultra/issues/25))
 - The C= sign in the menus of Berkeley's programs (geoWrite, geoPublish, geoCalc ...) before the shortcut letter; GeoUltra's desktop shows its own shortcuts the same way ([#29](https://github.com/xahmol/geoultra/issues/29))
 - The keyboard as in GEOS 2.0: C= + `:` `;` `↑` `-` `/` `*` `@` type `{` `}` `|` `_` `\` `~` `` ` `` in every program, the up arrow `^`, the pound key and CTRL + a letter as there; gush uses the same C= keys ([#34](https://github.com/xahmol/geoultra/issues/34))
+- Settings > Drives > choose: up to 128 entries per folder (was 23), and a note when a folder holds more ([#27](https://github.com/xahmol/geoultra/issues/27))
+- The release archive is named `geoultra-<version>-crt.zip`, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
 
 ## In progress
 
@@ -61,7 +63,6 @@ basics, so testers can try them before 1.0:
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - An hourglass from the system itself while it writes disk images back, makes their backup copy or hibernates, and a setting to switch the backup copy off ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Names with "/" in them (allowed by GEOS) copied and opened like any other ([#26](https://github.com/xahmol/geoultra/issues/26))
-- Settings > Drives > choose: far more than 23 disk images per folder, and a note when a folder holds more ([#27](https://github.com/xahmol/geoultra/issues/27))
 - Themes with a palette: a switch to another task (C= + RUN/STOP or the task list) in the Ultimate's own palette too ([#19](https://github.com/xahmol/geoultra/issues/19))
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass, the backup copy)
@@ -71,7 +72,6 @@ basics, so testers can try them before 1.0:
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - German GEOS programs: a setting for the character set of programs (English or German), with the system font's umlauts and the German keyboard, as German GEOS has them ([#32](https://github.com/xahmol/geoultra/issues/32))
-- The release archive gets a name of its own, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 
 After 1.0:
