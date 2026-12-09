@@ -15,7 +15,7 @@
         .export EdKey, EdPress, Prompt, lineBuf, lineLen, testCtrl
         .export histTop, histCount, histSlot, histBuf, Fetch, Keep
         .export linePos, prevKey, Show, InsCh
-        .import Complete, HistSave
+        .import Complete, HistSave, KeysSetting
 
 StashRAM        = $C2C8         ; GEOS jump table
 EnterDeskTop    = $C22C
@@ -108,6 +108,7 @@ EdPress:
         cmp #<((CLOSE_COL - 1) * 6)
         bcc @end
         jsr HistSave            ; (as cmds.s CmdExit)
+        jsr KeysSetting
         jmp EnterDeskTop
 @line:  lda mouseYPos           ; its row: 8 pixels each
         lsr a

@@ -66,11 +66,13 @@ def main():
     def norm(b):
         return bytes(0 if c == NO_KEY else c for c in b)
     ours_n = bytes(v.mem_get(k["keyNormal"], k["keyNormal"] + 63))
-    ours_s = bytes(v.mem_get(k["keyShifted"], k["keyShifted"] + 63))
+    shifted = k["keyNormal"] + 64                     # (keytabs.inc: right after)
+    ours_s = bytes(v.mem_get(shifted, shifted + 63))
     check("unshifted table as GEOS 2.0", ours_n.hex(), norm(g_norm).hex())
     check("shifted table as GEOS 2.0", ours_s.hex(), norm(g_shift).hex())
     check("C= codes as GEOS 2.0", bytes(v.mem_get(k["KeyFrom"], k["KeyFrom"] + 8)).hex(), SPECIAL.hex())
-    check("C= characters as GEOS 2.0", bytes(v.mem_get(k["KeyTo"], k["KeyTo"] + 8)).hex(), g_to.hex())
+    key_to = k["KeyFrom"] + 9                         # (KEYS_N codes, then the characters)
+    check("C= characters as GEOS 2.0", bytes(v.mem_get(key_to, key_to + 8)).hex(), g_to.hex())
 
     def post(mods, code):
         """KeyPost(code) with modifiers = mods, interrupts off."""

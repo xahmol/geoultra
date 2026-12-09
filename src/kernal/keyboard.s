@@ -9,9 +9,11 @@
 
         .include "geos.inc"
         .include "hw.inc"
+        .include "keytabs.inc"
 
         .export KeyScan, GetNextChar, KeyReset
         .export keyQueue, qHead, qTail  ; (for the tests: keys into the queue)
+        .export keyNormal, KeyFrom      ; (locale.s: the German tables over them)
 
 QUEUE_SIZE      = 16
 REPEAT_DELAY    = 25            ; frames before a held key repeats
@@ -44,24 +46,11 @@ column:         .byte 0
 colSelect:
         .byte $FE, $FD, $FB, $F7, $EF, $DF, $BF, $7F
 
+; The English tables (keytabs.inc); locale.s (module 140) copies the German
+; ones over them at a fresh start with charset=de, and back for gush.
 keyNormal:
-        .byte KEY_DELETE, CR, KEY_RIGHT, KEY_F7, KEY_F1, KEY_F3, KEY_F5, KEY_DOWN
-        .byte "3wa4zse", 0
-        .byte "5rd6cftx"
-        .byte "7yg8bhuv"
-        .byte "9ij0mkon"
-        .byte "+pl-.:@,"
-        .byte KEY_BPS, "*;", KEY_HOME, 0, "=^/"
-        .byte "1", KEY_LARROW, 0, "2 ", 0, "q", KEY_STOP
-keyShifted:
-        .byte KEY_INSERT, CR, KEY_LEFT, KEY_F8, KEY_F2, KEY_F4, KEY_F6, KEY_UP
-        .byte "#WA$ZSE", 0
-        .byte "%RD&CFTX"
-        .byte "'YG(BHUV"
-        .byte ")IJ0MKON"
-        .byte "+PL->[@<"
-        .byte KEY_BPS, "*]", KEY_CLEAR, 0, "=^?"
-        .byte "!", KEY_LARROW, 0, $22, " ", 0, "Q", KEY_RUN
+        KEYS_ENGLISH
+keyShifted = keyNormal + 64
 
         .segment "CODE"
 
@@ -259,10 +248,8 @@ KeyPost:
 @end:   txa
         rts
 
-; C= with these (the unshifted keys : ; up arrow - / * @, and SHIFT : ;)
+; The C= list (keytabs.inc: English here; locale.s copies the German one
+; over it, KEYS_N codes then their characters).
 KeyFrom:
-        .byte SHORTCUT | '[', SHORTCUT | ']', SHORTCUT | '^', SHORTCUT | '-'
-        .byte SHORTCUT | '/', SHORTCUT | '*', SHORTCUT | '@', SHORTCUT | ':'
-        .byte SHORTCUT | ';'
-KEYS_N = * - KeyFrom
-KeyTo:  .byte "{}|_", $5C, "~`{}"   ; ($5C: backslash)
+        CBM_ENGLISH
+KeyTo = KeyFrom + KEYS_N

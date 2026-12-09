@@ -17,7 +17,7 @@
         .import FileEngine, Status, ConRedraw, argc, argLo, argHi
         .export StartProgram, prog, RunPrg
         .import Ask
-        .import VarFind, varName, HistSave
+        .import VarFind, varName, HistSave, KeysEnglish, KeysSetting
 
 GetFile         = $C208         ; GEOS jump table
 StashRAM        = $C2C8
@@ -195,6 +195,7 @@ Found:  jsr Doc
         cmp #APPLICATION
         bne :+
         jsr HistSave            ; (its history first: gush ends)
+        jsr KeysSetting         ; (charset='s keyboard for the program)
         lda #<short
         sta r0L
         lda #>short
@@ -213,6 +214,11 @@ Found:  jsr Doc
         beq @run
         lda #FE_RUNDOC
 @run:   jsr FileEngine          ; (back only with an error)
+        txa
+        pha
+        jsr KeysEnglish         ; (gush goes on: its English keyboard)
+        pla
+        tax
         jmp @end
 :       ldy #0
         jsr High
@@ -261,7 +267,8 @@ Found:  jsr Doc
         sta r3L
         lda #>docShort
         sta r3H
-@start: lda #<short
+@start: jsr KeysSetting         ; (the program's or desk accessory's
+        lda #<short             ; keyboard: charset='s; gush.s)
         sta r6L
         lda #>short
         sta r6H
@@ -270,6 +277,7 @@ Found:  jsr Doc
         jsr GetFile             ; (an application: no return)
         txa
         pha
+        jsr KeysEnglish         ; (a desk accessory back, or an error)
         ldy #1                  ; a desk accessory back: gush's variables
         jsr High
         jsr ConRedraw           ; a desk accessory back: the screen anew

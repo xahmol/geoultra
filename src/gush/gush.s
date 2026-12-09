@@ -12,6 +12,7 @@
         .import OvlInit, ovlOk, Print, Fail, ArgR0, DrivesInit, Remember
         .import ApiArgc, ApiGetVar, ApiSetVar, ApiReadIn, ApiDecimal, ApiKey
         .export FileEngine, Status, pwdBuf, startDrive
+        .export KeysEnglish, KeysSetting
 
 EnterDeskTop    = $C22C         ; GEOS jump table
 StartMouseMode  = $C14E
@@ -47,6 +48,7 @@ Begin:  jsr OvlInit             ; (first: dirEntryBuf is gush's entry)
         lda guExtTable+1
         adc #0
         sta feVec+1
+        jsr KeysEnglish         ; (the English set while gush runs)
         lda #ST_WR_FORE         ; the foreground only (gush redraws from
         sta dispBufferOn        ; its shadow)
         jsr VarsInit            ; HOME, PATH
@@ -88,6 +90,26 @@ Begin:  jsr OvlInit             ; (first: dirEntryBuf is gush's entry)
 FileEngine:
         jmp (feVec)
 
+; KeysEnglish / KeysSetting: the keyboard's tables English (gush always
+; works with the English character set: | { } ~ stay typable, docs/design/
+; GUSH.md "Character set"), or those of [system] charset= again (before
+; gush ends or hands over to a program or desk accessory). FE_KEYS
+; (locale.s; #32). r2L kept (callers set it before); A, X, Y destroyed.
+KeysEnglish:
+        lda #0
+        beq KeysSet
+KeysSetting:
+        lda #1
+KeysSet:
+        ldx r2L
+        stx keysR2
+        sta r2L
+        lda #FE_KEYS
+        jsr FileEngine
+        lda keysR2
+        sta r2L
+        rts
+
 ; Tick (appMain, every MainLoop pass): the status line again when the
 ; minute changed.
 Tick:   lda minutes
@@ -122,6 +144,7 @@ NoOvl:  .byte "gush: its overlays could not be read: file", CR
         .segment "DATA"
 
 feVec:          .word 0
+keysR2:         .byte 0         ; (KeysSet: the caller's r2L)
 shownMinute:    .byte $FF
 startDrive:     .byte 8
 

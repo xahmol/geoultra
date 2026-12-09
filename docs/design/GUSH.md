@@ -102,8 +102,13 @@ English tables through a kernal call (and back when it ends), and it
 draws with its own copy of the English system font, so `| { } [ ] @ ~ \`
 are typed and shown as themselves. With the German set chosen, a German
 file name with umlauts shows in gush as `{ | } ~` (the same bytes German
-GEOS stores; copying and opening are not affected). The user manual's
-gush section says this when it is built.
+GEOS stores; copying and opening are not affected). Built for the
+keyboard on 2026-12-09: FE_KEYS (src/kernal/locale.s) with r2L = 0 at
+gush's start, r2L = 1 (the setting's) before it ends or starts a program
+or desk accessory, and r2L = 0 again when one comes back (gush.s
+KeysEnglish, KeysSetting; tests/kernal/keysde.py); the English font copy
+follows with the German system font. The user manual's gush section says
+it ("Character set").
 
 The input line is at most 254 characters (it scrolls sideways when it is
 longer than the screen row). History: the last 32 lines, kept in the

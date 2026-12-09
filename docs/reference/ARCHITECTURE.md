@@ -216,6 +216,19 @@ GEOS 2.0's nine C= codes (C= + `:` `;` `↑` `-` `/` `*` `@` and SHIFT + `:`
 compares the tables with the GEOS 2.0 snapshot of the conformance harness
 and calls KeyPost.
 
+German programs (#32): the tables are in `src/kernal/keytabs.inc` (English
+as GEOS 2.0, German as German GEOS 64 2.0: QWERTZ, the umlauts in the DIN
+66003 places, three C= keys `< > ^`). `src/kernal/locale.s`, module 140,
+copies the German ones over the resident English tables and C= list at a
+fresh start when SETTINGS.INI has `[system] charset=de` (`nationality` =
+1, mount.s; init.s calls entry 0), and either set through `FE_KEYS`
+(r2L = 0 English, else the setting's): gush switches to English at its
+start and back before it ends or starts a program. No resident bytes:
+the C= list keeps its nine places (German: three used, the rest 0, which
+never matches a C= code). tests/kernal/keysde.py (part of `make
+test-keys`) compares with a RAM image of German GEOS 2.0 (`GEOS_DE_RAM`,
+the user's own) and checks gush's switching.
+
 ## Menus and the pointer
 
 As GEOS 2.0 (`src/kernal/menu.s`): only the current menu level reacts

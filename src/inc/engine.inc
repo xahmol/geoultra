@@ -53,7 +53,8 @@ FE_DRVSWAP      = 34            ; drive B and r0L's swapped (drvswap.s)
 FE_RUNDOC       = 35            ; an application on E started with a document
 FE_SERIALS      = 36            ; [serials] from an INI text (serials.s)
 FE_PDFCOL       = 37            ; GU PDF's colour: a band, a page's end (enginepdf.s)
-FE_COUNT        = 38
+FE_KEYS         = 38            ; the keyboard: English or the setting's (locale.s)
+FE_COUNT        = 39
 FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
 
 ; FE_COPY, FE_MOVE: flags (r2L)

@@ -469,6 +469,14 @@ Wheels, `ColorCard`, MP3 colour schemes).
   uses the unshifted table unless SHIFT is held. German GEOS (DIN):
   QWERTZ (Y/Z swapped), `:`→ö `;`→ä `@`→ü `+`→ß as codes `|{}~`, and
   C= + SHIFT + `,` `.` `-` give `< > ^`; `nationality` ($C010) = 1.
+  German GEOS 64 2.0 (Markt & Technik, read from its running kernal in
+  VICE, GeoUltra 2026-12-09; tables at $FC2B, English 2.0's at $FC26),
+  what each key gives where it differs from English 2.0 — unshifted: Z y,
+  Y z, `+` `~`(ß), `-` `'`, `:` `|`(ö), `@` `}`(ü), pound none, `*` `+`,
+  `;` `{`(ä), `=` `#`, up arrow none, `/` `-`; shifted: 3 `@`(§), Z Y,
+  7 `/`, Y Z, 0 `=`, `+` `?`, `-` `` ` ``, `.` `:`, `:` `\`(Ö), `@` `]`(Ü),
+  `,` `;`, pound `^`, `;` `[`(Ä), `=` `'`, up arrow none, `/` `_`. Its C=
+  replacement list has three entries ($BB, $BA, $E0 → `<` `>` `^`).
 - Menu shortcut labels in Berkeley's programs: `CBM_LOGO` ($80, a
   character of the BSW system font: 97 characters 32-128, the C= sign 11
   pixels wide), then `BOLDON`, the capital letter, `PLAINTEXT`

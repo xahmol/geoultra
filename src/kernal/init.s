@@ -12,7 +12,7 @@
         .import sysFlgCopy, DiskInit, ExtraColours, ClockInit
         .import SafeStart
         .import MountAll, SerialFromDisk, TurboInit, SaveJumpTab, HibResumeOvl, RtcClockOvl
-        .import autoIdx, OvlCall
+        .import autoIdx, OvlCall, nationality
         .import PointerInit
         .export ColdStart
         .import startGush, FileEngine
@@ -191,6 +191,10 @@ ColdStart:                      ; $4E80: the boot ROM jumps here
         sta rightMargin+1
         jsr UseSystemFont
         jsr DiskInit            ; drives from the REU mount table
+        lda nationality         ; charset=de (read by DiskInit): the German
+        beq :+                  ; keyboard (locale.s; #32)
+        jsr LocaleGerman
+:
         jsr SerialFromDisk      ; the user's GEOS serial, when a boot disk is in
         jsr SaveJumpTab         ; the copy that StartAppl/EnterDeskTop restore
         cli
@@ -221,5 +225,8 @@ AutoStart:
 TaskInit:                       ; (task.s, module 98: the table anew)
         jsr OvlCall
         .byte 98, 6
+LocaleGerman:                   ; (locale.s, module 140: the German keyboard)
+        jsr OvlCall
+        .byte 140, 0
 FE_RUNSYS       = 22            ; (engine.inc)
 FE_NTP          = 29

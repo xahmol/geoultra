@@ -649,10 +649,13 @@ regression:
 xref: all
 	$(PYTHON) tools/dev/xref.py
 
-# The keyboard against GEOS 2.0's (tests/kernal/keys.py): needs the GEOS
-# 2.0 snapshot of `make conformance` (build/harness/geos.vsf).
+# The keyboard against GEOS 2.0's (tests/kernal/keys.py) and the German one
+# against German GEOS 2.0's (keysde.py, #32): need the GEOS 2.0 snapshot of
+# `make conformance` (build/harness/geos.vsf) and a RAM image of German GEOS
+# 2.0 (GEOS_DE_RAM, default ~/geos-dev/german/oracle/de20.ram; the user's own).
 test-keys: all
 	$(PYTHON) tests/kernal/keys.py
+	$(PYTHON) tests/kernal/keysde.py
 
 # GeoUltra's printer drivers (docs/design/DESIGN.md "Printing"): PRINTER files
 # for drive E, assembled at $7900 (src/printer/printer.cfg; their own

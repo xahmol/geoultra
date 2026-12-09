@@ -6,7 +6,7 @@
         .include "gush.inc"
 
         .import ConPut, ConPuts, ConNewLine, ConClear, conCol
-        .import FileEngine, Status, pwdBuf, startDrive, RunPrg
+        .import FileEngine, Status, pwdBuf, startDrive, RunPrg, KeysSetting
         .import Parse, argc, argLo, argHi
         .export Run, ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
@@ -208,6 +208,7 @@ CmdExit:
         lda depth
         bne :+
         jsr HistSave            ; (hist.s)
+        jsr KeysSetting         ; (charset='s keyboard back, gush.s)
         jmp EnterDeskTop
 :       lda #0
         sta exitStatus

@@ -1117,6 +1117,15 @@ current folder, the time and a close button.
 
 A mouse click on the input line puts the cursor there.
 
+**Character set:** gush always works with the English character set and
+keyboard, also when Settings > System > Programs is set to German: the
+keys are the English (US) ones (Z and Y as printed, `:` `;` `@` as
+printed) and the keys in the table above type the characters given
+there. A German file name with umlauts shows in gush as `{ | } ~ [ \ ]`
+(the same bytes German GEOS stores; copying and opening such files work
+as usual). A program or desk accessory started from gush gets the German
+keyboard again, and so does the desktop when gush ends.
+
 **Completion:** `<-` completes the word before the cursor from the names
 in its folder; a line's first word also from gush's commands. Pressing
 `<-` again when nothing more can be added lists the names that fit.
