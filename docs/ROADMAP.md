@@ -48,6 +48,7 @@ each one stands.
 - The keyboard as in GEOS 2.0: C= + `:` `;` `↑` `-` `/` `*` `@` type `{` `}` `|` `_` `\` `~` `` ` `` in every program, the up arrow `^`, the pound key and CTRL + a letter as there; gush uses the same C= keys ([#34](https://github.com/xahmol/geoultra/issues/34))
 - Settings > Drives > choose: up to 128 entries per folder (was 23), and a note when a folder holds more ([#27](https://github.com/xahmol/geoultra/issues/27))
 - The release archive is named `geoultra-<version>-crt.zip`, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
+- Two small screen leftovers: no more line pieces under Settings' Start page after the REU page, and no blue lines in the desktop's path line and status bar ([#35](https://github.com/xahmol/geoultra/issues/35))
 
 ## In progress
 
@@ -57,8 +58,9 @@ each one stands.
 
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
 C64 Ultimate; and a C64 with an Ultimate II+ or II+L). A Beta 3 comes
-first, with the fixes above, the new upgrade path and the Ultimate II+
-basics, so testers can try them before 1.0:
+first, with the fixes above, the new upgrade path and German GEOS
+programs ([#32](https://github.com/xahmol/geoultra/issues/32)), so testers
+can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - An hourglass from the system itself while it writes disk images back, makes their backup copy or hibernates, and a setting to switch the backup copy off ([#17](https://github.com/xahmol/geoultra/issues/17))
@@ -84,7 +86,7 @@ After 1.0:
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - An upgrade tool on the PC that copies a new version to the stick
-- More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's 1541U RTC and M64DBL (right button double-clicks)
+- More programs tested: geoProgrammer 2.1 (assembler, linker, debugger), Wrong Is Write, programs built with Bo Zimmerman's geoModules, Bruce Thomas's GEOS games collection (104 games on five D81s), the Ultimate GEOS boot set's M64DBL (right button double-clicks)
 - Network programs, smallest first: fetching a file from a web address, a plain text editor for the Ultimate's files, a calendar desk accessory, a music desk accessory (Ultimate 64), GUlliver (Gopher first, later simple web sites such as FrogFind), a BBS terminal (PETSCII and ANSI; X-Modem behaviour from Bo Zimmerman's geoModules as a reference, read only)
 - Own colour sample pictures and a geoPublish sample document (the document format, as far as known: [GEOPUBLISH_FORMAT.md](reference/GEOPUBLISH_FORMAT.md))
 
@@ -94,6 +96,7 @@ After 1.0:
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
 - geoWrite's close seeming not to respond after a document was closed: the system is busy making the disk image's backup copy (about 10 seconds for an 8 MB image), without an hourglass; see the plan above ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
+- PC tools: `geosdisk.py` reads some G64 images with sectors missing, which VICE reads fully ([#36](https://github.com/xahmol/geoultra/issues/36))
 
 ## Known limitations
 
