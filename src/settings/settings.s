@@ -244,7 +244,7 @@ DrawPage:
         jsr SetPattern
         lda #PAGE_TOP
         sta r2L
-        lda #PAGE_BOTTOM
+        lda #PAGE_CLEAR
         sta r2H
         lda #<PAGE_LEFT
         sta r3L

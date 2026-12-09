@@ -1971,6 +1971,22 @@ RowRedraw:
         jsr Paint
         lda tIcons
         bne :+
+        lda listTop             ; the icon column's cells as PaintList
+        clc                     ; (theme.s): not the edge cells, which
+        adc #7                  ; also hold the line under the path or
+        lsr a                   ; the bottom line (#35)
+        lsr a
+        lsr a
+        cmp py0
+        beq @in
+        bcs :+
+@in:    lda bottom
+        lsr a
+        lsr a
+        lsr a
+        cmp py0
+        beq :+
+        bcc :+
         lda iconCard
         sta px0
         sta px1

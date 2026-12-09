@@ -43,6 +43,9 @@ SIDE_ROW        = 16            ; whole cards: the mark's colours; from 16
 PAGE_LEFT       = 90            ; the page: x 90-319
 PAGE_TOP        = 16            ; y 16 to PAGE_BOTTOM
 PAGE_BOTTOM     = 171
+PAGE_CLEAR      = BUTTON_LINE - 1 ; DrawPage clears to here: a page may draw a
+                                ; little below PAGE_BOTTOM (the REU page's
+                                ; second steppers reach y 173; #35)
 BUTTON_LINE     = 176           ; the line above the buttons (the buttons'
                                 ; strip: card rows 22-24)
 BUTTON_Y        = 180           ; the buttons' top

@@ -377,17 +377,20 @@ PaintList:
         lda cTitleP
         sta pcol
         jsr Paint
-@icons: lda tIcons
-        bne @status
-        lda iconCard
-        sta px0
-        sta px1
-        lda listTop
+@icons: lda tIcons              ; the icon column: its cells within the
+        bne @status             ; list, not the edge ones that also hold
+        lda iconCard            ; the line under the path or the bottom
+        sta px0                 ; line (one ink per cell: those lines
+        sta px1                 ; turned blue; #35). listin.s's
+        lda listTop             ; RowRedraw keeps to the same rows.
+        clc
+        adc #7                  ; (the first cell starting in the list)
         jsr Cells
         sta py0
         lda bottom
         jsr Cells
         sta py1
+        dec py1                 ; (not the bottom line's cell)
         lda cIconP
         sta pcol
         jsr Paint

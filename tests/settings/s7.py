@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """GeoUltra Settings in VICE: the Start page (the cold start's auto-exec
-files; the user's decisions of 2026-11-14; pstart.s, overlay 8). Two
+files; the user's decisions of 2026-11-14; pstart.s, overlay 8). Opened
+after the REU page: no piece of its steppers left below (#35). Two
 AUTO_EXEC files (GUAUTO1, GUAUTO2, tests/engine/autou64.py's) on drive
 B. add: the browser at "/" (the drives), into b, GUAUTO2 chosen twice:
 autoexec=/b/GUAUTO2 in SETTINGS.INI; add GUAUTO1 the same way: a second
@@ -128,7 +129,19 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_START * SIDE_ROW + 7, t=6)
+        press(20, SIDE_TOP + PAGE_REU * SIDE_ROW + 7, t=6)     # the REU page first: its
+        press(20, SIDE_TOP + PAGE_START * SIDE_ROW + 7, t=6)   # steppers reach y 173 (#35)
+
+        def page_rows(y0, y1):
+            """The bitmap bytes of the page area (cards 12-38: card 39 holds the
+            screen's right frame line) in rows y0-y1."""
+            out = b""
+            for y in range(y0, y1 + 1):
+                base = 0xA000 + (y // 8) * 320 + (y % 8)
+                out += bytes(v.mem_get(base + c * 8, base + c * 8)[0] for c in range(12, 39))
+            return out
+        check("after the REU page: nothing left under the Start page (y 172-175)",
+              set(page_rows(172, 175)) <= {0}, True)
         check("the Start page: an empty list", (sbyte("page"), settings_text()), (PAGE_START, b""))
         g.png("settings-s7")
 
