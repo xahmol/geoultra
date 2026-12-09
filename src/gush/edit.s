@@ -155,8 +155,8 @@ EdKey:  lda #0                  ; the cursor off while the line changes
         sta lastKey
         jsr Ctrl                ; CTRL held: A, E, K, U, C
         bcc @plain
-        and #$1F | $40          ; (either case)
-        ora #$20
+        and #$1F                ; (the kernal gives CTRL + a letter as
+        ora #$60                ; $01-$1A, as GEOS 2.0: the letter again)
         ldx #CtrlKeys_n - 1
 @ck:    cmp CtrlKeys,x
         beq @ctrl
@@ -171,21 +171,10 @@ EdKey:  lda #0                  ; the cursor off while the line changes
         lda CtrlDo,x
         pha
         rts
-@plain: cmp #KEY_UPARROW         ; up arrow: "|" (the C64 has no such
-        bne :+                  ; key; user, 2026-11-06)
-        lda #'|'
-        jmp Insert
-:       cmp #SHORTCUT           ; C= + a key: ASCII the C64 has no key
-        bcc @edit               ; for (CbmKeys)
-        and #$7F
-        ldx #CbmKeys_n - 1
-@cb:    cmp CbmKeys,x
-        beq @cbm
-        dex
-        bpl @cb
-        jmp Show
-@cbm:   lda CbmChars,x
-        jmp Insert
+@plain: cmp #'^'                ; the up arrow key: "|" (user, 2026-11-06;
+        bne @edit               ; C= + up arrow gives "|" everywhere, and
+        lda #'|'                ; C= + : ; - / * @ give { } _ \ ~ `: the
+        jmp Insert              ; kernal's keyboard, as GEOS 2.0)
 @edit:  ldx #Keys_n - 1         ; an editing key?
 @key:   cmp Keys,x
         beq @do
@@ -210,11 +199,6 @@ Keys:   .byte CR, KEY_DELETE, KEY_INSERT, KEY_LEFT, KEY_RIGHT, KEY_HOME
 Keys_n = * - Keys
 KeyDo:  .word Enter-1, Back-1, Forward-1, Left-1, Right-1, Home-1
         .word Clear-1, Older-1, Newer-1, Drop-1, Complete-1
-CbmKeys:                        ; C= with these (SHIFT as on the key) ...
-        .byte "()-'", KEY_UPARROW
-CbmKeys_n = * - CbmKeys
-CbmChars:                       ; ... gives these
-        .byte "{}_`~"
 CtrlKeys:
         .byte "aekuc"
 CtrlKeys_n = * - CtrlKeys

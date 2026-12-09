@@ -53,11 +53,22 @@ GEOS 2.0's keyboard).
 | cursor up / down | history: the older / newer line |
 | HOME / CLR | the cursor to the start / the screen cleared |
 | `<-` (KEY_LARROW) | completion: the name under the cursor completed from the folder's listing (a list when more fit) |
-| `↑` (KEY_UPARROW) | `\|`, which the C64 keyboard lacks (user, 2026-11-06, found in the first hand test) |
-| C= + `(` `)` `-` `'` `↑` | `{` `}` `_` `` ` `` `~` (gush only: GEOS 2.0's keyboard gives none of these, and applications keep it) |
+| `↑` (`^` from the kernal) | `\|`, which the C64 keyboard lacks (user, 2026-11-06, found in the first hand test) |
+| C= + `:` `;` `↑` `-` `/` `*` `@` | `{` `}` `\|` `_` `\` `~` `` ` ``: the kernal's keyboard, as GEOS 2.0's (in every program). Until 2026-12-09 gush had its own C= + `(` `)` `-` `'` `↑`, written when GeoUltra's keyboard lacked GEOS 2.0's C= replacements |
 | CTRL+A, CTRL+E | start / end of the line |
 | CTRL+K, CTRL+U | the line cut after / before the cursor |
 | CTRL+C, RUN/STOP | the line dropped; a running command stopped (`cp`'s progress routine, `ls`, `more`) |
+
+**Character set (decided by the user, 2026-12-09; built with the German
+program character set, docs/design/DESIGN.md "Localisation"):** gush
+always works in the English character set, whatever character set is
+chosen for programs. At its start gush switches the keyboard to the
+English tables through a kernal call (and back when it ends), and it
+draws with its own copy of the English system font, so `| { } [ ] @ ~ \`
+are typed and shown as themselves. With the German set chosen, a German
+file name with umlauts shows in gush as `{ | } ~` (the same bytes German
+GEOS stores; copying and opening are not affected). The user manual's
+gush section says this when it is built.
 
 The input line is at most 254 characters (it scrolls sideways when it is
 longer than the screen row). History: the last 32 lines, kept in the

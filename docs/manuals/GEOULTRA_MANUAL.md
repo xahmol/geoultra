@@ -1107,8 +1107,8 @@ current folder, the time and a close button.
 | HOME | the cursor to the line's start |
 | CLR | clear the screen |
 | `<-` | complete the name before the cursor |
-| `↑` (the key left of RESTORE) | types `\|` |
-| C= + `(` `)` `-` `'` `↑` | type `{` `}` `_` `` ` `` `~` |
+| `↑` (the key left of RESTORE) | types `\|` (elsewhere `^`) |
+| C= + `:` `;` `↑` `-` `/` `*` `@` | type `{` `}` `\|` `_` `\` `~` `` ` `` (in every program, as in GEOS 2.0) |
 | CTRL+A / CTRL+E | the line's start / end |
 | CTRL+K / CTRL+U | cut the line after / before the cursor |
 | CTRL+C, RUN/STOP | drop the line; stop `ls`, `more`, a copy |

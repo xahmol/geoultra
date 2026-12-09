@@ -53,7 +53,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -629,6 +629,11 @@ test-samples: all samples
 
 test-sysfont: all
 	$(PYTHON) tests/drives/sysfont.py
+
+# The keyboard against GEOS 2.0's (tests/kernal/keys.py): needs the GEOS
+# 2.0 snapshot of `make conformance` (build/harness/geos.vsf).
+test-keys: all
+	$(PYTHON) tests/kernal/keys.py
 
 # GeoUltra's printer drivers (docs/design/DESIGN.md "Printing"): PRINTER files
 # for drive E, assembled at $7900 (src/printer/printer.cfg; their own

@@ -5,7 +5,9 @@ Photo Manager left the scrap's bytes in the menu bar of geoWrite and
 geoPublish). In VICE, from GeoUltra's desktop as the running program:
 three times DeleteFile and SaveFile of a "Text  Scrap" of more than one
 block (as the managers do on "copy"); the screen's first two card rows
-left of the clock (x 0-223) unchanged, and SaveFile without an error.
+under the menu (x 0-159, left of the date and clock, which the desktop
+draws after the test's first look and whose width varies with the date)
+unchanged, and SaveFile without an error.
 Before the fix NextLink's fetch of a block's link ran 256 bytes past
 $9FFF into the screen.
 Screen: build/harness/gush/desktop-d51.png.
@@ -22,7 +24,7 @@ from gushvice import Gush, KEY_STUB  # noqa: E402
 HDR, NAME, DATA = 0x5E00, 0x5F00, 0x5F40
 SAVE_FILE, DELETE_FILE = 0xC1ED, 0xC238
 APP_MAIN = 0x849B
-LEFT = 224 // 8 * 8                     # bytes of a card row left of the clock
+LEFT = 160                              # bytes of a card row left of the date
 
 
 def rows(v):
@@ -64,7 +66,7 @@ def main():
             v.ping()
             errs.append(v.mem_get(0x2F0, 0x2F0)[0])
         check("SaveFile three times without an error", errs, [0, 0, 0])
-        check("the menu bar's rows unchanged (left of the clock)", rows(v) == before, True)
+        check("the menu bar's rows unchanged (under the menu)", rows(v) == before, True)
         g.png("desktop-d51")
     finally:
         g.stop()

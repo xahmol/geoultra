@@ -1,6 +1,11 @@
 ; Keyboard: matrix scan at interrupt level, key repeat, a 16-key queue,
 ; and GetNextChar. Key codes from HG2G2022 (ASCII plus the KEY_ codes in
-; geos.inc); the C64 key matrix is the hardware's.
+; geos.inc); the C64 key matrix is the hardware's. What a key gives is
+; GEOS 2.0's: the up arrow "^", the pound key KEY_BPS, CTRL + a letter
+; $01-$1A, C= bit 7 and then nine C= keys replaced by characters the C64
+; has no key for (KeyPost). Behaviour read from GEOS 2.0's keyboard
+; (the reassembled kernal, mist64/geos kernal/keyboard, and the tables on
+; the GEOS 2.0 boot disk); the code and tables are our own.
 
         .include "geos.inc"
         .include "hw.inc"
@@ -20,6 +25,7 @@ K_CTRL          = 58
 K_CBM           = 61
 MOD_SHIFT       = $01
 MOD_CBM         = $02
+MOD_CTRL        = $04
 
         .segment "DATA"
 
@@ -45,7 +51,7 @@ keyNormal:
         .byte "7yg8bhuv"
         .byte "9ij0mkon"
         .byte "+pl-.:@,"
-        .byte $5C, "*;", KEY_HOME, 0, "=", KEY_UPARROW, "/"
+        .byte KEY_BPS, "*;", KEY_HOME, 0, "=^/"
         .byte "1", KEY_LARROW, 0, "2 ", 0, "q", KEY_STOP
 keyShifted:
         .byte KEY_INSERT, CR, KEY_LEFT, KEY_F8, KEY_F2, KEY_F4, KEY_F6, KEY_UP
@@ -54,7 +60,7 @@ keyShifted:
         .byte "'YG(BHUV"
         .byte ")IJ0MKON"
         .byte "+PL->[@<"
-        .byte $5C, "*]", KEY_CLEAR, 0, "=", KEY_UPARROW, "?"
+        .byte KEY_BPS, "*]", KEY_CLEAR, 0, "=^?"
         .byte "!", KEY_LARROW, 0, $22, " ", 0, "Q", KEY_RUN
 
         .segment "CODE"
@@ -113,7 +119,7 @@ Classify:
         cmp #K_CBM
         beq @cbm
         cmp #K_CTRL
-        beq @end
+        beq @ctrl
         ldx pressed
         cpx #$FF
         bne @end
@@ -126,6 +132,10 @@ Classify:
         jmp @end
 @cbm:   lda modifiers
         ora #MOD_CBM
+        sta modifiers
+        jmp @end
+@ctrl:  lda modifiers
+        ora #MOD_CTRL
         sta modifiers
         jmp @end
 
@@ -153,15 +163,8 @@ Emit:   lda pressed
         jmp @code
 @plain: lda keyNormal,x
 @code:  beq @none
-        tay
-        lda modifiers
-        and #MOD_CBM
-        beq @put
-        tya
-        ora #SHORTCUT
-        tay
-@put:   ldx qHead
-        tya
+        jsr KeyPost             ; (CTRL, C=: in DRVEXT)
+        ldx qHead
         sta keyQueue,x
         inx
         txa
@@ -218,3 +221,48 @@ KeyReset:
         sta lastKey
         sta pressed
         rts
+
+        .segment "DRVEXT"               ; resident (the kernal has no room)
+
+; KeyPost (Emit, interrupt level): A = the table's code (not 0) for the
+; modifiers held. CTRL + a letter gives $01-$1A; C= sets bit 7 (SHORTCUT),
+; then GEOS 2.0's nine C= keys become { } | _ \ ~ ` { } (KeyFrom, KeyTo).
+; Returns A, the code to queue. Destroys X, Y.
+KeyPost:
+        tay
+        lda modifiers
+        and #MOD_CTRL
+        beq @cbm
+        tya
+        and #$DF                ; (a-z as A-Z)
+        cmp #'A'
+        bcc @cbm
+        cmp #'Z' + 1
+        bcs @cbm
+        and #$1F                ; $01-$1A
+        tay
+@cbm:   tya
+        tax
+        lda modifiers
+        and #MOD_CBM
+        beq @end
+        txa
+        ora #SHORTCUT
+        ldx #KEYS_N - 1
+@find:  cmp KeyFrom,x
+        beq @to
+        dex
+        bpl @find
+        rts
+@to:    lda KeyTo,x
+        rts
+@end:   txa
+        rts
+
+; C= with these (the unshifted keys : ; up arrow - / * @, and SHIFT : ;)
+KeyFrom:
+        .byte SHORTCUT | '[', SHORTCUT | ']', SHORTCUT | '^', SHORTCUT | '-'
+        .byte SHORTCUT | '/', SHORTCUT | '*', SHORTCUT | '@', SHORTCUT | ':'
+        .byte SHORTCUT | ';'
+KEYS_N = * - KeyFrom
+KeyTo:  .byte "{}|_", $5C, "~`{}"   ; ($5C: backslash)

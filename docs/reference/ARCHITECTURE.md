@@ -64,7 +64,7 @@ section 2). GeoUltra's own use of the system areas:
 | Range | GeoUltra |
 | --- | --- |
 | `$4F00-$5FFF` | at boot only: the cold start (`INIT`, `build/init64.bin`: `ColdStart`, `DiskInit`, `ClockInit`; it ends in `EnterDeskTop`, the banner is gone since 2026-11-11), loaded by the boot ROM and started at `$4F00` (moved down from `$5000` on 2026-11-04 when it had grown; `$4000-$4E7F` holds mount.s's buffers); applications overwrite it later |
-| `$9000-$9A7F` | disk driver: vectors `$9000-$902F`, jump table `$9030-$904D`, REU image driver (now to about `$97EB`); planned: the **overlay slot**, rarely used kernal code fetched from the REU on demand |
+| `$9000-$9A7F` | disk driver: vectors `$9000-$902F`, jump table `$9030-$904D`, REU image driver (now to about `$97EB`), then `DRVEXT`: resident kernal helpers (writeback.s's UCI commands, keyboard.s's KeyPost; to `$9A35` on 2026-12-09) |
 | `$9A90-$9C7F` | `KEXT`: resident kernal code that no longer fits at `$C000-$FFFF` (the clock, the file list's click and arrow routines, the task and scrap store stubs) |
 | `$9D80-$9FFF` | the **overlay slot**: one overlay module at a time (src/kernal/overlay.s) |
 | `$9C80-$9D7F` | `dir3Head` (third BAM block of a 1581 image, as GEOS 2.0) |
@@ -124,6 +124,18 @@ line, over the cell minus its last column (the whole cell when bold),
 then reverse applies; LF moves down `curHeight + 1`, UPLINE up
 `curHeight`; a character whose top would be above line 0 is not drawn;
 with outline `GetRealSize` reports the baseline 2 lower.
+
+## Keyboard
+
+`src/kernal/keyboard.s` gives what GEOS 2.0's keyboard gives (its tables
+read from the GEOS 2.0 boot disk and the mist64 reassembly, behaviour
+only): two tables by matrix position (unshifted, SHIFT), the up arrow
+`^`, the pound key KEY_BPS; KeyPost (DRVEXT, called by the interrupt's
+Emit) turns CTRL + a letter into $01-$1A, sets bit 7 for C= and replaces
+GEOS 2.0's nine C= codes (C= + `:` `;` `↑` `-` `/` `*` `@` and SHIFT + `:`
+`;`: `{ } | _ \ ~ `` ` `` `{ }`). tests/kernal/keys.py (`make test-keys`)
+compares the tables with the GEOS 2.0 snapshot of the conformance harness
+and calls KeyPost.
 
 ## Menus and the pointer
 
