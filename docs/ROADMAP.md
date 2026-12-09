@@ -97,10 +97,11 @@ After 1.0:
 - geoWrite's close seeming not to respond after a document was closed: the system is busy making the disk image's backup copy (about 10 seconds for an 8 MB image), without an hourglass; see the plan above ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
 - PC tools: `geosdisk.py` reads some G64 images with sectors missing, which VICE reads fully ([#36](https://github.com/xahmol/geoultra/issues/36))
+- Tests: two VICE tests miss a key now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38))
 
 ## Known limitations
 
-- German GEOS programs show `[ \ ] { | } ~ @` instead of umlauts in their menus, and the German keyboard layout is missing; planned before 1.0 ([#32](https://github.com/xahmol/geoultra/issues/32)).
+- German GEOS programs show `[ \ ] { | } ~ @` instead of umlauts in their menus; the German keyboard layout is in the test builds (Settings > System > Programs: German); the rest is planned for Beta 3 ([#32](https://github.com/xahmol/geoultra/issues/32)).
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.

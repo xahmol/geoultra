@@ -117,21 +117,13 @@ DeriveOv:                       ; (overlay 1: the core calls the stub Derive)
         bne :+
         ldx #191
 :       stx bottom
-        lda rowH                ; the list's top: 9-pixel rows right under
-        cmp #9                  ; the path line, 8-pixel ones on a cell
-        bne :+
-        lda pathY
-        clc
-        adc #4
-        bne @top
-:       lda pathY
-        clc
-        adc #3 + 7
-        and #$F8
-@top:   sta listTop
-        lda bottom              ; rows: (bottom - 7 - top) / rowH + 1
-        sec
-        sbc #7
+        lda pathY               ; the list on whole cells (one ink per
+        clc                     ; cell): its top in the cell row under the
+        adc #3 + 7              ; path line's, its rows ending above the
+        and #$F8                ; bottom line's (#35; xinteksik's
+        sta listTop             ; suggestion)
+        lda bottom              ; rows: the whole ones in
+        and #$F8                ; (bottom & $F8) - top
         sec
         sbc listTop
         ldx #0
@@ -140,8 +132,7 @@ DeriveOv:                       ; (overlay 1: the core calls the stub Derive)
         sbc rowH
         inx
         bne @rows
-:       inx
-        stx rows
+:       stx rows
         lda #1                  ; scrolling a row at a time; the icon view:
         sta step                ; its grid (iconview.s)
         lda viewMode
@@ -377,14 +368,12 @@ PaintList:
         lda cTitleP
         sta pcol
         jsr Paint
-@icons: lda tIcons              ; the icon column: its cells within the
-        bne @status             ; list, not the edge ones that also hold
-        lda iconCard            ; the line under the path or the bottom
-        sta px0                 ; line (one ink per cell: those lines
-        sta px1                 ; turned blue; #35). listin.s's
-        lda listTop             ; RowRedraw keeps to the same rows.
-        clc
-        adc #7                  ; (the first cell starting in the list)
+@icons: lda tIcons              ; the icon column: the list's cell rows
+        bne @status             ; (on whole cells, Derive), not the
+        lda iconCard            ; bottom line's (one ink per cell: the
+        sta px0                 ; line would turn blue; #35)
+        sta px1
+        lda listTop
         jsr Cells
         sta py0
         lda bottom
