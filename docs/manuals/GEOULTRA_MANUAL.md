@@ -139,7 +139,9 @@ fonts.
 
 ## Installing
 
-The download (`geoultra-<version>.zip`) holds:
+The download (`geoultra-<version>-crt.zip`, under "Assets" on the
+release page; the "Source code" archives GitHub adds are the source,
+not the system) holds:
 
 - `geoultra64.crt` and `geoultra64.cfg`: the system;
 - `GEOULTRA_MANUAL.pdf` (this manual) and `TOOLS_MANUAL.pdf` (the PC
