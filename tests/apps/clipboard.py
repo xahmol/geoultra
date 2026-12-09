@@ -5,7 +5,7 @@ the document and quits (geoWrite writes "Text  Scrap" then); the scrap is
 in the store (its blocks on tracks 246-247), FindFile finds it from
 drive A too, ReadFile through drive A reads the copied text, and
 DeleteFile through drive A removes it (FindFile: not found). A paste in
-another program is a hand test (docs/design/DESIGN.md "For the user"): the
+another program is a hand test (docs/design/HANDTESTS.md): the
 harness's click on geoWrite's paste item does not arrive. Through
 tools/dev/harness/apprun.py (h: hooks) with a copy of an applications disk
 (GEOS_APPS_DISK, the user's own, default the neos-mouse-driver disk with

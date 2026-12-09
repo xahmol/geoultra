@@ -10,6 +10,41 @@ see "Decisions" at the end). Built on the decisions in docs/design/DESIGN.md
 the file engine (docs/design/FILE_ENGINE.md, steps E1-E3 and L). This document
 settles what step 1 builds and how.
 
+<!-- toc -->
+<ul>
+<li><a href="#what-step-1-is">What step 1 is</a>
+</li>
+<li><a href="#screen">Screen</a>
+</li>
+<li><a href="#keys-and-the-line-editor">Keys and the line editor</a>
+</li>
+<li><a href="#syntax-step-1">Syntax (step 1)</a>
+</li>
+<li><a href="#commands-step-1">Commands (step 1)</a>
+</li>
+<li><a href="#starting-programs">Starting programs</a>
+</li>
+<li><a href="#where-gush-lives">Where gush lives</a>
+</li>
+<li><a href="#memory-and-build">Memory and build</a>
+</li>
+<li><a href="#tests">Tests</a>
+</li>
+<li><a href="#order-of-work">Order of work</a>
+</li>
+<li><a href="#state-of-the-work">State of the work</a>
+</li>
+<li><a href="#decisions-user-2026-11-04">Decisions (user, 2026-11-04)</a>
+</li>
+<li><a href="#step-2-decisions-user-2026-11-05">Step 2 (decisions, user, 2026-11-05)</a>
+</li>
+<li><a href="#step-3-decisions-user-2026-11-05">Step 3 (decisions, user, 2026-11-05)</a>
+</li>
+<li><a href="#step-3-plan-2026-11-05">Step 3 plan (2026-11-05)</a>
+</li>
+</ul>
+<!-- /toc -->
+
 ## What step 1 is
 
 A full-screen GEOS application (assembler, ca65/ld65) with a text
@@ -518,7 +553,7 @@ no ICMP and no name lookup of its own (it resolves names only when
 opening a socket). No HTTPS (no TLS on the Ultimate's sockets), no
 redirects followed (a 301/302 shows its status). Tests g19.py (VICE:
 help, words, URLs), gu64.py (`ifconfig`, `wget` of example.com, a 404). **3.10 (2026-11-06)**: the fifth code sweep
-(docs/design/DESIGN.md, "Code sweeps"). Step 3 is complete. The user manual: docs/manuals/GEOULTRA_MANUAL.md
+(docs/design/SWEEPS.md). Step 3 is complete. The user manual: docs/manuals/GEOULTRA_MANUAL.md
 (2026-11-06), planned in step 1's order of work.
 
 After step 3 (user, 2026-11-06): gush's commands all stay built in

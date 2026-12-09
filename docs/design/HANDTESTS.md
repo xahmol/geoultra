@@ -1,0 +1,305 @@
+# GeoUltra: hand tests
+
+> **Design record.** This document records how a part of GeoUltra was
+> decided and planned; parts describe plans that changed later. The
+> manuals (docs/manuals/) describe GeoUltra as it is.
+
+The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
+
+<!-- toc -->
+<ul>
+<li><a href="#for-the-user-at-the-computer">For the user, at the computer</a>
+</li>
+</ul>
+<!-- /toc -->
+
+## For the user, at the computer
+
+**Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
+office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for
+the 1 MHz items; build v0.9.0-20261203-1848, still labelled Beta 1 until
+the release; VICE regression b25 and the U64 colour PDF and /usb2 checks
+passed):
+
+1. Speed at 1 MHz (#12): clicks in the file list, opening folders, menus,
+   dialogs, the file box; anything still slow, noted for the speed sweep.
+2. Double click at 1 MHz (#7), geoPaint's scroll tool (#5), the pointer at
+   the screen's edges on fast moves (#4), at 1 and 64 MHz: still fine.
+3. File box drive letters with an empty list (#3): MegaPatch geoWrite or
+   geoPublish on the apps DNP, a drive without its documents.
+4. Menus everywhere (drawn from module 133 now): desktop, geoWrite,
+   geoPaint, geoPublish; separators, frames, sub-menus.
+5. Year 2000: geoPublish's "Created on" date, Calendar 1.0 and 1.2,
+   geoLaser's and geoPubLaser's dates; `y2k=off` in [system] gives 19xx
+   back; the files on disk unchanged.
+6. Fonts and desk accessories from a parent folder: a program in a
+   subfolder (Publishing/MegaPatch versio/) finds fonts one level up.
+7. Colour in GU PDF: the juggler (`Graphics/Samples/BSW JUG COL`) with its
+   backgrounds and no black band at the bottom (Bruce's report); a black
+   and white geoPaint picture as before; a geoWrite page; GU PDF Letter;
+   no `gupdf.tmp` left in GEOULTRA/print.
+8. Printing on the Ultimate's printer (GU Epson FX-80, GU Commodore MPS)
+   still as before (the drivers unchanged, the kernal's file engine not).
+9. The Ultimate's devices (#14 changed their tables): the sidebar's
+   Ultimate lines (usb0, sd) open their roots; drag a file onto one;
+   gush's `usb0:` and `sd:`; the home folder found at the start as
+   before. (A stick on USB2 itself: the reporter tests, the user's
+   USB2 port powers a Blingboard64.)
+
+To do (updated 2026-11-13 evening), on the U64 with the cartridge from
+`/SD/idi8b/geoultra/` (drive C is the apps DNP, 8 MB). The whole list
+was gone through by hand on 2026-11-13 (see "Hand tests 2026-11-13"
+below); left to redo after the fixes:
+
+- Settings' lines kept in SETTINGS.INI (the INI bug, "Requests" below):
+  then again: delete "at once" (7.4), copy "newer" with dated documents
+  (7.3), the pointer kept after a reboot (10.4), the turbo step and
+  hibernation kept, two panes kept after a program (7.5).
+- The Time page after its fixes: the zone and summer time changing the
+  clock at once, "now" with feedback and the date line redrawn, the
+  hour lost after a reboot with a time set by hand (8.4).
+- After the next build: the frame round the swatch rows, the readable
+  error texts (a drop on a full drive), up to 10 themes, delete on the
+  Theme page.
+- New on 2026-11-14 (cartridge deployed; automatic tests passed in
+  VICE and on the U64), to try by hand:
+  - Settings drawn in the theme in use (title bar, side list mark,
+    colours) with a few themes; "use" on the Theme page repaints it.
+  - Theme page: delete a theme (asks first; the theme in use and the
+    last one refused); a copy deleted before Save.
+  - Sorting: the arrow at the path line's right end, Size and Date
+    headings in the detailed view (click, again, a third time), the
+    arrow among the letters with two panes; sort= in SETTINGS.INI.
+  - Disk images on the Ultimate: a double click goes into one like a
+    folder (a D64 and a D81; a small DNP), copy files in and out
+    (check the image afterwards, e.g. by mounting it), delete or
+    rename inside, ".." out; a mounted image ("It is mounted: open its
+    drive."); a program inside ("Mount the disk image to open it.");
+    with drive D in use too (no empty letter: "It needs an empty drive
+    A-D."); a large DNP beside the 8 MB drive C ("Not enough free REU
+    for it."). Mounting from the context menu and toolbar still works.
+  - The menus' keys right-aligned (geos, file, view menus).
+  - Two panes: a selection in one pane hidden when the other is
+    active, back when it is active again.
+  - The boot splash's full version line (matches GeoUltra info).
+  - Icon colours by type: on the Theme page's "icons by type" part give
+    a few types a colour (none, off), Save, use the theme: the icon view
+    coloured by type; Settings' Desktop page "Icon colours: off" turns
+    them off for every theme.
+  - The print spooler: print a geoWrite page to the Ultimate's virtual
+    printer (or a real printer on the serial bus): geoWrite is done at
+    once, the page comes out while you go on. The menu bar shows
+    "printing 1/1"; a click on it (or geos > print queue) opens the
+    queue: pause, resume, cancel a job (the page ends at once).
+  - The shared clipboard: copy text in geoWrite on drive C, quit; geoWrite
+    on drive A (or in another task): paste gives the text. The same with
+    geoPaint's photo scrap.
+  - Task switching: C= + RUN/STOP in the desktop and in an application
+    (geoWrite): the popup; new task, switch back and forth, close task;
+    RUN/STOP closes the popup without a change. With Settings' REU page
+    at 4 MB legacy, "new task" does nothing (no room).
+  - Settings' Drives page: choose an image for an empty drive in the
+    browser, long names off and on, none (unmount), a new image, a
+    DNP's resize; the REU page's grid with your drives.
+
+Done 2026-11-11: the right mouse button on the U64 ("Verified on
+hardware").
+
+Done 2026-10-30: the DirMaster reference DNP, the hibernation power cycle
+(with and without C=), and the GEOULTRA/test and BACKUP folders (both kept).
+
+To try by hand after gush step 3 (2026-11-06; the automatic tests ran in
+VICE and on the U64, docs/design/GUSH.md "Step 3"): completion with `<-` while
+typing; `wget http://...` and `ifconfig`; an external command: copy
+`build/cmds/wc.cvt` into `GEOULTRA/bin` on the stick, then `wc FILE` or
+`ls | wc` from any folder; the history across a `reboot` (cursor up); RUN/STOP held during
+`while true; do echo x; done` (it should stop the loop).
+Ideas welcome for which commands should become external ones, and
+whether `/e` (drive E) should be reachable by path next (then modules
+could live on the system drive).
+
+Hand tests 2026-11-13 (the user at the U64, one at a time): the right
+button, the menus and keys, the toolbar's buttons, sorting, the icon
+view, the look and two panes pass. Found and fixed the same day: geos >
+gush and settings did nothing (RunSys's name lost in r0), the delete
+question named another file (now the entry or "N entries"), a drag never
+started at turbo speed (the wait counted in rounds, now by the clock;
+an unselected entry can be dragged at once), the desktop ignored the
+folder chosen in GU Folder with two panes, the Settings boxes not in
+columns, the theme dialogs over coloured cells, geoWrite 2.1 and geoPaint
+patched for MegaPatch 3 hung at Open (DBGETFILES with MegaPatch's flag
+bits, now taken as the plain list), the root merge searching again
+inside itself, GU Folder falling off full geos menus (drive E's desk
+accessories now first, with a place kept for them). New in Open
+dialogs: a double click opens (a folder entered, a file opened).
+
+Later the same day (the user, tests 2-12 of the list): drag and drop
+(all six steps), its extras (a drop on drive B said "error $03": the
+1541 image had 27 blocks free, correct but to be worded), Settings'
+start, Desktop page, Cancel, the palette, the theme editor ("Mine"),
+sorting, copy "skip", the System page (turbo, slow list, hibernation),
+the pointer designs, two panes kept after a reboot, CVT to usb0 and
+back pass. Fixed the same day: GU Folder, programs and documents not
+starting with two panes (PanesKeep changed r6, r2, r3), Settings'
+dialogs over coloured cells, the palette after Cancel (the desktop puts
+the Ultimate's own back when its theme has none). Dropped by the user:
+the choice of GEOS 2.0's deskTop and the Classic style. Failed: see the
+list above (the INI bug, the Time page).
+
+Hand tests 2026-11-14 (the user, build 060f600): a disk image dropped
+on drive C refused ("Disk images stay on the Ultimate"), the places'
+list under a pane's path text, the U button's roots, the frame round the
+Theme page's swatch rows and Copy with a full list: all pass. The
+earlier retests of 2026-11-13 evening (Settings' lines kept, the Time
+page, MegaPatch's drive letters, the pane letters) pass as well.
+
+Requests from the same session, to do:
+- Done 2026-11-13: the GeoUltra info box: the version as
+  vMAJOR.MINOR.PATCH-YYYYMMDD-HHMM (as UBoot64-v2; the numbers in the
+  Makefile, the kernal's info block holds them, $C0E2 and $C0F5-$C0FA),
+  no credits (the user: they belong in the README), "splash" shows
+  drive E's splash file; tests/desktop/d16.py.
+- Done 2026-11-13: gush's close button, an "x" at the right end of its
+  status line (tests/gush/g22.py).
+- Changed 2026-11-13 after the user's test (kernal module 87,
+  drvlist.s; tests/drives/filedialog.py, mpdialog.py): the letters only
+  in boxes that ask for MegaPatch 3's drive button (DBSETDRVICON, bit 6),
+  and a click ends the dialog with MegaPatch's answer $88-$8B (the
+  drive's number with bit 7; its -_G3_NewDlgBox read as behaviour
+  reference): the application switches its own document drive. GEOS
+  2.0's applications keep a document drive of their own and set it
+  again after the box (geoWrite 2.1's openDocument), so a switch made
+  inside the box was lost (error 1:05 opening a file from A). Originally
+  (superseded): File boxes (DBGETFILES), decided by the user 2026-11-13: drive letters
+  A B C D in every file box (not only for MegaPatch's DBSETDRVICON flag),
+  four small buttons in the bottom strip left of the scroll arrows, only
+  drives with an image, the current one inverted; a click switches the
+  drive and builds the list anew (as entering a folder); the
+  application gets the chosen name back on the current drive, as under
+  MegaPatch. A new kernal overlay module (the resident areas are full).
+  Built after the info box and gush's close button.
+- Done 2026-11-14 (desktop.s Shortcuts: a GOTOX in each item, its x
+  set at Start from the key's measured width; the desktop's own menus
+  only, the user's choice): The menus: keyboard shortcuts right-aligned
+  (by measured width).
+- Done 2026-11-14 (docs/design/DESKTOP.md; the user chose the headings on the
+  path line, a third click back to names; tests/desktop/d18.py):
+  Sorting (the user, 2026-11-13): a reverse order (folders still first;
+  sort= gets a "-" form, e.g. sort=-date), a small icon at the right of
+  the path line that turns it round, and in the detailed view a click
+  on a column's heading (name, size, date) sorts by it (a second click
+  reverses).
+- Done 2026-11-13: Settings' [desktop] lines lost (delete=, copy=,
+  panes= ...; "delete at once" still asked). Cause: the desktop kept
+  [desktop] as a list of four lines of its own (LIST_MAX), read no more
+  and wrote only those four back at its next save. Now it reads and
+  writes its keys with the shared ini.inc (inifile.s DeskText, KeyVal,
+  SetLine: the file read anew, one key changed, written back); ini.inc's
+  variables can live in the includer's overlay (INI_OV4). Measured on
+  the U64 before and after (tests/desktop/d16u64.py). The empty
+  [system] in the user's file: most likely the defaults chosen again in
+  Settings (a default takes its key out); the pointer after a reboot
+  (10.4) to retest (a plain reboot resumes the hibernated session,
+  which may predate the change).
+- Done 2026-11-14 (tests/desktop/d21.py, VICE): copy=newer with dated
+  GEOS documents: tested only with plain files (no date) so far; a test
+  with two dated documents (an older one left out, a newer one
+  replacing).
+- Disk images on the Ultimate's file system (decided by the user
+  2026-11-13): (1) going into an image (D64, D71, D81, DNP) like a
+  folder: the file engine loads it into free REU and serves it through
+  a borrowed drive slot, as drive E (path /usb0/x/disk.d81/...), changes
+  written back to the image when it is left; not for a mounted image;
+  a large DNP only when the REU has room. (2) A double click on an image
+  goes into it; mounting stays in the context menu, the toolbar and the
+  mount dialog (until (1) exists a double click keeps mounting). (3)
+  Disk image files (.d64 .d71 .d81 .dnp .g64) are not copied or moved
+  onto GEOS drives A-D ("Disk images stay on the Ultimate's file
+  system"); between Ultimate folders they may (not while mounted).
+  Order: (3) now; (1) and (2) after the video's items. (1) and (2)
+  done 2026-11-14 (engineimg.s, modules 88-90; open.s; FILE_ENGINE.md
+  "Paths"; U64 tests tests/engine/imgu64.py, tests/desktop/d19u64.py). (3) done
+  2026-11-13: tree.s ImageToGeos, before every single-file copy or move
+  (paste, drag and drop, copy and move to the other pane), the message
+  "Disk images stay on the Ultimate" (errors.s, ERR_IMAGE $60). The
+  desktop core is full after it (0 bytes): room first for the next.
+- Done 2026-11-14 (src/settings/chrome.s; VICE test-settings, the
+  U64 with GeoUltra, Night, Flat and Mono: stripes, line and solid
+  title bars, invert, bar and frame selections; the Theme page's
+  overlay 1.1 KB free after the parser moved to the core):
+  GeoUltra Settings in the desktop's theme (the user, 2026-11-13): its
+  colours from the theme in use (desk, menu bar, frame lines, the side
+  list's selection), and more chrome: frame lines round the whole
+  window and between its parts, and a title bar with a stripe pattern
+  (as GEOS windows have) carrying "GeoUltra Settings". The Theme page's
+  "use" then repaints Settings itself in the theme at once (the user's
+  test 2026-11-13: "use" changing nothing on the screen felt wrong).
+- Done 2026-11-13 (the letters, U and the places' list under the path
+  text; listin.s MenuRun, tests/desktop/d17.py): Two panes, a drive per pane (decided by the user 2026-11-13; the
+  Ultimate's roots by a "U" button after E, the user the same day: a
+  list under it of the roots that are there, sd, usb0, usb1, usb2): drive
+  letters A B C D E at the right end of each pane's path line (only
+  drives with an image; the pane's own drive inverted), a click
+  switches that pane's drive; a click on the path text opens a list
+  under it with what the sidebar holds (drives, the Ultimate's roots,
+  favourites). The path text loses that room (cut from the left
+  sooner). The desktop core has little room: list and letters in an
+  overlay.
+- Two panes: the inactive pane's selection hidden (kept, shown again
+  when it is active; done 2026-11-14: list.s IsSelected answers none
+  while panes.s draws the inactive pane, tests/desktop/d20.py); the new-folder report (left pane read, both path
+  lines inverted) not reproduced in VICE yet: which way it was made.
+- Done 2026-11-13: the Time page's NTP server from a list
+  (time.google.com, time.windows.com, pool.ntp.org, as UBoot-v2) or
+  custom (tests/settings/s3b.py).
+- Done 2026-11-13 (the Time page, the user's test): a zone step shifts
+  GEOS's clock by 15 minutes at once, summer time switched on or off by
+  an hour when the date is in the EU's summer time (over midnight into
+  the next day or the one before; the user chose the shift over asking
+  the server); "now" stays inverted while it asks, the date line drawn
+  again after, a failure said. The hour lost after a reboot
+  (measured on the U64, 2026-11-13): the Ultimate's SET_TIME stores an
+  hour less than given (firmware 3.15a, zones Western Europe and UK),
+  while its GET_TIME gives the clock as the firmware's SNTP keeps it, in
+  local time. Decided by the user: GeoUltra no longer writes the
+  Ultimate's clock (FE_SETTIME, NTP, gush's date set only GEOS's and the
+  CIA's) and takes its time as local time at a cold start. A time
+  changed in GeoUltra (set..., zone, summer time) persists as `[time]
+  adjust=` (minutes from the Ultimate's clock), added by the desktop
+  after every cold start; "now" (a server) takes it out (the user's
+  choice; tests s3b.py, s3cu64.py).
+- Done 2026-11-13: up to 10 themes (the desktop's menu and Settings;
+  the user), Copy with a full list says "Room for 10 themes. Delete one
+  first." Done 2026-11-14: delete on the Theme page (a "delete" button
+  left of the preview: asked first, "Delete the theme <name>? Its file
+  goes at once."; the theme in use stays, "This theme is in use. Use
+  another one first."; the last one stays; the one before shown after);
+  room from the parser's move to the core, no second overlay needed
+  (overlay 5: 831 bytes free). Test tests/settings/s46u64.py (its own
+  Ztest theme; the user's files only read).
+- Done 2026-11-13: the desktop's error dialog in words for the common
+  errors (not enough room, directory full, cannot be written to, a file
+  of that name, folder not empty, not found), the number for the rest.
+- Done 2026-11-13: `make deploy` uploads only the cartridge; the apps
+  DNP (drive C in the test folder) goes up with `make deploy-apps`.
+- Closing an application on a large image (the 8 MB apps DNP) takes
+  seconds: the whole image is written back. A message while it runs
+  ("Writing drive C back"), and only the changed tracks: the Command
+  Interface seeks in an open file (`DOS_CMD_FILE_SEEK`) and saves an REU
+  range into it (`DOS_CMD_SAVE_REU` with address and length); to test
+  on the U64: an open for writing that does not truncate the image.
+- Done 2026-11-14: tests/gush/gu64.py edited a mounted image outside
+  GeoUltra (FTP and c1541), which damaged GU Folder on the test D81 (the
+  REU copy written back over it): gush and GU Folder now go onto drive A
+  through FE_COPY (their CVTs in a scratch folder); the test also sets
+  aside the user's HIBERNAT.BIN and gush_history (its reboot resumed
+  or used them) and puts them back, boots build/geoultra64.crt by
+  default, and takes the expected mount list and MOUNTS.INI line from
+  the file itself (it had A and B only); 52 of 52 pass on the U64.
+
+**Flaky conformance cases (2026-12-05):** GetString's cases fail now and
+then in the full conformance run (b35: "ignores shortcuts", the GEOS 2.0
+side's result never written; b36: "prompt after typing", one character
+more on our side) and pass alone each time. Suspected: the harness's
+key timing in warp (a key repeat). To look into before the next release.
+

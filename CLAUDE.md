@@ -12,9 +12,13 @@ existing GEOS applications. Spun off from the GeoUTools Oscar64 rebuild on
 GEOS 2.0's deskTop, geoWrite and geoPaint run in VICE, the deskTop on the
 U64 from boot-mounted images.
 
-Read [`docs/design/DESIGN.md`](docs/design/DESIGN.md) first: it holds the decisions
-(cartridges, REU map, drives, DNP, phases) and what is still to verify or
-open. [`docs/design/FEASIBILITY.md`](docs/design/FEASIBILITY.md) is the background
+Read [`docs/design/DESIGN.md`](docs/design/DESIGN.md) first (about 23 KB): the
+current decisions, each long one summarised with a link, and what is still
+open. The history beside it is read only by section when needed (grep a
+heading, then read that part): DECISIONS_DETAIL.md (the long decisions in
+full), PHASES.md, VERIFIED.md (VICE and hardware checks), SWEEPS.md (the
+code-sweep log), HANDTESTS.md, NETWORK.md; the cartridges, `.cfg`
+settings, REU map and native RAM drive are in docs/reference/ARCHITECTURE.md. [`docs/design/FEASIBILITY.md`](docs/design/FEASIBILITY.md) is the background
 analysis; its route and phase recommendations are superseded.
 
 ## Decisions already taken (by the user)
@@ -78,13 +82,20 @@ table routine gets cases there, written from HG2G, and must pass before
 it counts as done. The GEOS 2.0 oracle disk is the user's own
 (`GEOS_ORACLE`), never committed.
 
+`make regression` runs every VICE suite (about 3 hours) and prints only
+each suite's result and FAIL lines, full logs in `build/regression/`
+(`SUITES="test-gush test-keys"` for a subset); use it, not the suites one
+by one with their long output. `make xref` writes `build/xref.txt`: every
+kernal and desktop symbol with its address, segment, defining file:line
+and callers; grep it before searching the source.
+
 `tools/dev/harness/apprun.py NAME [events]` runs a GEOS application from an
 applications disk (drive B, `GEOS_APPS_DISK`, the user's own) on GeoUltra
 in VICE and renders the screen (docs/reference/ARCHITECTURE.md, "Conformance
 harness").
 
 Only the hardware smoke tests exist so far (`tests/smoke/`, results in
-DESIGN.md "Verified on hardware"): `make smoke` builds the Megabyter test
+VERIFIED.md "Verified on hardware"): `make smoke` builds the Megabyter test
 cartridge (ca65/ld65, packed by `tools/dev/mkcrt.py`) and an Oscar64 UCI test,
 `make smoke-vice` runs the cartridge in VICE 3.10, `make smoke-u64` runs
 both on the U64 from `.env` (`ULTIP1`), `make smoke-u64-restore` switches
@@ -154,7 +165,7 @@ tracked files.
 ## Code-quality sweeps (user, 2026-10-30)
 
 A full review of the code at fixed moments: at the end of each phase
-step (DESIGN.md "Phases"), before each release, and at the latest after
+step (docs/design/PHASES.md), before each release, and at the latest after
 about ten feature commits since the previous sweep. Not a diff review:
 all of `src/` and `tools/`. Checklist for this code:
 - **Overflows:** fixed buffers and their longest input (`cmdBuf`, paths,
@@ -180,7 +191,7 @@ all of `src/` and `tools/`. Checklist for this code:
   fitted; shared code in includes rather than copies; tests that cover
   the routine so a change can be checked.
 Findings are fixed in their own commits; the sweep is logged in
-docs/design/DESIGN.md "Code sweeps" (date, scope, findings, what was fixed,
+docs/design/SWEEPS.md (date, scope, findings, what was fixed,
 what stays open). Last sweep: 2026-12-03 (eighteenth, before Beta 2, scoped to the new code of 2026-12-02/03); next at the end of the
 current phase step, or after about ten feature commits.
 
@@ -192,8 +203,9 @@ current phase step, or after about ten feature commits.
   GUSH_COMMANDS, PSW inside, and the copied GEOS and Oscar64 references:
   this project keeps `GEOS_REFERENCE.md`, `GEOS_API_REFERENCE.md` and
   `OSCAR64_MANUAL.md` HERE, not in `docs/` as the global CLAUDE.md says).
-- `docs/design/`: the design record (DESIGN, DESKTOP, FEASIBILITY,
-  FILE_ENGINE, GUSH, SETTINGS); kept in the repository, not in release
+- `docs/design/`: the design record (DESIGN, DECISIONS_DETAIL, PHASES,
+  VERIFIED, SWEEPS, HANDTESTS, NETWORK, DESKTOP, FEASIBILITY, FILE_ENGINE,
+  GUSH, SETTINGS); kept in the repository, not in release
   archives.
 - `tools/`: the PC tools users run (in the tools manual) and the modules
   they need (`localcfg`, `mkfont`, `fonts/`); `tools/dev/`: build, test

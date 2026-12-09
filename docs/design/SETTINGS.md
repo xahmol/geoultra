@@ -12,6 +12,19 @@ pointer. It writes the files the system and the desktop already read
 there. The user's decisions are in docs/design/DESKTOP.md ("Settings tool",
 "Design answers"); this document holds the structure and the steps.
 
+<!-- toc -->
+<ul>
+<li><a href="#decisions-the-user-2026-11-12">Decisions (the user, 2026-11-12)</a>
+</li>
+<li><a href="#behaviour">Behaviour</a>
+</li>
+<li><a href="#structure">Structure</a>
+</li>
+<li><a href="#steps">Steps</a>
+</li>
+</ul>
+<!-- /toc -->
+
 ## Decisions (the user, 2026-11-12)
 
 - Its own GEOS application, "GeoUltra Settings" (class `GU Settings`),

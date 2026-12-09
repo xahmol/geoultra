@@ -81,7 +81,7 @@ PR.
 - **No silent behaviour changes:** a deliberate difference from GEOS 2.0
   is documented in `ARCHITECTURE.md` with the reason.
 - **Documentation goes with the code:** update `ARCHITECTURE.md`,
-  `DESIGN.md` ("Verified on hardware", "Still open") and the README in
+  `VERIFIED.md` ("Verified on hardware"), `DESIGN.md` ("Still open") and the README in
   the same PR. Manuals live in `docs/` with upper-case names.
 
 ## 5. Tests: what must pass
@@ -103,7 +103,7 @@ Every PR states which of these were run and their results:
 5. **Hardware:** VICE has no Ultimate Command Interface, so code that
    uses the UCI, the REU's size, turbo or the Ultimate's file system is
    tested on a real Ultimate. Write down the device, firmware version
-   and what you did and saw (DESIGN.md "Verified on hardware" is the
+   and what you did and saw (VERIFIED.md "Verified on hardware" is the
    model). Write tests only on copies of disk images, never on
    originals. If you changed `src/cfg/geoultra64.cfg`, run
    `make checkcfg`.

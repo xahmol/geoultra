@@ -2,7 +2,7 @@
 
 > **Design record.** The checklist for the hand tests before Beta 1
 > (DESIGN.md, "Beta 1": "a hand-test checklist for the user"). Results
-> are written in DESIGN.md, "Verified on hardware".
+> are written in VERIFIED.md, "Verified on hardware".
 
 Written 2026-11-19 for the user's test day. Everything the automated
 suites cannot do: things that need the real Ultimate, real clicks in

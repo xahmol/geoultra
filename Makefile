@@ -13,7 +13,7 @@
 #                     GEOS64-v2.0-unkeyed.d64; CONF_REBUILD=1 makes new
 #                     snapshots of both systems)
 #
-# Hardware smoke tests (docs/design/DESIGN.md, "Verified on hardware"):
+# Hardware smoke tests (docs/design/VERIFIED.md, "Verified on hardware"):
 #   make smoke        build build/smoke/gusmoke.crt and guseek.prg
 #   make smoke-vice   run the cartridge in VICE 3.10 with a 16 MB REU,
 #                     screenshot to build/smoke/vice.png
@@ -53,7 +53,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -473,9 +473,14 @@ DOCPDFS = README.pdf docs/manuals/GEOULTRA_MANUAL.pdf docs/manuals/TOOLS_MANUAL.
 docs: doctoc $(DOCPDFS)
 
 # doctoc: the contents lists in the Markdown files (tools/dev/mdtoc.py: raw
-# HTML for GitHub; the PDFs have pandoc's own).
+# HTML for GitHub; the PDFs have pandoc's own). The long design and
+# reference documents get one too, so a reader (or Claude) can read the
+# list and one section instead of the whole file.
+DOCTOC_MORE = $(addprefix docs/design/,DESIGN.md DECISIONS_DETAIL.md PHASES.md \
+              VERIFIED.md SWEEPS.md HANDTESTS.md DESKTOP.md FILE_ENGINE.md \
+              GUSH.md SETTINGS.md) docs/reference/ARCHITECTURE.md
 doctoc:
-	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md)
+	$(PYTHON) tools/dev/mdtoc.py $(DOCPDFS:.pdf=.md) $(DOCTOC_MORE)
 
 %.pdf: %.md pandoc-defaults.yaml pandoc-header.tex $(wildcard docs/images/*.png)
 	@if which pandoc >/dev/null 2>&1; then \
@@ -632,6 +637,17 @@ test-samples: all samples
 
 test-sysfont: all
 	$(PYTHON) tests/drives/sysfont.py
+
+# The whole VICE regression set with short output (tools/dev/regression.py):
+# per suite ok/FAILED, counts and FAIL lines; full logs in build/regression/.
+# SUITES="test-gush test-keys" runs only those.
+regression:
+	$(PYTHON) tools/dev/regression.py $(SUITES)
+
+# build/xref.txt: every symbol with address, defining file:line, segment
+# and callers (tools/dev/xref.py), for reading instead of searching src/.
+xref: all
+	$(PYTHON) tools/dev/xref.py
 
 # The keyboard against GEOS 2.0's (tests/kernal/keys.py): needs the GEOS
 # 2.0 snapshot of `make conformance` (build/harness/geos.vsf).

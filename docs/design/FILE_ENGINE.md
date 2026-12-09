@@ -15,6 +15,31 @@ over the GEOS drives and the Ultimate's file system: listing, copying
 streams, and later mounting. gush is its first user, then GeoUltra's
 desktop and file manager; third-party applications can call it too.
 
+<!-- toc -->
+<ul>
+<li><a href="#constraints">Constraints</a>
+</li>
+<li><a href="#calling">Calling</a>
+</li>
+<li><a href="#paths">Paths</a>
+</li>
+<li><a href="#functions">Functions</a>
+</li>
+<li><a href="#copying">Copying</a>
+</li>
+<li><a href="#modules-numbered-from-22">Modules (numbered from 22)</a>
+</li>
+<li><a href="#tests">Tests</a>
+</li>
+<li><a href="#long-names-step-l-approved-by-the-user-2026-11-04">Long names (step L; approved by the user 2026-11-04)</a>
+</li>
+<li><a href="#order-of-work">Order of work</a>
+</li>
+<li><a href="#state-of-the-work">State of the work</a>
+</li>
+</ul>
+<!-- /toc -->
+
 ## Constraints
 
 - **Resident memory:** nearly none left (code sweep 2026-11-04: `CODE`

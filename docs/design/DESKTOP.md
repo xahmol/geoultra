@@ -13,6 +13,27 @@ layouts copied; GEOS's own conventions (menu bar, geos menu with desk
 accessories, dialogs) are kept because applications and users expect
 them.
 
+<!-- toc -->
+<ul>
+<li><a href="#what-milestone-1-is-user-2026-11-06">What milestone 1 is (user, 2026-11-06)</a>
+</li>
+<li><a href="#screen-320-x-200">Screen (320 x 200)</a>
+</li>
+<li><a href="#look-and-themes-user-2026-11-06">Look and themes (user, 2026-11-06)</a>
+</li>
+<li><a href="#structure">Structure</a>
+</li>
+<li><a href="#plan-sub-steps-each-tested-committed-and-pushed">Plan (sub-steps, each tested, committed and pushed)</a>
+</li>
+<li><a href="#state-of-the-work">State of the work</a>
+</li>
+<li><a href="#open-bugs">Open bugs</a>
+</li>
+<li><a href="#tests">Tests</a>
+</li>
+</ul>
+<!-- /toc -->
+
 ## What milestone 1 is (user, 2026-11-06)
 
 - The **Modern** view with the **list** only: one full-screen view, a

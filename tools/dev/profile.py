@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """profile.py - where GeoUltra's time goes at 1 MHz (the speed sweep,
-docs/design/DESIGN.md "Code sweeps"). VICE at a real C64's speed (no
+docs/design/SWEEPS.md). VICE at a real C64's speed (no
 warp), drive B with a few files; each scenario repeats a user action and
 samples the program counter through the binary monitor while the action
 runs. A sample is resolved to the routine it is in: the kernal (its

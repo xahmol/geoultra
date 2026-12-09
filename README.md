@@ -102,7 +102,7 @@ changed later; the manuals describe GeoUltra as it is.
 
 | File | Contents |
 | --- | --- |
-| [`DESIGN.md`](docs/design/DESIGN.md) | The decisions, the phases, what was verified in VICE and on hardware, the code sweeps |
+| [`DESIGN.md`](docs/design/DESIGN.md) | The current decisions and what is still open; the history in DECISIONS_DETAIL, PHASES, VERIFIED, SWEEPS and HANDTESTS beside it |
 | [`FILE_ENGINE.md`](docs/design/FILE_ENGINE.md) | The file engine, the kernal extension the desktop, gush and Settings use |
 | [`DESKTOP.md`](docs/design/DESKTOP.md) | The desktop: design, plan, state of the work |
 | [`SETTINGS.md`](docs/design/SETTINGS.md) | GeoUltra Settings: decisions, structure, steps |
@@ -207,7 +207,7 @@ written with AI says so in a `Co-Authored-By: Claude` line.
 How the AI's work is checked: every kernal routine is compared with
 GEOS 2.0's behaviour in VICE by the conformance harness
 (`make conformance`, `make conformance81`), and hardware facts are
-measured on an Ultimate 64 (docs/design/DESIGN.md, "Verified on hardware"). On
+measured on an Ultimate 64 (docs/design/VERIFIED.md, "Verified on hardware"). On
 the Ultimate the AI also runs the tests itself through its network
 interface (deploying builds, changing settings, reading memory, taking
 screenshots), while Xander does the physical steps (power cycles, keys)

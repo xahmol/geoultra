@@ -4,6 +4,85 @@ How the C64 system is built and laid out. Decisions and their reasons are
 in [`DESIGN.md`](../design/DESIGN.md); this document is the technical map, kept up
 to date as the code grows.
 
+<!-- toc -->
+<ul>
+<li><a href="#source-tree">Source tree</a>
+</li>
+<li><a href="#build">Build</a>
+</li>
+<li><a href="#boot-c64-megabyter">Boot (C64, Megabyter)</a>
+</li>
+<li><a href="#c64-memory-map-geoultra">C64 memory map (GeoUltra)</a>
+</li>
+<li><a href="#x-coordinates-with-geos-128-flags">x coordinates with GEOS 128 flags</a>
+</li>
+<li><a href="#code-under-io">Code under I/O</a>
+</li>
+<li><a href="#system-font">System font</a>
+</li>
+<li><a href="#keyboard">Keyboard</a>
+</li>
+<li><a href="#menus-and-the-pointer">Menus and the pointer</a>
+</li>
+<li><a href="#icons">Icons</a>
+</li>
+<li><a href="#dialog-boxes">Dialog boxes</a>
+</li>
+<li><a href="#file-list-in-dialogs-dbgetfiles">File list in dialogs (DBGETFILES)</a>
+</li>
+<li><a href="#text-input">Text input</a>
+</li>
+<li><a href="#drawing-details-found-with-the-harness">Drawing details found with the harness</a>
+</li>
+<li><a href="#run-time-conventions">Run-time conventions</a>
+</li>
+<li><a href="#disk-driver">Disk driver</a>
+</li>
+<li><a href="#files">Files</a>
+</li>
+<li><a href="#boot-mounts">Boot mounts</a>
+</li>
+<li><a href="#write-back">Write-back</a>
+</li>
+<li><a href="#serial-number">Serial number</a>
+</li>
+<li><a href="#folders-native-drives">Folders (native drives)</a>
+</li>
+<li><a href="#1581-partitions-as-folders">1581 partitions as folders</a>
+</li>
+<li><a href="#system-drive-drive-e">System drive (drive E)</a>
+</li>
+<li><a href="#hibernation">Hibernation</a>
+</li>
+<li><a href="#serial-number-per-application-optional">Serial number per application (optional)</a>
+<ul>
+<li><a href="#install-on-geoultra">Install on GeoUltra</a></li>
+</ul></li>
+<li><a href="#jump-table-repair">Jump table repair</a>
+</li>
+<li><a href="#overlays">Overlays</a>
+</li>
+<li><a href="#loading-and-starting">Loading and starting</a>
+</li>
+<li><a href="#leaving-geos-tobasic-and-bootgeos">Leaving GEOS: ToBASIC and BootGEOS</a>
+</li>
+<li><a href="#clock">Clock</a>
+</li>
+<li><a href="#conformance-harness">Conformance harness</a>
+</li>
+<li><a href="#cartridges">Cartridges</a>
+</li>
+<li><a href="#ultimate-settings-cfg">Ultimate settings (.cfg)</a>
+</li>
+<li><a href="#reu-map-16-mb-256-banks-of-64-kb">REU map (16 MB, 256 banks of 64 KB)</a>
+</li>
+<li><a href="#native-ram-drive-and-dnp">Native RAM drive and DNP</a>
+</li>
+<li><a href="#attribution">Attribution</a>
+</li>
+</ul>
+<!-- /toc -->
+
 ## Source tree
 
 | Path | Contents |
@@ -978,6 +1057,182 @@ automatically when the cartridge is newer; `CONF_REBUILD=1` rebuilds both.
 - `--show NAME --area x0,y0,x1,y1 [--systems geos]` prints both screens
   as ASCII art; `HARNESS_TRACE=1` prints each case before it runs (to find
   one that hangs).
+
+
+## Cartridges
+
+**C64, Megabyter (type 86).** `$DE00` selects one of 128 8 KB banks at
+`$8000-$9FFF` (VICE: 1 MiB, 7 bits; the Ultimate allows 256 banks, but we
+stay at or under 1 MiB). `$DE02` bit 1 = EXROM, bit 0 = GAME (set = active);
+`$02` switches the cartridge off. The I/O must be visible in `$01` before
+writing either register. VICE 3.10 has no TwoMegabyter (type 87); VICE
+trunk r46306 (2026-10-27) still only has `megabyter.c`.
+
+**C128, Ultimate type 1 subtype 2** (firmware `c64_crt.cc`,
+`all_carts_v5.vhd`): external function ROM in 32 KB banks at `$8000-$FFFF`,
+bank select at `$DF7F` (7 bits), a register at `$DF7E` (`ram_bank`, 3 bits,
+purpose to be checked), REU and UCI allowed, Ultimate Audio blocked. It does
+not pull EXROM/GAME, so the C128 stays in 128 mode and autostarts through the
+function ROM's `CBM` signature; the MMU only maps it on request, so it never
+overlaps GEOS 128's RAM. U2/U2+ only. Not in VICE (VICE has generic
+16/32 KB function ROMs): VICE tests use a generic 32 KB ROM plus an REU image.
+
+**Boot.** The cartridge is a boot ROM, not a runtime ROM: at cold boot it
+copies its whole content into the REU (REU DMA straight from the ROM
+window, verified on the U64 and in VICE 3.10), switches itself off and starts the kernal from
+the REU. After a reset it restarts, finds a valid signature in REU bank 1
+and restores the running system and the not yet written back drives from
+the REU (warm boot in under a second); only a power cut loses unsaved data.
+
+## Ultimate settings (`.cfg`)
+
+Each cartridge ships with a `.cfg` of the same name next to it
+(`geoultra64.crt` + `geoultra64.cfg`, `geoultra128.crt` +
+`geoultra128.cfg`). Firmware 3.15 loads it automatically when the `.crt`
+is started from the Ultimate's file browser (in memory only; the user's
+saved settings stay untouched). Format and item names as the Ultimate's
+own "Save settings"; values checked against the U64-II (firmware 3.15a,
+REST `/v1/configs`, 2026-10-28):
+
+```
+[C64 and Cartridge Settings]
+Command Interface=Enabled
+RAM Expansion Unit=Enabled
+REU Size=16 MB
+[U64 Specific Settings]
+Turbo Control=U64 Turbo Registers
+Turbo Control=C64U Turbo Registers
+CPU Speed=64
+```
+
+- The firmware silently skips lines it cannot apply, so one file serves
+  every device: the second `Turbo Control` line is for the C64 Ultimate,
+  the U64 section is ignored on a U2+. `CPU Speed=64` does not exist on the
+  U64 and Elite I (maximum 48): the kernal sets the speed itself through
+  the turbo registers (`$D030`/`$D031`, index 15 = the device's maximum),
+  so the `.cfg` value is only the start value. Check the file against real
+  devices with a `checkcfg` target (the u64-bbcbasic `tools/checkcfg.py`
+  pattern).
+- The C128 `.cfg` has only the C64 and Cartridge section (no turbo on a
+  U2+).
+- **Start-up check** (as in u64-bbcbasic): the `.cfg` is not loaded when
+  the cartridge starts another way (REST `run_crt`, the Ultimate's
+  start-up cartridge setting, VICE). The boot ROM checks for the UCI
+  (unlock sequence `$D038`/`$D036` if needed), an REU of 16 MB and the turbo
+  registers; if something is missing it writes the same settings to
+  `/Temp/uci_config.cfg` and applies them with UCI control command `0x50`.
+  It only does so when needed: changing REU settings may clear the REU,
+  which would destroy what reset recovery relies on. If the UCI cannot be
+  reached, a text screen tells the user to enable the Command Interface.
+- Turbo runs at maximum by default: GeoUltra has no IEC transfers in its own
+  drives, and the CIA timers keep real time under turbo (measured in
+  u64-bbcbasic), so jiffy and process timing are unaffected.
+- **Built (2026-10-30)**: `src/cfg/geoultra64.cfg` (copied to
+  `build/geoultra64.cfg`; `make checkcfg` checks it against the Ultimate
+  in `.env`: repeated items are per-device alternatives). The start-up
+  check is `TurboInit` in the cold start (after the mounts, before a
+  resume): when `$D031` reads `$FF` it writes only the two Turbo Control
+  lines to `/Temp/uci_config.cfg` and sends control `$50` without payload
+  (a payload is taken as the file name); REU and Command Interface are not
+  touched (they are on already when the boot got this far, and applying
+  REU settings might clear the REU). On the U64-II with Turbo Control
+  saved "Off" and the cartridge started from the flash setting: status
+  "89" (the C64U line skipped), Turbo Control "U64 Turbo Registers" in
+  memory, the saved settings unchanged. Then `$D031` = `$8F` (maximum,
+  badline stalls off); `InitForIO`/`DoneWithIO` switch to 1 MHz and back
+  around serial-bus work. Per application (overlay module 16,
+  `speed.s`, from the gate at the start of `LdApplic`): 1 MHz for the
+  permanent names listed in SETTINGS.INI `[system] slow=NAME` (one per
+  line, up to 6, matched as the start of the permanent name, case as in
+  the file header), full speed for all others, so the desktop gets full
+  speed back; `turbo=off` switches turbo off, `turbo=N` (0-15, user
+  2026-11-05: gush's `turbo -s N` writes it) starts at that speed step. `[time]` (user 2026-11-05): `ntp=server`
+  syncs the clocks at every cold start and is the default of gush's
+  `ntp`; `offset=` seconds from UTC (signed). The list lives in REU bank
+  3 at `$FF00` (padding of the cartridge image, filled anew at each boot,
+  not hibernated), so a resumed session follows the current SETTINGS.INI;
+  the speed in use comes back with it (`turboNow`). Measured on the U64-II with `slow=geoWrite`
+  (a test only; geoWrite needs no 1 MHz): deskTop 64 MHz, geoWrite 1 MHz
+  (`$D031` = `$00`), after quitting geoWrite 64 MHz again. No
+  application is known yet that needs the list.
+
+## REU map (16 MB, 256 banks of 64 KB)
+
+| Banks | Use |
+| --- | --- |
+| 0 | GEOS 2.0-compatible kernal bank (reboot copy, `MoveData` scratch) |
+| 1 | System: bank allocation table, mount table, dirty bitmaps, config, boot signature |
+| 2-17 | ROM mirror (1 MB): kernal, all disk drivers resident, desktop, and a read-only system drive with tools, fonts and drivers as GEOS files |
+| 18 | Desk accessory swap |
+| 19-26 | Task slots, one bank each: the whole 64 KB RAM of a suspended task (its chip registers in bank 1); count configurable |
+| 27-28 | Print spooler (and with `spool=` up to 30 more at the top of the drives' area, spool.s) |
+| 29-30 | Clipboard (text scrap, photo scrap) |
+| 31-179 | Drives, handed out in 64 KB units through the allocation table (until 2026-11-18: 31-187) |
+| 180-187 | System fonts: GEOULTRA/FONTS.DNP, 8 tracks, read as tracks 238-245 of every drive (docs/design/DESIGN.md "System font folder") |
+| 188-191 | File engine: one Ultimate listing per handle (docs/design/FILE_ENGINE.md; until the allocation table hands out scratch banks at run time) |
+| 192-255 | Applications' legacy REU, one area of 8 banks per task slot (task n: banks 192 + 8n to 199 + 8n; their banks 0-7 as `ramExpSize` = 8 shows them; bank 0 is also MoveData's DMA scratch). `DoRAMOp` translates bank n to the current task's area, so applications never reach system banks, drives, task slots or each other's data |
+
+**New defaults (the user, 2026-11-27; in the fix batch before Beta 1):**
+tasks=4, legacy=512 (KB per task, as a 1750); spool=1024 was the plan,
+but the U64 tests showed that the kernal gives the drives a fixed range
+(banks 31-179) and the queue's extra banks come from its top, while the
+unused task slots' legacy banks (192-255) do not go to the drives (an
+earlier sum of 171 banks for the disks was wrong). So Beta 1 keeps
+spool=128 (the user, 2026-11-27). **Done for 0.9.1 (the same day):** the
+queue's extra banks come from bank 255 down, in the legacy area the task
+slots leave free (spool.s Init: 64 - taskSlots x ramExpSize banks, at
+most what spool= asks; the drives keep 31-179, driveLimit fixed);
+Settings' REU page draws them there (s6); the default is 1 MB again.
+The new-task check needs no change: task slots are fixed at the start
+and the queue takes only what they leave. The drives have 149 banks: two D81s, a D64
+and a DNP of about 104 tracks, with room left for an image gone into. **Planned with GUlliver and GUru
+(after 1.0):** the legacy area (4 x 512 KB) is shared with GeoUltra's
+network programs (the user's idea): they get their own task's 512 KB
+plus the areas of free task slots (2 MB when alone), lent and given back
+through a file-engine call; "new task" refuses a lent slot (asks to
+close the program first); bank 0 of every task's area stays its own
+(MoveData's scratch). No separate network pool.
+Fixed system part: 31 banks at the bottom and 76 at the top; 149 banks
+(about 9.3 MB) remain for drives. Fewer task slots or a smaller legacy size
+per task (settings) give the rest back to the drives.
+
+## Native RAM drive and DNP
+
+CMD native format: up to 255 tracks of 256 blocks; one track is exactly
+64 KB, so track n = REU bank `base + n - 1` and the drive in the REU is
+byte for byte a `.dnp` file. Import = one `LOAD_REU` (track count = file
+size / 65536), export = one `SAVE_REU`, new = format N tracks in the REU.
+Largest drive: 161 tracks (about 10 MB) with nothing else mounted and the
+default task settings; a full
+255-track DNP needs the later track-cache mode. BAM, allocation and
+directory handling are disk driver routines in GEOS 2.0, so native support
+lives in the driver; subdirectories and 1581 partitions follow the
+current-directory model in the decisions table, with an extended API for
+the new desktop and new applications.
+
+**DNP of another size than the drive (investigated 2026-10-30, user's
+question; built 2026-11-04: MOUNTS.INI `A=path,tracks=N`, see "Verified
+on hardware").** Today a DNP always loads whole, the
+track count taken from the file size (`ImageSize`), and the driver uses
+only that count (`drvTracks`: locating, free count, allocation), never the
+BAM header's last track (1/2 `$08`). The user's GDOS64 `ramapps.DNP` is
+such a mismatch (header 191 tracks, file 69: GDOS64 saved the used front
+of a larger RAM drive); it mounts and writes safely already. A drive size
+of its own (MOUNTS.INI `A=path,tracks=N`, the mount dialogue, a new RAM
+drive) would work like this:
+- **DNP smaller than the drive:** load the file into the first banks, then
+  grow it: BAM header `$08` = N, the BAM bits of the new tracks set free.
+  Write-back then extends the file (to check on the hardware: a UCI write
+  past the end of a file), or the drive is saved as a new image.
+- **DNP larger than the drive:** load only the first N tracks. Safe only
+  when the image's BAM shows no used block after track N; GeoUltra checks
+  that first and refuses otherwise (the files there would be lost), BAM
+  header `$08` = N. Write-back must not leave the original file with a
+  header that disagrees with its length: save the N tracks as a new image,
+  or write the whole file anew, after a confirmation.
+- **Full or fragmented large DNPs:** a file-level import instead (files
+  and folders copied one by one, packed at the front), as
+  `tools/mkappsdnp.py` does on the PC; later the desktop's file manager.
 
 ## Attribution
 

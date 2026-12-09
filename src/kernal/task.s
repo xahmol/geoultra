@@ -27,7 +27,7 @@ UpdateRecordFile = $C295        ; (jump table)
         .import KeyReset, frameCount, pointerPic, PtrCopy
         .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq
 
-TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (DESIGN "REU map")
+TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
 TASKS_MAX       = 8
 LEGACY_FIRST    = 192           ; (reu.s: task n's legacy area 192 + n * size)
 TABLE           = $1E00         ; REU bank 1: per slot TBL_LEN bytes: used,
