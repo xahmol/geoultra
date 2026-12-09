@@ -21,6 +21,12 @@ OpenDisk        = $C2A1
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
 
+; The folder browsers' list (pdrives.s, pstart.s; the buffers kinds and
+; names in the core, settings.s): at most NAMES_MAX entries of NAME_LEN
+; bytes, ".." and a "more" note included (#27: was 24).
+NAMES_MAX       = 128
+NAME_LEN        = 48
+
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 TXT_LN_4_Y      = 64            ; a dialog's fourth text line (16 to 80 in steps of 16)
 

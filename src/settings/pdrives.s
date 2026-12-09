@@ -438,7 +438,8 @@ Home:   lda #<bpath
 @end:   rts
 
 ; ReadDir: names = bpath's subfolders and disk images (".." first below a
-; root), count of them; top 0, nothing selected.
+; root), count of them; top 0, nothing selected. When more are there
+; than fit, the last entry is a note (K_MORE) saying so (#27).
 ReadDir:
         lda #0
         sta count
@@ -463,10 +464,7 @@ ReadDir:
         sta handle
         txa
         bne @end
-@read:  lda count
-        cmp #NAMES_MAX
-        bcs @close
-        lda #<info
+@read:  lda #<info
         sta r1L
         lda #>info
         sta r1H
@@ -490,7 +488,10 @@ ReadDir:
         jsr IsImage
         bcs @read
         lda #K_UFILE
-@add:   pha
+@add:   ldx count               ; full: the note in the last place
+        cpx #NAMES_MAX - 1
+        bcs @more
+        pha
         lda #<ename
         sta r0L
         lda #>ename
@@ -498,6 +499,12 @@ ReadDir:
         pla
         jsr AddR0
         jmp @read
+@more:  lda #<MoreT
+        sta r0L
+        lda #>MoreT
+        sta r0H
+        lda #K_MORE
+        jsr AddR0
 @close: lda #FE_CLOSE
         ldy handle
         jsr FileEngine
@@ -725,6 +732,8 @@ Act:    ldx selRow
         bcs @end
         jsr NameAt
         lda kinds,x
+        cmp #K_MORE             ; the note: nothing to do
+        beq @end
         cmp #K_UDIR
         bne @image
         ldy #0                  ; ".."?
@@ -1300,8 +1309,6 @@ ROW_H           = 11
 LIST_ROWS       = 10
 LIST_CHARS      = 30
 LIST_TEXT_X     = LIST_X + 4
-NAMES_MAX       = 24
-NAME_LEN        = 48
 PATH_MAX        = 126
 FORM_DY         = 18
 FORM_VAL_X      = LETTER_X + 70
@@ -1311,6 +1318,7 @@ NAME_CHARS      = 12
 T_DNP           = 3
 K_UDIR          = 6
 K_UFILE         = 5
+K_MORE          = $FF           ; the "more not shown" note (ReadDir)
 F_NOLONG        = $10           ; (drvflags.inc)
 
 ; The buttons: x (word), dy below rowY (or its own y), width, label (a
@@ -1414,6 +1422,7 @@ TypeT:          .byte "Type", 0
 NameT:          .byte "Name", 0
 InT:            .byte "In", 0
 DotDot:         .byte "..", 0
+MoreT:          .byte "(more here, not shown)", 0
 TracksOpt:      .byte ",tracks=", 0
 drvPath:        .byte "/a", 0
 Ext2:           .byte "678n"

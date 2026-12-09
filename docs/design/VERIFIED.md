@@ -110,6 +110,7 @@ Smoke tests in `tests/smoke/` (`make smoke-vice`, `make smoke-u64`), run
 | Printing the sample brochure from geoWrite 2.1 (the user's U64, 2026-11-25, after the fixes of that day: text past x 319 kept out of the printer driver, pictures at most 144 lines) | Pass: GU PDF A4 (5 pages right), GU Epson FX-80 (PNGs), make PostScript (ps2pdf: 5 pages right); before, the print hung on page 3 and the text after the first picture was garbled |
 | The geos > GeoUltra submenu (the user's U64 and tests/desktop/d36u64.py, d37u64.py, 2026-11-25) | Pass: hibernate now, reboot (also with the .crt run from the file browser: GeoUltra restarts through its own ROM), reboot fresh, BASIC; two tasks back after hibernate now and a restart |
 | Themes chosen in Settings, the blank rectangle when geoWrite scrolls up (the user's U64, 2026-11-21) | Pass |
+| Settings > Drives > choose with a big folder (2026-12-09, #27) | Pass on the U64-II, firmware 3.15a (tests/settings/s11u64.py): a test folder of 140 images lists 128 entries (".." first), the last one "(more here, not shown)", reached with [+]; the note clicked twice does nothing. The Ultimate's FTP makes no file of 0 bytes (the test uses one-byte files) |
 
 Still to check: on the C128, REU DMA from the external function ROM
 (DMA reaches bank 0 RAM only, UCILIB manual) and the maximum C128

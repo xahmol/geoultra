@@ -598,8 +598,8 @@ iniText:        .res INI_MAX + 1 ; SETTINGS.INI's text and its zero
 themeText:      .res THEME_MAX + 1 ; a theme file's text (the Theme page)
 bpath:          .res 128        ; the Drives page's browser (pdrives.s,
 tpath:          .res 146        ; kept in the core: its overlay is full):
-kinds:          .res 24         ; the folder, a path built, the entries'
-names:          .res 24 * 48    ; kinds and names (NAMES_MAX x NAME_LEN)
+kinds:          .res NAMES_MAX  ; the folder, a path built, the entries'
+names:          .res NAMES_MAX * NAME_LEN ; kinds and names (settings.inc)
 repaint:        .res 1          ; the Theme page's "use": DrawAll after its
                                 ; click (Press)
 curText:        .res 1          ; ini.inc's text: 0 SETTINGS.INI, 1 the theme
