@@ -3,7 +3,10 @@
 ; SETTINGS.INI's [system] keys as the kernal reads them (mount.s):
 ; turbo=N (a speed step 0-15) or turbo=off, no key for full speed;
 ; slow=NAME once per application that runs at 1 MHz (up to 6, the start
-; of its permanent name); hibernate= seconds (0 off). Turbo changes are
+; of its permanent name); hibernate= seconds (0 off); charset=de: German
+; programs' character set (#32; English without the key; from the next
+; fresh start: mount.s sets nationality, the font and keys follow it).
+; Turbo changes are
 ; also applied at once (FE_TURBO). Own design and code.
 
         .include "geos.inc"
@@ -803,9 +806,10 @@ LIST_X          = 150
 LIST_W          = 104
 LIST_ROW        = 10
 HIB_Y           = PAGE_BOTTOM - 8 ; the hibernation row's baseline
+CHAR_Y          = HIB_Y - 18    ; the programs' character set (charset=)
 BTN_X           = LIST_X + LIST_W + 8
 
-Rows:   .byte 2
+Rows:   .byte 3
         .byte ROW_Y                             ; turbo
         .word LTurbo, SSystem, KTurbo
         .byte 3, 0
@@ -820,6 +824,11 @@ Rows:   .byte 2
         .word 205, T30, V30
         .word 238, T60, V60
         .word 277, T300, V300
+        .byte CHAR_Y                            ; programs' characters (#32)
+        .word LChar, SSystem, KChar
+        .byte 2, 0
+        .word 150, TEnglish, 0
+        .word 216, TGerman, VGerman
 
 Minus:  .word MINUS_X
         .byte STEP_Y - 9, 14
@@ -856,6 +865,11 @@ KSlow:          .byte "slow", 0
 KHib:           .byte "hibernate", 0
 LTurbo:         .byte "Turbo", 0
 LHib:           .byte "Hibernate", 0
+LChar:          .byte "Programs", 0
+KChar:          .byte "charset", 0
+TEnglish:       .byte "English", 0
+TGerman:        .byte "German", 0
+VGerman:        .byte "de", 0
 SlowLabel:      .byte "At 1 MHz", 0
 TFull:          .byte "full speed", 0
 TOff:           .byte "off", 0

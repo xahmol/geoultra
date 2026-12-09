@@ -18,6 +18,8 @@ from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 PAGE_DESKTOP, PAGE_SYSTEM = 1, 2
+CHAR_Y = 171 - 8 - 18                   # psys.s CHAR_Y (PAGE_BOTTOM - 8 - 18), #32
+CHAR_ENGLISH_X, CHAR_GERMAN_X = 150, 216
 SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
 Y0, DY, X1, X2 = 16 + 20, 18, 130, 186         # pdesk.s COL1, COL2
 CANCEL_XY = (27 * 8 + 24, 188)
@@ -119,6 +121,12 @@ def main():
               b"[desktop]\r\nview=list\r\nsort=size\r\ncopy=skip\r\ndelete=now\r\n")
         g.png("settings-s1-rows")
         g.png("settings-s1-chosen")
+        press(20, SIDE_TOP + PAGE_SYSTEM * SIDE_ROW + 7)    # System: Programs German
+        press(CHAR_GERMAN_X + 3, CHAR_Y - 3)
+        check("Programs German: [system] charset=de", ini().endswith(b"[system]\r\ncharset=de\r\n"), True)
+        g.png("settings-s1-charset")
+        press(CHAR_ENGLISH_X + 3, CHAR_Y - 3)
+        check("Programs English again: charset= out", b"charset" in ini(), False)
         press(*CANCEL_XY)
         g.png("settings-s1-cancel")
         press(*YES_XY, t=10)

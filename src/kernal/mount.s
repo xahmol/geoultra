@@ -30,7 +30,7 @@
         .export startGush, turboOff, turboStep
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
-        .import bypassOn, y2kOff
+        .import bypassOn, y2kOff, nationality
 .endif
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
@@ -564,6 +564,15 @@ ReadSettings:
         sta y2kOff
         jmp @skip
 @serial5:
+        cmp #'C'                ; "HARSET=DE": the German character set for
+        bne @serial6            ; programs (#32): nationality = 1 as German
+        ldx #charKey - keys     ; GEOS sets it; the font and keyboard follow
+        jsr Match               ; it (English without the key)
+        bne @skip0
+        lda #1
+        sta nationality
+        jmp @skip
+@serial6:
         cmp #'S'
         bne @skip0
         ldx #serialKey - keys   ; "ERIAL="
@@ -634,6 +643,7 @@ hibKey:         .byte "IBERNATE=", 0
 turboKey:       .byte "URBO=", 0
 slowKey:        .byte "LOW=", 0
 startKey:       .byte "TART=GUSH", 0
+charKey:        .byte "HARSET=DE", 0
 .ifdef BYPASS
 protKey:        .byte "ROTECTION=BYPASS", 0
 ptrKey:         .byte "OINTER=", 0

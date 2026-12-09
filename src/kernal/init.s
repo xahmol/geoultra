@@ -1,6 +1,6 @@
 ; Cold start: hardware, screen, mouse pointer, IRQ, then EnterDeskTop
 ; (GeoUltra's desktop; gush with start=gush). Runs
-; once from $4F00 (segment INIT, loaded by the boot ROM; applications
+; once from $4E80 (segment INIT, loaded by the boot ROM; applications
 ; overwrite it later), so cold-start-only code costs no kernal space.
 
         .include "geos.inc"
@@ -25,8 +25,8 @@ EnterDeskTop    = $C22C           ; GEOS jump table
 
         .segment "INIT"
 
-ColdStart:                      ; $4F00: the boot ROM jumps here
-        .assert ColdStart = $4F00, lderror, "ColdStart must start INIT"
+ColdStart:                      ; $4E80: the boot ROM jumps here
+        .assert ColdStart = $4E80, lderror, "ColdStart must start INIT"
         sei
         cld
         ldx #$FF

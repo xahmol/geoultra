@@ -7,6 +7,7 @@
         .import ExtTable
         .export Trap, sysFlgCopy, BootGEOS, basicBuf, guMouse2, ptrColour
         .export progColours, guClockFresh, guPrnFast, guHibOld, guSafe
+        .export nationality             ; (mount.s: charset=de, #32)
 
         .segment "INFO"
         .org $C000                      ; fixed addresses in this block
