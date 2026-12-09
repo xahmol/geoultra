@@ -44,6 +44,8 @@ each one stands.
 - Upgrading: GeoUltra notes its version and says "GeoUltra was updated" once; a session hibernated by another version is kept as HIBERNAT.OLD with a note; CTRL held at the start gives a safe start with the defaults; Settings has "defaults" ([#23](https://github.com/xahmol/geoultra/issues/23), [#24](https://github.com/xahmol/geoultra/issues/24))
 - Task switching: choosing the desktop in the task popup no longer starts the program under its cursor (the key still held); the popup shows the normal arrow; a failed program start no longer gives the desktop's task that program's name
 - Copying in Text Manager or Photo Manager no longer garbles the menu bar ([#25](https://github.com/xahmol/geoultra/issues/25))
+- The C= sign in the menus of Berkeley's programs (geoWrite, geoPublish, geoCalc ...) before the shortcut letter; GeoUltra's desktop shows its own shortcuts the same way ([#29](https://github.com/xahmol/geoultra/issues/29))
+- The keyboard as in GEOS 2.0: C= + `:` `;` `↑` `-` `/` `*` `@` type `{` `}` `|` `_` `\` `~` `` ` `` in every program, the up arrow `^`, the pound key and CTRL + a letter as there; gush uses the same C= keys ([#34](https://github.com/xahmol/geoultra/issues/34))
 
 ## In progress
 
@@ -68,11 +70,14 @@ basics, so testers can try them before 1.0:
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself ([#22](https://github.com/xahmol/geoultra/issues/22))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
+- German GEOS programs: a setting for the character set of programs (English or German), with the system font's umlauts and the German keyboard, as German GEOS has them ([#32](https://github.com/xahmol/geoultra/issues/32))
+- The release archive gets a name of its own, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 
 After 1.0:
 
 - The C128
+- GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
@@ -92,6 +97,7 @@ After 1.0:
 
 ## Known limitations
 
+- German GEOS programs show `[ \ ] { | } ~ @` instead of umlauts in their menus, and the German keyboard layout is missing; planned before 1.0 ([#32](https://github.com/xahmol/geoultra/issues/32)).
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.

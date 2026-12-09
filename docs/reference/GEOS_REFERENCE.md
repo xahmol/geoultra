@@ -459,6 +459,23 @@ Wheels, `ColorCard`, MP3 colour schemes).
   KEY_INSERT 28, KEY_DELETE 29 (C128 adds HELP 25, ALT 26, ESC 27, TAB,
   LF, ENTER). Commodore-key + letter = shortcut (`SHORTCUT` $80 | key) for
   menu items whose text contains it.
+- What the C64 keys really give in GEOS 2.0 (its decode tables, verified
+  against the GEOS 2.0 boot disk and the mist64 reassembly, GeoUltra
+  2026-12-09): the up-arrow key gives `^` ($5E), **not** KEY_UPARROW 21;
+  the pound key gives KEY_BPS (24); CTRL + a letter gives $01-$1A (so
+  CTRL+A = KEY_F1, CTRL+M = CR, CTRL+V = KEY_STOP); C= sets bit 7, after
+  which nine codes are replaced: C= + `:` `;` `↑` `-` `/` `*` `@` give
+  `{ } | _ \ ~ `` ` ``, and C= + SHIFT + `:` `;` (`[` `]`) give `{ }`. C=
+  uses the unshifted table unless SHIFT is held. German GEOS (DIN):
+  QWERTZ (Y/Z swapped), `:`→ö `;`→ä `@`→ü `+`→ß as codes `|{}~`, and
+  C= + SHIFT + `,` `.` `-` give `< > ^`; `nationality` ($C010) = 1.
+- Menu shortcut labels in Berkeley's programs: `CBM_LOGO` ($80, a
+  character of the BSW system font: 97 characters 32-128, the C= sign 11
+  pixels wide), then `BOLDON`, the capital letter, `PLAINTEXT`
+  (geoWrite 2.1: `"cut", GOTOX, $52, 0, CBM_LOGO, BOLDON, "X", PLAINTEXT`).
+  A replacement system font without character 128 loses the C= sign.
+- German fonts (ISO 646-DE / DIN 66003) put national characters in ASCII
+  slots: `@`=§ `[`=Ä `\`=Ö `]`=Ü `{`=ä `|`=ö `}`=ü `~`=ß.
 - `GetString` (`$C1BA`): `r0` buffer, `r1L` flags, `r2L` max length,
   `r11`/`r1H` position, `keyVector` = completion routine; runs
   asynchronously from MainLoop.

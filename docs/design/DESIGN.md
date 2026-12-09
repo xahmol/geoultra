@@ -1256,6 +1256,44 @@ Aim: people move to a newer version effortlessly; the user, 2026-12-05:
   home folder (on a test copy) to the new build, on the U64.
 - First: reproduce #23 (Beta 1, then Beta 2 on the same home folder).
 
+## Localisation (the user's decisions, 2026-12-09)
+
+From an outside proposal (multi-language support, EN/DE/FR/SV) and
+Werner Weicht's test with German programs: German GEOS programs use the
+system font's ASCII slots for national characters (ISO 646-DE / DIN
+66003: `@`=§ `[`=Ä `\`=Ö `]`=Ü `{`=ä `|`=ö `}`=ü `~`=ß) and expect the
+German keyboard (QWERTZ, `:` ö, `;` ä, `@` ü, `+` ß), so on GeoUltra
+their menus showed `{|}` and the umlaut keys gave `:;@`.
+
+- **Two settings:** the character set for programs (English or German:
+  the system font's eight slots, the keyboard tables, `nationality`
+  `$C010` = 1, GU PostScript's Real mode mapping those codes), and later
+  GeoUltra's own interface language. Both take effect at the next fresh
+  start, not live: open programs, tasks and a hibernated session hold the
+  old state.
+- **1.0:** the German character set for programs. The German glyphs are
+  our own (their widths to be measured on German GEOS); the key tables
+  are our own, from the behaviour of German GEOS (mist64's reassembly
+  with `german_keyboard`, GDOS64's source by Markus Kanet: read only, a
+  credit comment where it was used). The English and German tables and
+  fonts are in the cartridge and copied over the resident ones at the
+  start: no resident room.
+- **1.1:** GeoUltra's interface in German: the English text stays in the
+  source, a build step makes the German images from a translation file;
+  English and German both in the cartridge (with GUlliver and GUru, an
+  estimated 750 KB of the 1 MiB); further languages as packs on the stick
+  (`GEOULTRA/lang/<language>`, checked against the version, loaded at the
+  start instead of the English images). README and manual in German
+  perhaps in 1.1; the other documents stay English. French and Swedish
+  only with their GEOS disks to test against.
+- **gush** always uses the English character set (GUSH.md, "Keys and the
+  line editor").
+- **Done first (2026-12-09):** GEOS 2.0's own keyboard behaviour, which
+  the German tables build on: the up arrow `^`, the pound key KEY_BPS,
+  CTRL + a letter $01-$1A, the nine C= replacements (`{ } | _ \ ~ ``)
+  (src/kernal/keyboard.s, ARCHITECTURE.md "Keyboard"); and the system
+  font's character 128, the C= sign of Berkeley's menu shortcuts (#29).
+
 ## Still open
 
 - A default icon (the user, 2026-11-27): done the same day for 0.9.1. A
