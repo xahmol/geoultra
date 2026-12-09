@@ -1,24 +1,32 @@
 ; Locale: the character set of programs (module 140; #32). German GEOS
 ; changes its kernal's keyboard (QWERTZ, the umlauts in the DIN 66003
-; places) and its system font; GeoUltra keeps the English tables resident
-; (keyboard.s) and copies the German ones over them at a fresh start when
-; SETTINGS.INI has [system] charset=de (nationality = 1, mount.s), and
-; back to English for gush, which always works with the English set.
-; Tables: keytabs.inc. Own code.
+; places) and its system font; GeoUltra keeps the English tables and font
+; resident (keyboard.s, sysfont) and copies the German ones over them at a
+; fresh start when SETTINGS.INI has [system] charset=de (nationality = 1,
+; mount.s). The keyboard goes back to English for gush, which always
+; works with the English set (its console font is its own, gush6, so the
+; system font stays German). Tables: keytabs.inc; the German font:
+; modules 141-142 (localefont.s). Own code.
 ;
-; Entries: 0 German (the cold start, init.s), 3 English, 6 FE_KEYS
-; (engine.s): r2L = 0 the English tables, else those of the setting
-; (nationality). X = 0. A, Y destroyed.
+; Entries: 0 German, font and keyboard (the cold start, init.s), 3 the
+; English keyboard, 6 FE_KEYS (engine.s): r2L = 0 the English keyboard,
+; else the setting's (nationality). X = 0. A, Y destroyed.
 
         .include "geos.inc"
+        .include "hw.inc"
         .include "engine.inc"
         .include "keytabs.inc"
 
         .import keyNormal, KeyFrom, nationality
+        .import SystemFont, FONT_ROOM, FONT_DE_SIZE
+
+FONT_MOD        = 141           ; the German font's first module (localefont.s)
+FONT_REU        = $020000 + FONT_MOD * $0200 ; (overlay.s: OVL_REU, OVL_STRIDE)
+FONT_PART       = $01F0         ; the first module's part (OVL_SIZE)
 
         .segment "OVL140"
 
-        jmp German              ; entry 0
+        jmp Cold                ; entry 0
         jmp English             ; entry 3
         jmp OvKeys              ; entry 6
 
@@ -54,6 +62,56 @@ Copy:   php
         plp
         ldx #0
         rts
+
+; Cold: the German font over the resident one, then the German keyboard.
+Cold:   jsr FontDe
+        jmp German
+
+; FontDe: the German system font from modules 141-142 straight over
+; SystemFont (under I/O: each DMA started by the write to $FF00 with all
+; RAM visible, as task.s). Interrupts off, the CPU port kept.
+FontDe: php
+        sei
+        lda CPU_PORT
+        pha
+        ldx #1
+@part:  lda #RAM_IO
+        sta CPU_PORT
+        lda partC64,x
+        sta reuC64
+        lda partC64H,x
+        sta reuC64+1
+        lda #0
+        sta reuAddr
+        sta reuCtrl
+        lda partReu,x
+        sta reuAddr+1
+        lda #^FONT_REU
+        sta reuAddr+2
+        lda partLen,x
+        sta reuLen
+        lda partLenH,x
+        sta reuLen+1
+        lda #REU_FETCH_FF00
+        sta reuCmd
+        lda #RAM_ALL
+        sta CPU_PORT
+        lda REU_TRIGGER
+        sta REU_TRIGGER
+        dex
+        bpl @part
+        pla
+        sta CPU_PORT
+        plp
+        rts
+
+partC64:  .byte <SystemFont, <(SystemFont + FONT_PART)
+partC64H: .byte >SystemFont, >(SystemFont + FONT_PART)
+partReu:  .byte >FONT_REU, >(FONT_REU + $0200)
+partLen:  .byte <FONT_PART, <(FONT_DE_SIZE - FONT_PART)
+partLenH: .byte >FONT_PART, >(FONT_DE_SIZE - FONT_PART)
+        .assert <FONT_REU = 0 && FONT_DE_SIZE > FONT_PART, error, "locale.s: the font's parts"
+        .assert FONT_DE_SIZE <= FONT_ROOM, error, "locale.s: the German font larger than the room at SystemFont"
 
 KeysEn: KEYS_ENGLISH
 KeysDe: KEYS_GERMAN

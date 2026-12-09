@@ -99,15 +99,16 @@ program character set, docs/design/DESIGN.md "Localisation"):** gush
 always works in the English character set, whatever character set is
 chosen for programs. At its start gush switches the keyboard to the
 English tables through a kernal call (and back when it ends), and it
-draws with its own copy of the English system font, so `| { } [ ] @ ~ \`
+draws everything with its own console font (gush6, always English), so `| { } [ ] @ ~ \`
 are typed and shown as themselves. With the German set chosen, a German
 file name with umlauts shows in gush as `{ | } ~` (the same bytes German
 GEOS stores; copying and opening are not affected). Built for the
 keyboard on 2026-12-09: FE_KEYS (src/kernal/locale.s) with r2L = 0 at
 gush's start, r2L = 1 (the setting's) before it ends or starts a program
 or desk accessory, and r2L = 0 again when one comes back (gush.s
-KeysEnglish, KeysSetting; tests/kernal/keysde.py); the English font copy
-follows with the German system font. The user manual's gush section says
+KeysEnglish, KeysSetting; tests/kernal/keysde.py). gush uses no system
+font text, so the German system font (module 140 at the cold start) stays
+in place while it runs and needs no English copy. The user manual's gush section says
 it ("Character set").
 
 The input line is at most 254 characters (it scrolls sideways when it is

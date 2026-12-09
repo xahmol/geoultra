@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """GeoUltra on the U64: SETTINGS.INI's [system] charset=de read at the cold
-start (mount.s; #32): nationality ($C010) = 1 with the key, 0 without it.
+start (mount.s; #32): nationality ($C010) = 1 with the key, 0 without it,
+and the system font German (module 140; its header, read under I/O by
+the Ultimate's DMA while GEOS runs with all RAM) or English.
 The user's SETTINGS.INI and HIBERNAT.BIN are set aside first and put back
 at the end (compared).
 Usage: tests/settings/charsetu64.py [build/geoultra64.crt]
@@ -17,6 +19,13 @@ from feu64 import U64  # noqa: E402
 
 HOME = "/USB0/GEOULTRA"
 NATIONALITY = 0xC010
+
+
+def system_font():
+    for line in open(os.path.join(ROOT, "build", "kernal64.lbl")):
+        p = line.split()
+        if p[2] == ".SystemFont":
+            return int(p[1], 16)
 
 
 def with_charset(ini):
@@ -37,6 +46,8 @@ def main():
     crt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "geoultra64.crt")
     u = U64()
     ok = True
+
+    font = system_font()
 
     def check(title, got, want):
         nonlocal ok
@@ -82,6 +93,8 @@ def main():
         u.boot(crt)
         time.sleep(20)
         check("charset=de: nationality ($C010) = 1", u.read(NATIONALITY, 1)[0], 1)
+        check("charset=de: the German system font (set width 61)",
+              u.read(font, 4).hex(), "063d0009")
         delete(HOME + "/HIBERNAT.BIN")                  # (no resume of this session)
         if ini is not None:
             put(HOME + "/SETTINGS.INI", ini)
@@ -90,6 +103,8 @@ def main():
         u.boot(crt)
         time.sleep(20)
         check("no charset= key: nationality = 0", u.read(NATIONALITY, 1)[0], 0)
+        check("no charset= key: the English system font (set width 60)",
+              u.read(font, 4).hex(), "063c0009")
     finally:
         delete(HOME + "/HIBERNAT.BIN")
         if ini is not None:

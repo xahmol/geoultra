@@ -204,6 +204,18 @@ then reverse applies; LF moves down `curHeight + 1`, UPLINE up
 `curHeight`; a character whose top would be above line 0 is not drawn;
 with outline `GetRealSize` reports the baseline 2 lower.
 
+German programs (#32): `tools/fonts/system9de.py` is the same design
+with GeoUltra's own glyphs for the German letters in the DIN 66003
+places (`@` §, `[ \ ]` Ä Ö Ü, `{ | }` ä ö ü, `~` ß) and German GEOS 64
+2.0's widths for them and for `z` (set width 61), measured from its
+running kernal. It is built into modules 141-142 (data only,
+`localefont.s`); with `charset=de` the cold start's module 140 fetches
+it from the REU straight over `SystemFont` (two DMAs started with the
+`$FF00` write, all RAM visible). `SystemFont` has room for the larger
+German font (mkfont's room argument: 753 bytes), which fills the RAM
+under I/O to `$DFFF`. tests/kernal/keysde.py compares its header and
+index table with German GEOS 2.0's and calls `GetCharWidth`.
+
 ## Keyboard
 
 `src/kernal/keyboard.s` gives what GEOS 2.0's keyboard gives (its tables
@@ -908,6 +920,8 @@ the stack resident, before the overlay call) and `CRC`.
 | 121, 122 | FONTS.DNP loaded and relocated at the cold start | mount.s |
 | 126, 127 | serial numbers per application: SETTINGS.INI's `[serials]`, `FE_SERIALS`, the lookup | serials.s |
 | 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in REU bank 188 and fetched into place after the switch to BASIC (130) | tobasic.s |
+| 140 | the German character set: the keyboard tables (`FE_KEYS`, the cold start) and the German system font fetched over the resident one | locale.s |
+| 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

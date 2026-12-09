@@ -324,9 +324,18 @@ $(KOBJ)/mouse1351.o: src/input/mouse1351.s $(INCS)
 	@mkdir -p $(KOBJ)
 	$(CA65) -I src/inc -o $@ $<
 
-$(GEN)/sysfont.s: tools/fonts/system9.py tools/mkfont.py
+$(GEN)/sysfont.s: tools/fonts/system9.py tools/fonts/system9de.py tools/mkfont.py
 	@mkdir -p $(GEN)
-	$(PYTHON) tools/mkfont.py $< $@ SystemFont
+	$(PYTHON) tools/mkfont.py $< $@ SystemFont tools/fonts/system9de.py
+
+# The German system font (#32): modules 141-142 (src/kernal/localefont.s).
+$(GEN)/sysfont_de.bin: tools/fonts/system9de.py tools/fonts/system9.py tools/mkfont.py
+	@mkdir -p $(GEN)
+	$(PYTHON) tools/mkfont.py $< $@
+
+$(KOBJ)/localefont.o: src/kernal/localefont.s $(GEN)/sysfont_de.bin
+	@mkdir -p $(KOBJ)
+	$(CA65) --bin-include-dir $(GEN) -o $@ $<
 
 $(GEN)/sysicons.s: tools/dev/mkicons.py tools/fonts/system9.py
 	@mkdir -p $(GEN)
