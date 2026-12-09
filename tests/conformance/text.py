@@ -29,7 +29,7 @@ TEXT_STATE = "mem:$0026-$002E"          # font variables and currentMode
 
 def font_vars(mode=0):
     """Memory writes that select the shared test font and text defaults."""
-    idx, data = FONT_AT + 8, FONT_AT + 8 + 194
+    idx, data = FONT_AT + 8, FONT_AT + (_font[6] | _font[7] << 8)
     return {
         FONT_AT: list(_font),
         0x26: [_font[0], _font[1], _font[2], _font[3],
@@ -62,6 +62,8 @@ CASES = []
 for ch in " !AiMW~0":
     CASES.append(dict(name="GetCharWidth %r" % ch, routine="GetCharWidth",
                       pre=["UseSystemFont"], a=ord(ch), compare=["A"]))
+CASES.append(dict(name="GetCharWidth C= sign ($80)", routine="GetCharWidth",
+                  pre=["UseSystemFont"], a=0x80, compare=["A"]))
 CASES.append(dict(name="GetCharWidth below 32", routine="GetCharWidth",
                   pre=["UseSystemFont"], a=13, compare=["A"]))
 for mode, label in ((0x00, "plain"), (0x40, "bold"), (0x08, "outline"), (0xA0, "underline reverse")):

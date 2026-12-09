@@ -5,8 +5,9 @@ Usage: mkfont.py FONTSOURCE.py OUT.s LABEL
 
 GEOS font layout (HG2G2022, "Fonts"): header of 8 bytes (baseline
 offset, set width in bytes, height, offset of the index table, offset of
-the bitstream), an index table of 97 words (pixel offset of characters
-32..127 and the end), then the bitstream: `height` rows of `set width`
+the bitstream), an index table of one word per character from 32 on
+(96 for 32..127, 97 with the Commodore sign at 128, as GEOS 2.0's system
+font) plus the end, then the bitstream: `height` rows of `set width`
 bytes, characters side by side, most significant bit first.
 """
 import importlib.util
@@ -23,14 +24,15 @@ def load(path):
 
 def build(font):
     widths, height = font.WIDTHS, font.HEIGHT
-    if len(widths) != 96:
-        sys.exit("need 96 widths")
+    if len(widths) not in (96, 97):
+        sys.exit("need 96 widths (32-127) or 97 (32-128)")
+    last = 32 + len(widths)
     offsets = [0]
     for w in widths:
         offsets.append(offsets[-1] + w)
     set_width = max((offsets[-1] + 7) // 8, getattr(font, "SET_WIDTH", 0))
     bits = [[0] * (set_width * 8) for _ in range(height)]
-    for code in range(32, 128):
+    for code in range(32, last):
         ch = chr(code)
         if ch not in font.GLYPHS:
             sys.exit("glyph %r missing" % ch)
@@ -51,8 +53,12 @@ def build(font):
             for b in row[i * 8:i * 8 + 8]:
                 byte = byte << 1 | b
             data.append(byte)
+    if offsets[-1] > set_width * 8:
+        sys.exit("characters %d pixels wide, set width allows %d"
+                 % (offsets[-1], set_width * 8))
+    bits_at = 8 + 2 * len(offsets)
     header = bytes([font.BASELINE, set_width & 0xFF, set_width >> 8, height,
-                    8, 0, (8 + 194) & 0xFF, (8 + 194) >> 8])
+                    8, 0, bits_at & 0xFF, bits_at >> 8])
     index = b"".join(bytes([o & 0xFF, o >> 8]) for o in offsets)
     return header + index + bytes(data)
 

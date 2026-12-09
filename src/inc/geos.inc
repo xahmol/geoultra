@@ -145,12 +145,14 @@ KEY_HOME        = 18
 KEY_CLEAR       = 19
 KEY_LARROW      = 20
 KEY_UPARROW     = 21
+KEY_BPS         = 24            ; the pound key (GEOS 2.0's keyboard)
 KEY_STOP        = 22
 KEY_RUN         = 23
 KEY_INSERT      = 28
 KEY_DELETE      = 29
 KEY_RIGHT       = 30
 SHORTCUT        = $80
+CBM_LOGO        = $80           ; the system font's C= sign (character 128)
 
 ; currentMode (text styles)
 SET_UNDERLINE   = $80

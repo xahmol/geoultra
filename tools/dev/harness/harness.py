@@ -146,7 +146,7 @@ def our_bitstream():
     spec.loader.exec_module(font)
     import mkfont
     blob = mkfont.build(font)
-    return blob[8 + 194:]
+    return blob[blob[6] | blob[7] << 8:]   # (the header's bitstream offset)
 
 
 def our_sysicons():

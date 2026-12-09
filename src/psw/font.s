@@ -401,7 +401,11 @@ LoadImage:
 @end:   rts
 
 ; System0: the system font as a font record in FONTBUF: header, index
-; table (97 words), bits (height rows of set width bytes).
+; table (SYS_INDEX: 98 words, characters 32-128 with the C= sign at 128 as
+; in GEOS 2.0's font, and the end; tools/mkfont.py), bits (height rows of
+; set width bytes).
+SYS_INDEX       = 2 * 98
+
 System0:
         jsr UseSystemFont
         lda baselineOffset
@@ -417,7 +421,7 @@ System0:
         lda #0
         sta FONTBUF + 5
         sta FONTBUF + 7
-        lda #8 + 194
+        lda #8 + SYS_INDEX
         sta FONTBUF + 6
         php
         sei
@@ -429,7 +433,7 @@ System0:
         sta op
         lda curIndexTable + 1
         sta op + 1
-        ldy #193
+        ldy #SYS_INDEX - 1
 :       lda (op),y
         sta FONTBUF + 8,y
         dey
@@ -439,9 +443,9 @@ System0:
         sta op
         lda cardDataPntr + 1
         sta op + 1
-        lda #<(FONTBUF + 8 + 194)
+        lda #<(FONTBUF + 8 + SYS_INDEX)
         sta gp
-        lda #>(FONTBUF + 8 + 194)
+        lda #>(FONTBUF + 8 + SYS_INDEX)
         sta gp + 1
         ldx curHeight
 @row:   ldy #0

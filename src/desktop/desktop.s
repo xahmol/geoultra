@@ -939,7 +939,9 @@ DiskName:
 ; colours under it (MenuNeutral) before GEOS draws it.
 
 ; Shortcuts: each menu item's key (after its GOTOX) right-aligned at its
-; menu's right edge, by its measured width (system font). Once, at
+; menu's right edge, by its measured width (system font). A key is shown
+; as Berkeley's programs show theirs: the C= sign (CBM_LOGO, the system
+; font's character 128) and the letter in bold (issue #29). Once, at
 ; Start. Destroys A, X, Y, r0-r2.
 GEOS_R          = 99            ; the menus' right edges (their tables)
 FILE_R          = 163
@@ -974,8 +976,8 @@ Shortcuts:
         jsr TextWidth           ; (r2: the key's width)
         ldx at
         lda ScRight,x
-        sec
-        sbc r2L
+        clc                     ; (one more: the bold letter; TextWidth
+        sbc r2L                 ; skips BOLDON. "DEL" ends a pixel left)
         ldy tmp
         sta (r1),y
         iny
@@ -1507,13 +1509,13 @@ HibItem:        .byte "hibernate now", 0
 RebootItem:     .byte "reboot", 0
 FreshItem:      .byte "reboot fresh", 0
 BasicItem:      .byte "BASIC", 0
-GushItem:       .byte "gush", GOTOX, 0, 0, "C=G", 0
+GushItem:       .byte "gush", GOTOX, 0, 0, CBM_LOGO, BOLDON, "G", PLAINTEXT, 0
 SettingsItem:   .byte "settings", 0
 QueueItem:      .byte "print queue", 0
-InfoItem:       .byte "info", GOTOX, 0, 0, "C=I", 0
-CopyOtherItem:  .byte "copy to other", GOTOX, 0, 0, "C=T", 0
-MoveOtherItem:  .byte "move to other", GOTOX, 0, 0, "C=M", 0
-AllItem:        .byte "select all", GOTOX, 0, 0, "C=A", 0
+InfoItem:       .byte "info", GOTOX, 0, 0, CBM_LOGO, BOLDON, "I", PLAINTEXT, 0
+CopyOtherItem:  .byte "copy to other", GOTOX, 0, 0, CBM_LOGO, BOLDON, "T", PLAINTEXT, 0
+MoveOtherItem:  .byte "move to other", GOTOX, 0, 0, CBM_LOGO, BOLDON, "M", PLAINTEXT, 0
+AllItem:        .byte "select all", GOTOX, 0, 0, CBM_LOGO, BOLDON, "A", PLAINTEXT, 0
 GoBack:         .byte "back", 0
 GoFwd:          .byte "forward", 0
 GoUp:           .byte "up", 0
@@ -1522,15 +1524,15 @@ GoHome:         .byte "home", 0
 GoFonts:        .byte "system fonts", 0
 GoTop:          .byte "top", 0
 GoEnd:          .byte "end", 0
-OpenItem:       .byte "open", GOTOX, 0, 0, "C=O", 0
-TaskItem:       .byte "open in new task", GOTOX, 0, 0, "C=W", 0
-CopyItem:       .byte "copy", GOTOX, 0, 0, "C=C", 0
-CutItem:        .byte "cut", GOTOX, 0, 0, "C=X", 0
-PasteItem:      .byte "paste", GOTOX, 0, 0, "C=V", 0
+OpenItem:       .byte "open", GOTOX, 0, 0, CBM_LOGO, BOLDON, "O", PLAINTEXT, 0
+TaskItem:       .byte "open in new task", GOTOX, 0, 0, CBM_LOGO, BOLDON, "W", PLAINTEXT, 0
+CopyItem:       .byte "copy", GOTOX, 0, 0, CBM_LOGO, BOLDON, "C", PLAINTEXT, 0
+CutItem:        .byte "cut", GOTOX, 0, 0, CBM_LOGO, BOLDON, "X", PLAINTEXT, 0
+PasteItem:      .byte "paste", GOTOX, 0, 0, CBM_LOGO, BOLDON, "V", PLAINTEXT, 0
 DeleteItem:     .byte "delete", GOTOX, 0, 0, "DEL", 0
-RenameItem:     .byte "rename", GOTOX, 0, 0, "C=R", 0
-NewItem:        .byte "new folder", GOTOX, 0, 0, "C=N", 0
-FavItem:        .byte "favourite", GOTOX, 0, 0, "C=F", 0
+RenameItem:     .byte "rename", GOTOX, 0, 0, CBM_LOGO, BOLDON, "R", PLAINTEXT, 0
+NewItem:        .byte "new folder", GOTOX, 0, 0, CBM_LOGO, BOLDON, "N", PLAINTEXT, 0
+FavItem:        .byte "favourite", GOTOX, 0, 0, CBM_LOGO, BOLDON, "F", PLAINTEXT, 0
 ThemeText:      .byte "theme", 0
 ViewsText:      .byte "view", 0
 ClockText:      .byte "clock", 0
@@ -1545,7 +1547,7 @@ TwoLineItem:    .byte "  two lines", 0
 OneLineItem:    .byte "  one line", 0
 TbOffItem:      .byte "  off", 0          ; (its own: Marks writes into it)
 RefreshItem:    .byte "refresh", 0
-PanesItem:      .byte "two panes", GOTOX, 0, 0, "C=P", 0
+PanesItem:      .byte "two panes", GOTOX, 0, 0, CBM_LOGO, BOLDON, "P", PLAINTEXT, 0
 driveLine:      .byte "A", 0
 
 dropReq:        .byte 0         ; listin.s: a drop (DROP_*), done by DropDo
