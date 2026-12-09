@@ -97,6 +97,7 @@ After 1.0:
 - geoWrite's close seeming not to respond after a document was closed: the system is busy making the disk image's backup copy (about 10 seconds for an 8 MB image), without an hourglass; see the plan above ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
 - PC tools: `geosdisk.py` reads some G64 images with sectors missing, which VICE reads fully ([#36](https://github.com/xahmol/geoultra/issues/36))
+- GU PostScript prints the header and footer words TIME, PAGE and DATE as they are; geoWrite replaces them when it prints ([#39](https://github.com/xahmol/geoultra/issues/39))
 - Tests: two VICE tests miss a key now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38))
 
 ## Known limitations

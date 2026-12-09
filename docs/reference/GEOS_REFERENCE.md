@@ -960,3 +960,28 @@ COLUMN"). Companion disks (e.g. `CGDISK-2026-11`) carry a GEOS D81.
   companion disk has geoProgrammer sources with their binaries
   (BadHeaderGone, Beeper, geoElectric, Pause!, Demo-Appl., Dialogboxen;
   RPN, autodate, dirmaster, ClockCMD, RULER.64 as source).
+- **2026-12, "Happy New Year! Die Hard With a Patch" (Y2K)**: unpatched
+  GEOS programs keep "19" as static century digits. geoWrite replaces the
+  upper-case keywords **TIME, PAGE and DATE in a header or footer** when
+  printing (DATE with a four-digit year); geoPublish does the same for
+  them as Special Text on a Master Page or in Page Graphics mode;
+  geoMerge, geoLaser and geoPubLaser print those files too. The DeskPack
+  (Plus) Calendar defaults to the 20th century ("to present" gives 19xx;
+  Bruce's BASIC patch in Commodore World #10, Oct 1995). **Werner Weicht's
+  Y2K patches** (1999-2000; German and US versions): geoWrite (64 and
+  128 2.1), geoMerge, geoPublish, GEOSLQ (Perfect Print), both Calendars,
+  geoLaser 2.1, geoPubLaser 1.0; zimmers.net geos/patches; installed with
+  **PatchSystem V1.2 by Falk Rehwagen** (German; Bruce's English
+  translation and docs on the disk); a patched program takes the patch's
+  date. After patching geoLaser/geoPubLaser apply PS.Patch (disk) or
+  PS.Patch (GC) again. Wheels with geoPublish 1.1 (Todd Elliott) prints
+  only through PostPrint (Maurice Randall, 2004, Y2K-safe). Clock:
+  Preference Manager, the 2.0 deskTop's clock (options > set clock),
+  auto-execs AutoClock V1.6 (Rick Koch; 64 and 128 40/80), 1541U RTC
+  (Ultimate), CMDTime (FD/HD/RAMLink), AutoSmartTime (SmartMouse,
+  SmartTrack), MouseUp V3.0 (Greg King) + AutoCalendar V1.0 (Michael
+  Landon); geoDOS sets all device clocks (geoDOS-with-en-docs.d81,
+  LyonLabs). Companion disk 122026-Gazette.d81 (Commodore.Software): the
+  patches unpacked, test documents (WrDatest, PubDatest), Y2K icons.
+  Also in the issue: a TRS-80 CoCo GUI after GEOS ("TIGER OS", Sporadic
+  Mongoose).
