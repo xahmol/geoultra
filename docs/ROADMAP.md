@@ -101,7 +101,7 @@ After 1.0:
 
 ## Known limitations
 
-- German GEOS programs: with Settings > System > Programs: German, the test builds have the German keyboard and the system font with ä ö ü ß Ä Ö Ü §; German documents print with their umlauts in GU PostScript with the GE fonts (GU Serif GE, GU Sans GE, GU Mono GE, on the German samples disk); still to come for Beta 3: a test with real German programs ([#32](https://github.com/xahmol/geoultra/issues/32)).
+- German GEOS programs: with Settings > System > Programs: German, the test builds have the German keyboard and the system font with ä ö ü ß Ä Ö Ü §; German documents print with their umlauts in GU PostScript with the GE fonts (GU Serif GE, GU Sans GE, GU Mono GE, on the German samples disk); tested in VICE with real German programs: German geoWrite 2.1 shows "auswählen" and takes ä ö ü ß Ä Ö Ü § in a document, the German DeskPack's Calendar shows "März 2027" (both wrong in Beta 2); the hand test on the Ultimate follows ([#32](https://github.com/xahmol/geoultra/issues/32)).
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.

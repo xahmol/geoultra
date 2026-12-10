@@ -31,8 +31,11 @@ GU_BUILD        = $C0F5         ; (patch; year from 2000, month, day, hour,
                                 ; minute)
 LOGO_W          = 14            ; the logo's columns (with its gap)
 LINE_MAX        = 64            ; a SETTINGS.INI line kept
-NAME_W          = 11            ; an image's name shown, at most (a
-                                ; drive's line: 9 + 6 + 1 + 12 + 5 + 5 = 38)
+NAME_W          = 10            ; an image's name shown, at most (a
+                                ; drive's line: "drive c  " 9, "native " 7,
+                                ; the name and "~" 11, " " 1, 5 digits,
+                                ; " free" 5: 38; 11 wrapped on the U64,
+                                ; the user's screenshot 2026-12-10)
 CHUNK           = 256
 
         .segment "ZEROPAGE"

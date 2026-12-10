@@ -826,6 +826,7 @@ test-desktop: all
 	$(PYTHON) tests/apps/clipboard.py
 	$(PYTHON) tests/apps/pastepic.py
 	$(PYTHON) tests/apps/y2k.py
+	$(PYTHON) tests/apps/germanapps.py
 
 test-desktop-u64: check-deploy all
 	$(PYTHON) tests/desktop/du64.py build/geoultra64.crt

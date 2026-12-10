@@ -55,6 +55,8 @@ def main():
         check("drive e: the system disk", rows[9].startswith("drive e  system ")
               and rows[9].endswith(" free"), True)
         check("every line fits beside the logo (38 columns)", max(len(r) for r in rows) <= 38, True)
+        worst = "drive c  native " + "n" * 10 + "~ 65535 free"             # (the longest
+        check("the longest drive line fits too", len(worst) <= 38, True)  # a drive gives)
         check("tasks: 1", rows[10].split()[1], "1")
         check("printing: nothing", rows[11].split(None, 1)[1], "nothing waiting")
         check("theme: the default", rows[12].split(None, 1)[1], "GeoUltra")
