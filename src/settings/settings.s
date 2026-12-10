@@ -14,7 +14,8 @@
         .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, SysDraw, SysPress
         .import TimeDraw, TimePress, ThemeDraw, ThemePress, ThemeAsk, ReuDraw, ReuPress
         .import DriveDraw, DrivePress, StartDraw, StartPress, PrintDraw, PrintPress
-        .import SerDraw, SerPress, SerFor
+        .import SerDraw, SerPress, SerFor, CompatDraw, CompatPress, LangDraw, LangPress
+        .import TextWidth
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
         .export themeLoaded, themeNo, themeCount, themePart, themeNames
         .export themePath, themeTmp, noFile, DrawPage, page, repaint, BarOn, BarOff, ThemesFull, Ask2
@@ -60,7 +61,7 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
         bit startOpts           ; (the desktop's refusal notice, 2026-11-19:
         bpl :+                  ; dataFileName holds the application's class)
         lda #PAGE_SERIALS
-:       sta page
+:       jsr SetPage
         jsr DrawAll
         bit startOpts
         bpl :+
@@ -184,6 +185,7 @@ Repaint:                        ; (the Theme page's "use": the buttons'
         sta r4H
         lda #$FF
         jsr VerticalLine
+        jsr DrawTabs
         jsr DrawSide
         jmp DrawPage
 
@@ -212,13 +214,13 @@ HLine:  sta r11L
         lda #$FF
         jmp HorizontalLine
 
-; DrawSide: the page names, the current one marked (chrome.s MarkOn).
+; DrawSide: the groups' names, the open one marked (chrome.s MarkOn).
 DrawSide:
         ldx #0
 @name:  stx at
-        lda NameLo,x
+        lda GroupLo,x
         sta r0L
-        lda NameHi,x
+        lda GroupHi,x
         sta r0H
         lda #SIDE_X
         sta r11L
@@ -232,10 +234,132 @@ DrawSide:
         jsr PutString
         ldx at
         inx
-        cpx #PAGES_N
+        cpx #GROUPS_N
         bcc @name
-        lda page
+        lda group
         jmp MarkOn
+
+; SetPage: A = the page (PAGE_*) shown from now on; group = its group.
+SetPage:
+        sta page
+        tax
+        lda PageGroup,x
+        sta group
+        rts
+
+; DrawTabs: the open group's pages as index-card tabs in the title bar,
+; right of the line between list and page (x SIDE_LINE + 2 on, y 1-15):
+; each one framed with its name, the shown one inverted; their left
+; edges in tabX (a word each, one more for the last one's right edge:
+; Press). Destroys A, X, Y, r0-r4, r11.
+TAB_PAD         = 6             ; the space either side of a tab's name
+DrawTabs:
+        lda #0                  ; the bar's right part cleared
+        jsr SetPattern
+        lda #1
+        sta r2L
+        lda #TITLE_LINE - 1
+        sta r2H
+        lda #<(SIDE_LINE + 1)
+        sta r3L
+        lda #>(SIDE_LINE + 1)
+        sta r3H
+        lda #<(SCREEN_RIGHT - 1)
+        sta r4L
+        lda #>(SCREEN_RIGHT - 1)
+        sta r4H
+        jsr Rectangle
+        lda #<(SIDE_LINE + 2)
+        sta tabX
+        lda #>(SIDE_LINE + 2)
+        sta tabXH
+        ldx group
+        lda GroupCount,x
+        sta tabN
+        lda #0
+        sta tab
+@tab:   jsr TabName             ; r0 = its name, A its width
+        clc
+        adc #2 * TAB_PAD
+        ldx tab                 ; the next one's left edge
+        clc
+        adc tabX,x              ; (tabX the low bytes, tabXH the high)
+        sta tabX + 1,x
+        lda tabXH,x
+        adc #0
+        sta tabXH + 1,x
+        jsr TabBox              ; r2-r4 = its box
+        lda #$FF
+        jsr FrameRectangle
+        jsr TabName
+        ldx tab
+        lda tabX,x
+        clc
+        adc #TAB_PAD
+        sta r11L
+        lda tabXH,x
+        adc #0
+        sta r11H
+        lda #TITLE_Y
+        sta r1H
+        jsr PutString
+        jsr TabPage
+        cmp page
+        bne @next
+        jsr TabBox              ; the shown one inverted (inside its frame)
+        inc r2L
+        inc r3L
+        bne :+
+        inc r3H
+:       lda r4L
+        bne :+
+        dec r4H
+:       dec r4L
+        jsr InvertRectangle
+@next:  inc tab
+        lda tab
+        cmp tabN
+        bcc @tab
+        rts
+
+; TabName: r0 = tab `tab`'s page name; A = its width (plain).
+TabName:
+        jsr TabPage
+        tax
+        lda NameLo,x
+        sta r0L
+        lda NameHi,x
+        sta r0H
+        jmp TextWidth
+
+; TabPage: A = tab `tab`'s page (TabPages after the group's first).
+TabPage:
+        ldx group
+        lda GroupFirst,x
+        clc
+        adc tab
+        tax
+        lda TabPages,x
+        rts
+
+; TabBox: r2-r4 = tab `tab`'s frame (y 2 to the line under the bar).
+TabBox: lda #2
+        sta r2L
+        lda #TITLE_LINE
+        sta r2H
+        ldx tab
+        lda tabX,x
+        sta r3L
+        lda tabXH,x
+        sta r3H
+        lda tabX + 1,x
+        sec
+        sbc #2                  ; (a gap before the next)
+        sta r4L
+        lda tabXH + 1,x
+        sbc #0
+        sta r4H
+        rts
 
 ; DrawPage: the page area cleared, the current page drawn (its
 ; overlay), or a note for pages still to come.
@@ -256,6 +380,10 @@ DrawPage:
         sta r4H
         jsr Rectangle
         jsr PageColours
+        jsr UseSettings         ; (SETTINGS.INI's text for every page: the
+                                ; Theme page takes the theme's itself; it
+                                ; stayed in force for the next page, so a
+                                ; change there went into the theme file)
         ldx page                ; the page's own drawing (its overlay)
         lda DrawLo,x
         sta pageVec
@@ -265,16 +393,22 @@ DrawPage:
 
 ; --- the mouse
 
-; Press (otherPressVec; the buttons are DoIcons's): a page name makes
-; that page the current one; a click in the page goes to its overlay.
+; Press (otherPressVec; the buttons are DoIcons's): a group's name opens
+; that group (its first page), a tab in the title bar shows its page, a
+; click in the page goes to its overlay.
 Press:  lda mouseData
-        bmi @end                ; (a release)
-        lda mouseXPos+1
+        bpl :+                  ; (a release: nothing)
+        rts
+:       lda mouseYPos           ; the title bar: a tab?
+        cmp #TITLE_LINE
+        bcs :+
+        jmp PressTab
+:       lda mouseXPos+1
         bne @page
         lda mouseXPos
         cmp #SIDE_W
         bcs @page
-        lda mouseYPos           ; the side list: which row?
+        lda mouseYPos           ; the side list: which group?
         sec
         sbc #SIDE_TOP
         bcc @end
@@ -283,17 +417,23 @@ Press:  lda mouseData
         bcc @got
         sbc #SIDE_ROW
         inx
-        cpx #PAGES_N
+        cpx #GROUPS_N
         bcc @row
         rts
-@got:   cpx page
+@got:   cpx group
         beq @end
         stx at
-        lda page                ; the old name back to normal, the new one
-        jsr MarkOff             ; marked, its page drawn
-        lda at
+        lda group               ; the old name back to normal, the new one
+        jsr MarkOff             ; marked, its first page drawn
+        ldx at
+        stx group
+        lda GroupFirst,x
+        tax
+        lda TabPages,x
         sta page
+        lda group
         jsr MarkOn
+        jsr DrawTabs
         jmp DrawPage
 @page:  lda mouseYPos           ; the page area?
         cmp #PAGE_TOP
@@ -318,6 +458,34 @@ Press:  lda mouseData
         jsr Rectangle
         jmp Repaint
 @go:    jmp (pageVec)
+@end:   rts
+
+; PressTab (a press in the title bar): the tab under the pointer shown.
+PressTab:
+        lda #0
+        sta tab
+@try:   ldx tab
+        lda mouseXPos           ; past this tab's right edge?
+        cmp tabX + 1,x
+        lda mouseXPos+1
+        sbc tabXH + 1,x
+        bcc @in
+        inc tab
+        lda tab
+        cmp tabN
+        bcc @try
+        rts
+@in:    lda mouseXPos           ; before the first one's left edge: none
+        cmp tabX
+        lda mouseXPos+1
+        sbc tabXH
+        bcc @end
+        jsr TabPage
+        cmp page
+        beq @end
+        sta page
+        jsr DrawTabs
+        jmp DrawPage
 @end:   rts
 
 ; --- the buttons (DoIcons)
@@ -541,17 +709,40 @@ SIDE_BASE       = 11            ; a page name's baseline below its row top
 ; Each page's drawing and click routines (stubs into its overlay, ovl.s),
 ; in PAGE_* order.
 DrawLo:         .byte <ThemeDraw, <DeskDraw, <SysDraw, <TimeDraw, <DriveDraw, <ReuDraw
-                .byte <PtrDraw, <StartDraw, <PrintDraw, <SerDraw
+                .byte <PtrDraw, <StartDraw, <PrintDraw, <SerDraw, <CompatDraw, <LangDraw
 DrawHi:         .byte >ThemeDraw, >DeskDraw, >SysDraw, >TimeDraw, >DriveDraw, >ReuDraw
-                .byte >PtrDraw, >StartDraw, >PrintDraw, >SerDraw
+                .byte >PtrDraw, >StartDraw, >PrintDraw, >SerDraw, >CompatDraw, >LangDraw
 PressLo:        .byte <ThemePress, <DeskPress, <SysPress, <TimePress, <DrivePress, <ReuPress
-                .byte <PtrPress, <StartPress, <PrintPress, <SerPress
+                .byte <PtrPress, <StartPress, <PrintPress, <SerPress, <CompatPress, <LangPress
 PressHi:        .byte >ThemePress, >DeskPress, >SysPress, >TimePress, >DrivePress, >ReuPress
-                .byte >PtrPress, >StartPress, >PrintPress, >SerPress
+                .byte >PtrPress, >StartPress, >PrintPress, >SerPress, >CompatPress, >LangPress
         .assert * - PressHi = PAGES_N, error, "a press routine per page"
 
-NameLo:         .byte <N0, <N1, <N2, <N3, <N4, <N5, <N6, <N7, <N8, <N9
-NameHi:         .byte >N0, >N1, >N2, >N3, >N4, >N5, >N6, >N7, >N8, >N9
+; The groups (the side list) and their pages (the tabs), the user's
+; grouping of 2026-12-10: Look (Theme, Desktop, Pointer), System (System,
+; Start, Time, Language), Storage (Drives, REU), Printing, Programs
+; (Compatibility, Serials).
+GroupLo:        .byte <G0, <G1, <G2, <G3, <G4
+GroupHi:        .byte >G0, >G1, >G2, >G3, >G4
+GroupFirst:     .byte 0, 3, 7, 9, 10            ; (into TabPages)
+GroupCount:     .byte 3, 4, 2, 1, 2
+TabPages:       .byte PAGE_THEME, PAGE_DESKTOP, PAGE_POINTER
+                .byte PAGE_SYSTEM, PAGE_START, PAGE_TIME, PAGE_LANG
+                .byte PAGE_DRIVES, PAGE_REU
+                .byte PAGE_PRINT
+                .byte PAGE_COMPAT, PAGE_SERIALS
+        .assert * - TabPages = PAGES_N, error, "every page in a group"
+PageGroup:      .byte 0, 0, 1, 1, 2, 2, 0, 1, 3, 4, 4, 1 ; (PAGE_* order)
+        .assert * - PageGroup = PAGES_N, error, "a group per page"
+        .assert GroupLo + GROUPS_N = GroupHi, error, "a name per group"
+G0:             .byte "Look", 0
+G1:             .byte "System", 0
+G2:             .byte "Storage", 0
+G3:             .byte "Printing", 0
+G4:             .byte "Programs", 0
+
+NameLo:         .byte <N0, <N1, <N2, <N3, <N4, <N5, <N6, <N7, <N8, <N9, <N10, <N11
+NameHi:         .byte >N0, >N1, >N2, >N3, >N4, >N5, >N6, >N7, >N8, >N9, >N10, >N11
 N0:             .byte "Theme", 0
 N1:             .byte "Desktop", 0
 N2:             .byte "System", 0
@@ -562,6 +753,8 @@ N6:             .byte "Pointer", 0
 N7:             .byte "Start", 0
 N8:             .byte "Printing", 0
 N9:             .byte "Serials", 0
+N10:            .byte "Compatibility", 0
+N11:            .byte "Language", 0
 IniName:        .byte "SETTINGS.INI", 0
 TmpName:        .byte "SETTINGS.TMP", 0
 
@@ -620,6 +813,11 @@ FullText2:      .byte "Delete one first.", 0
         .segment "BSS"
 
 page:           .res 1          ; the page shown (PAGE_*)
+group:          .res 1          ; its group (the side list's mark)
+tab:            .res 1          ; DrawTabs, PressTab: a tab
+tabN:           .res 1          ; the open group's tabs
+tabX:           .res TABS_MAX + 1 ; their left edges (low bytes), then
+tabXH:          .res TABS_MAX + 1 ; the high ones; the last: a right edge
 startOpts:      .res 1          ; Start's r0L
 at:             .res 1
 dirty:          .res 1          ; something changed since the last write

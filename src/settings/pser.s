@@ -904,18 +904,13 @@ DISC_Y          = LIST_TOP + LIST_ROWS * ROW_H + 12
 DISC_N          = 2
         .assert DISC_Y + 10 <= PAGE_BOTTOM, error, "pser.s: the disclaimer below the page"
 
-Rows:   .byte 2
-        .byte Y0                        ; the serial GeoUltra gives
+Rows:   .byte 1                         ; (the bypass: the Compatibility
+        .byte Y0                        ; page since 2026-12-10) the serial
         .word LSerial, SSystem, KSerial
         .byte 3, 0
         .word COL1, TBoot, 0
         .word COL2, TFixed, fixedVal
         .word COL3, TOwn, VOwn
-        .byte Y0 + 2 * DY               ; the bypass (bypass.s)
-        .word LBypass, SSystem, KProt
-        .byte 2, 0
-        .word COL1, TOff, 0
-        .word COL2, TOn, VBypass
 BtnDefs:
         .word BTN_X
         .byte LIST_TOP + 1, 56

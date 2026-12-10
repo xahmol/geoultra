@@ -12,6 +12,7 @@ Usage: tests/settings/s7.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -129,8 +130,8 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_REU * SIDE_ROW + 7, t=6)     # the REU page first: its
-        press(20, SIDE_TOP + PAGE_START * SIDE_ROW + 7, t=6)   # steppers reach y 173 (#35)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_REU, t=6)     # the REU page first: its
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_START, t=6)   # steppers reach y 173 (#35)
 
         def page_rows(y0, y1):
             """The bitmap bytes of the page area (cards 12-38: card 39 holds the

@@ -17,6 +17,7 @@ import io
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
@@ -115,7 +116,7 @@ def main():
         u.boot(crt)
         time.sleep(20)
         call(k["Settings"])
-        press(20, SIDE_TOP + PAGE_THEME * SIDE_ROW + 7, t=8)
+        goto(press, lambda a: u.read(a, 1)[0], s, PAGE_THEME, t=8)
         count = u.read(s["themeCount"], 1)[0]
         check("the theme in use shown first", shown(), used)
         press(*DELETE_XY, t=4)

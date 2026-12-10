@@ -175,6 +175,32 @@ there. The user's decisions are in docs/design/DESKTOP.md ("Settings tool",
   - *Pointer:* 4 own designs: a classic arrow, a large arrow, a hand, a
     crosshair; applied at boot.
 
+## Groups and tabs (the user's decisions of 2026-12-10)
+
+The side list was full (ten pages of 16 pixels down to the buttons; the
+rows stay two cards high for the selection's colours), and a
+Compatibility page was wanted, with room for more later. The side list
+now holds groups, and the open group's pages are index-card tabs in the
+title bar, right of "Settings" (which moved over the side list); the
+pages themselves stay where they were (a tab row inside the page would
+have moved all ten). Groups: **Look** (Theme, Desktop, Pointer),
+**System** (System, Start, Time, Language: the user, 2026-12-10, so the
+programs' character set and later the screens' language and language
+packs, #33, have their place), **Storage** (Drives, REU),
+**Printing**, **Programs** (Compatibility, Serials); room for ten
+groups of up to four tabs. A group opens on its first page; a tab shows its
+page (settings.s Groups, DrawTabs, PressTab, SetPage; tabX/tabXH the
+tabs' edges, which tests/settings/pages.py reads). The **Compatibility**
+page (pcompat.s, overlay 1): the year-2000 correction (`y2k=off`), the
+backup copy at the first write-back (`backup=off`) and the protection
+bypass (`protection=bypass`, from the Serials page, with its
+disclaimer), all from the next fresh start; the **Language** page (the
+same file) the programs' character set (`charset=de`, from the System
+page). Found on the way: the Theme
+page left the theme file's text in force for the next page, so a change
+on it went into the theme file (#42); DrawPage now gives every page
+SETTINGS.INI's text first.
+
 ## Behaviour
 
 - **OK** writes what changed and leaves (to the desktop, which reads

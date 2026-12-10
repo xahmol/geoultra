@@ -51,11 +51,21 @@ BUTTON_LINE     = 176           ; the line above the buttons (the buttons'
 BUTTON_Y        = 180           ; the buttons' top
 SCREEN_RIGHT    = 319
 PAGE_CARD       = PAGE_LEFT / 8 ; the page's first card (11: x 88)
-PAGES_N         = 10            ; Theme, Desktop, System, Time, Drives,
-                                ; REU, Pointer, Start, Printing, Serials
-                                ; (PAGE_*; the user, 2026-11-12: Time its
-                                ; own page; 2026-11-19: Serials)
-        .assert SIDE_TOP + PAGES_N * SIDE_ROW <= BUTTON_LINE, error, "settings.inc: the side list into the buttons"
+PAGES_N         = 12            ; Theme, Desktop, System, Time, Drives,
+                                ; REU, Pointer, Start, Printing, Serials,
+                                ; Compatibility, Language (PAGE_*; the
+                                ; user, 2026-11-12: Time its own page;
+                                ; 2026-11-19: Serials; 2026-12-10:
+                                ; Compatibility and Language)
+GROUPS_N        = 5             ; the side list: groups of pages, each
+                                ; page a tab in the title bar (the user,
+                                ; 2026-12-10: Look, System, Storage,
+                                ; Printing, Programs; settings.s Groups)
+GROUPS_MAX      = 10            ; the side list's room
+TABS_MAX        = 4             ; a group's pages, at most (the bar's room:
+                                ; System's four take about 190 of 228 pixels)
+        .assert GROUPS_N <= GROUPS_MAX, error, "settings.inc: more groups than the side list holds"
+        .assert SIDE_TOP + GROUPS_MAX * SIDE_ROW <= BUTTON_LINE, error, "settings.inc: the side list into the buttons"
 PAGE_THEME      = 0
 PAGE_DESKTOP    = 1
 PAGE_SYSTEM     = 2
@@ -66,6 +76,10 @@ PAGE_POINTER    = 6
 PAGE_START      = 7             ; auto-exec files at the cold start (pstart.s)
 PAGE_PRINT      = 8             ; the printer (pprint.s)
 PAGE_SERIALS    = 9             ; serial numbers (pser.s)
+PAGE_COMPAT     = 10            ; old programs: year 2000, backup, bypass
+                                ; (pcompat.s)
+PAGE_LANG       = 11            ; the programs' character set, later the
+                                ; screens' language (#33; pcompat.s)
 
 ; The INI text (src/inc/ini.inc): SETTINGS.INI whole, at most 2048 bytes
 ; as the desktop and gush read it

@@ -15,6 +15,7 @@ Usage: tests/settings/s8.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -99,7 +100,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_PRINT * SIDE_ROW + 7, t=6)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_PRINT, t=6)
         check("the Printing page", v.mem_get(s["page"], s["page"])[0], PAGE_PRINT)
         check("the printer in force: Epson FX-80 (none in the settings)", v.mem_get(s["sel"], s["sel"])[0], 0)
         check("in use: what the desktop set", bytes(v.mem_get(0x8465, 0x8472)), b"GU Epson FX-80")

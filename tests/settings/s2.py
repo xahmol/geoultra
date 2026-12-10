@@ -13,6 +13,7 @@ Usage: tests/settings/s2.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -114,7 +115,7 @@ def main():
         settle(8)
         check("at the start: the classic arrow, offsets 24, 50", (sprite() == pics[0], offsets()), (True, (24, 50)))
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_POINTER * SIDE_ROW + 7)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_POINTER)
         check("the Pointer page", sbyte("page"), PAGE_POINTER)
         g.png("settings-s2")
         press(X0 + 2 * STEP + 3, Y0 - 3, t=5)              # hand

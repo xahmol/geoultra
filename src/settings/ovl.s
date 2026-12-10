@@ -28,6 +28,10 @@ OvlFail:
         Stub DeskPress, 1
         Stub PrintDraw, 1       ; (pprint.s, the Printing page)
         Stub PrintPress, 1
+        Stub CompatDraw, 1      ; (pcompat.s, the Compatibility page)
+        Stub CompatPress, 1
+        Stub LangDraw, 1        ; (pcompat.s, the Language page)
+        Stub LangPress, 1
         Stub PtrDraw, 2         ; overlay 2: pptr.s
         Stub PtrPress, 2
         Stub SerDraw, 2         ; (pser.s, the Serials page)

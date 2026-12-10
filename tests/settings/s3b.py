@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -111,7 +112,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_TIME * SIDE_ROW + 7)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_TIME)
         check("the Time page", sbyte("page"), PAGE_TIME)
         check("defaults: summer time off, an empty text", (sbyte("sel", 0), ini()), (1, b""))
         def noadj():                                         # the text without adjust=

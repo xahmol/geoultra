@@ -488,7 +488,9 @@ geoWrite document, **install as system font** on a font.
 folder is shown; **validate disk** in the context menu does the same,
 or, in the list of all drives, checks the drive under the pointer.
 Every block the disk uses is followed (the same check as gush's
-`validate`, credited there); the pointer is an hourglass meanwhile. A
+`validate`); the pointer is an hourglass meanwhile. The check follows
+the design and error reports of **Super Validate 64/128** by Paul B.
+Murdaugh (ReRUN, March/April 1992), with his kind permission. A
 dialog then shows the files and blocks found and how many blocks the
 BAM, written anew, freed or took; or, when something is wrong, the
 file, the part that is bad, what is wrong with which block and the
@@ -810,25 +812,29 @@ box from inside any application, with a button for gush.
 *GeoUltra Settings, the Desktop page.*
 
 **GeoUltra Settings** (geos > GeoUltra > settings, or the toolbar's settings
-button) changes GeoUltra's settings without editing files: a list of
-pages on the left, the page on the right, and three buttons: **OK**
+button) changes GeoUltra's settings without editing files: the groups
+on the left (Look, System, Storage, Printing, Programs), the open
+group's pages as tabs in the title bar, the page below them, and three
+buttons: **OK**
 (save and leave), **Cancel** (leave; it asks when something was
 changed) and **Save** (save and stay). Most settings take effect when
 the desktop starts again (after OK); those read at the cold start say
 so on their page.
 
-| Page | What it sets |
+| Page (group) | What it sets |
 | ------- | ------------------------------- |
-| **Desktop** | the view, toolbar, clock and two panes; the sort order (name, date, size, type); what happens when a copied file is already there (ask, replace, skip, or replace only an older one); whether deleting asks first; icon colours by type |
-| **Theme** | edits the themes (see "Themes"): choose one with - and +, "use" makes it the desktop's, "copy" starts a new one from it; each part of the screen's style, ink and paper, with a preview; on the Ultimate 64 the palette (the 16 colours themselves) |
-| **System** | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); the character set of programs, **English** or **German** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them; from the next fresh start); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
-| **Time** | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |
-| **Drives** | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP |
-| **REU** | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks, free); the REU older applications see (512 KB to 4 MB per task) and the number of task slots; the print queue's size. Taken at the next start |
-| **Pointer** | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
-| **Start** | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
-| **Printing** | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
-| **Serials** | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
+| **Desktop** (Look) | the view, toolbar, clock and two panes; the sort order (name, date, size, type); what happens when a copied file is already there (ask, replace, skip, or replace only an older one); whether deleting asks first; icon colours by type |
+| **Theme** (Look) | edits the themes (see "Themes"): choose one with - and +, "use" makes it the desktop's, "copy" starts a new one from it; each part of the screen's style, ink and paper, with a preview; on the Ultimate 64 the palette (the 16 colours themselves) |
+| **System** (System) | the turbo (full speed, off, or a step chosen with - and +, shown in MHz; it changes at once); the programs that must run at 1 MHz (add, remove); how long the system waits without input before it hibernates (off, 15 s, 30 s, 1 min, 5 min); **defaults**: every setting back to its default (the serial numbers, the favourites and the version stay; the old file is kept as `SETTINGS.OLD`; start GeoUltra again for all of them to apply) |
+| **Time** (System) | the time server (click the box to type it); "now" sets the clock from it; the time zone in quarter hours; summer time by the EU's rule or off; the date and time by hand. The server also sets the clock at every start |
+| **Drives** (Storage) | drives A-D with their images: "choose" browses the Ultimate for an image and mounts it, "none" unmounts it; long names on or off per drive; a DNP's size with "resize"; "new image" makes an empty D64, D71, D81 or DNP |
+| **REU** (Storage) | how the 16 MB are used (a cell per 64 KB: the system, each drive, the tasks, free); the REU older applications see (512 KB to 4 MB per task) and the number of task slots; the print queue's size. Taken at the next start |
+| **Pointer** (Look) | the mouse pointer: a classic arrow, a large arrow, a hand or a crosshair, and its colour. A pointer drawn in GEOS 2.0's Preference Manager, or a program's own pointer, shows instead while it is set (until the next start, or the next choice here) |
+| **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
+| **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
+| **Language** (System) | the character set of programs, **English** or **German** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them), from the next fresh start; GeoUltra's own screens in other languages come here later |
+| **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (on, off); the protection bypass for licensed copies (off, on: see "Serial numbers") |
+| **Serials** (Programs) | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
 
 Everything is kept in `GEOULTRA/SETTINGS.INI` on the stick, a plain
 text file you can also edit on a PC ("Files on the stick" lists the
@@ -980,7 +986,7 @@ prints it.
 - As geoWrite does when it prints, **DATE**, **TIME** and **PAGE** in
   the header or footer (in capitals, anywhere in the text) become the
   date ("December 10, 2026"), the time ("3:07 PM") and the page number;
-  with Settings > System > Programs: German, **DATUM**, **ZEIT** and
+  with Settings > System > Language > Programs: German, **DATUM**, **ZEIT** and
   **SEITE** ("10. Dezember 2026", "15:07"), as German geoWrite has them.
   The date and time are the system clock's when GU PostScript starts.
 
@@ -1099,7 +1105,8 @@ Serials page yourself.
 
 ## The bypass
 
-The Serials page also has a **Bypass** switch, off by default. Switched
+Settings' Compatibility page (in the Programs group, beside Serials)
+has a **Bypass** switch, off by default. Switched
 on, GeoUltra answers each application with the serial it stored, and
 lets an application from an image of its original disk install itself.
 These measures go around Berkeley's copy protection.
@@ -1159,7 +1166,7 @@ current folder, the time and a close button.
 A mouse click on the input line puts the cursor there.
 
 **Character set:** gush always works with the English character set and
-keyboard, also when Settings > System > Programs is set to German: the
+keyboard, also when Settings > System > Language > Programs is set to German: the
 keys are the English (US) ones (Z and Y as printed, `:` `;` `@` as
 printed) and the keys in the table above type the characters given
 there. A German file name with umlauts shows in gush as `{ | } ~ [ \ ]`

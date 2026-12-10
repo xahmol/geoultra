@@ -11,15 +11,16 @@ Usage: tests/settings/s1.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
-PAGE_DESKTOP, PAGE_SYSTEM = 1, 2
-CHAR_Y = 171 - 8 - 18                   # psys.s CHAR_Y (PAGE_BOTTOM - 8 - 18), #32
-CHAR_ENGLISH_X, CHAR_GERMAN_X = 150, 216
+PAGE_DESKTOP, PAGE_SYSTEM, PAGE_LANG = 1, 2, 11
+CHAR_Y = 16 + 20                        # pcompat.s: the Language page's row
+CHAR_ENGLISH_X, CHAR_GERMAN_X = 172, 236  # (#32; the System page's until 2026-12-10)
 SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
 Y0, DY, X1, X2 = 16 + 20, 18, 130, 186         # pdesk.s COL1, COL2
 CANCEL_XY = (27 * 8 + 24, 188)
@@ -101,10 +102,10 @@ def main():
         check("started from the desktop: the Desktop page", sbyte("page"), PAGE_DESKTOP)
         check("no Ultimate: nothing to write, an empty text", (sbyte("noFile"), ini()), (1, b""))
         g.png("settings-s1")
-        press(20, SIDE_TOP + PAGE_SYSTEM * SIDE_ROW + 7)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SYSTEM)
         check("a click on System: that page", sbyte("page"), PAGE_SYSTEM)
         g.png("settings-s1-system")
-        press(20, SIDE_TOP + PAGE_DESKTOP * SIDE_ROW + 7)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_DESKTOP)
         check("and back on Desktop", sbyte("page"), PAGE_DESKTOP)
         press(X2 + 3, Y0 - 3)                               # view: icons
         check("view: icons chosen, marked changed", (sbyte("sel", 0), sbyte("dirty")), (1, 1))
@@ -121,7 +122,7 @@ def main():
               b"[desktop]\r\nview=list\r\nsort=size\r\ncopy=skip\r\ndelete=now\r\n")
         g.png("settings-s1-rows")
         g.png("settings-s1-chosen")
-        press(20, SIDE_TOP + PAGE_SYSTEM * SIDE_ROW + 7)    # System: Programs German
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_LANG)      # System > Language: German
         press(CHAR_GERMAN_X + 3, CHAR_Y - 3)
         check("Programs German: [system] charset=de", ini().endswith(b"[system]\r\ncharset=de\r\n"), True)
         g.png("settings-s1-charset")

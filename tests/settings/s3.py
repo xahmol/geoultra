@@ -11,6 +11,7 @@ Usage: tests/settings/s3.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -100,7 +101,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_SYSTEM * SIDE_ROW + 7)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SYSTEM)
         check("the System page", sbyte("page"), PAGE_SYSTEM)
         check("defaults: full speed, hibernation 30 s", (sbyte("sel", 0), sbyte("sel", 1)), (0, 2))
         g.png("settings-s3")

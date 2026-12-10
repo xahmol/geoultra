@@ -14,6 +14,7 @@ import io
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
@@ -94,7 +95,7 @@ def main():
         u.boot(crt)
         time.sleep(20)
         call(k["Settings"])
-        press(20, SIDE_TOP + PAGE_TIME * SIDE_ROW + 7)
+        goto(press, lambda a: u.read(a, 1)[0], s, PAGE_TIME)
         check("settings on its Time page", u.read(s["page"], 1)[0], PAGE_TIME)
         press(*NOW_XY, t=15)
         import datetime

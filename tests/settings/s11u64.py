@@ -19,6 +19,7 @@ import io
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
@@ -143,7 +144,7 @@ def main():
         u.boot(crt)
         time.sleep(20)
         call(k["Settings"])
-        press(20, SIDE_TOP + PAGE_DRIVES * SIDE_ROW + 7, t=8)
+        goto(press, lambda a: u.read(a, 1)[0], s, PAGE_DRIVES, t=8)
         press(CHOOSE_X + 10, ROW0_Y + 3 * ROW_DY - 5, t=8)          # D: choose
         check("the browser", obyte("mode"), 1)
         open_entry("test")

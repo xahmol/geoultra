@@ -14,6 +14,7 @@ Usage: tests/settings/s4.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -114,7 +115,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_THEME * SIDE_ROW + 7, t=6)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_THEME, t=6)
         names = bytes(v.mem_get(s["themeNames"], s["themeNames"] + 15)).split(b"\0")[0]
         check("the Theme page: one theme, GeoUltra, the first part (border)",
               (sbyte("page"), sbyte("themeCount"), names, sbyte("themePart")), (PAGE_THEME, 1, b"GeoUltra", 0))

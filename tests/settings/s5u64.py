@@ -21,6 +21,7 @@ import io
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
@@ -161,7 +162,7 @@ def main():
         u.boot(crt)
         time.sleep(20)
         call(k["Settings"])
-        press(20, SIDE_TOP + PAGE_DRIVES * SIDE_ROW + 7, t=8)
+        goto(press, lambda a: u.read(a, 1)[0], s, PAGE_DRIVES, t=8)
         shot("rows")
         press(CHOOSE_X + 10, row(3) - 5, t=8)               # D: choose
         check("the browser, in GEOULTRA", (obyte("mode"),
@@ -197,7 +198,7 @@ def main():
         check("FE_MOUNT gus5.dnp on D (8 tracks)",
               u.fe(FE_MOUNT, s0="/d", s1=UDIR + "/gus5.dnp", timeout=120)[0], 0)
         u.write(s["curOvl"], b"\xff")
-        press(20, SIDE_TOP + PAGE_DRIVES * SIDE_ROW + 7, t=8)   # the page anew
+        goto(press, lambda a: u.read(a, 1)[0], s, PAGE_DRIVES, t=8)   # the page anew
         for _ in range(4):
             press(TUP_X + 7, row(3) + LINE2 - 5, t=3)
         shot("tracks")

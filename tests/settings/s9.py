@@ -14,6 +14,7 @@ Usage: tests/settings/s9.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -22,6 +23,7 @@ from vicemon import RESP_CHECKPOINT  # noqa: E402
 
 PAGE_PRINT = 8
 PAGE_SERIALS = 9
+PAGE_COMPAT = 10                        # (the bypass row since 2026-12-10)
 Y0, DY = 16 + 20, 14            # (pser.s: the rows' baselines)
 COL2, COL3 = 196, 240
 LIST_X, LIST_TOP = 92, 16 + 20 + 3 * 14 + 4 + 3
@@ -104,7 +106,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_SERIALS * SIDE_ROW + 7, t=6)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SERIALS, t=6)
         check("the Serials page (the tenth)", v.mem_get(s["page"], s["page"])[0], PAGE_SERIALS)
         g.png("settings-s9")
         press(COL2 + 3, Y0 - 3, t=3)                        # fixed: a number asked
@@ -113,10 +115,12 @@ def main():
         check("fixed: [system] serial=12AB", b"serial=12AB\r\n" in settings_text(), True)
         press(COL3 + 3, Y0 - 3, t=4)                        # GeoUltra
         check("GeoUltra: serial=4755 (its own number)", b"serial=4755\r\n" in settings_text(), True)
-        press(COL2 + 3, Y0 + 2 * DY - 3, t=3)               # the bypass on: the disclaimer
-        g.png("settings-s9-disc")
-        press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, t=3)     # its OK
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_COMPAT, t=4)   # the bypass:
+        press(236 + 3, 16 + 20 + 2 * 20 - 3, t=3)           # Compatibility (pcompat.s)
+        g.png("settings-s9-disc")                           # since 2026-12-10: the
+        press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, t=3)     # disclaimer, its OK
         check("bypass on: protection=bypass", b"protection=bypass\r\n" in settings_text(), True)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SERIALS, t=6)  # (Serials again)
         press(BTN_X + 10, LIST_TOP + 9, t=3)                # add: the class, the number
         g.png("settings-s9-add1")
         g.queue("geoWrite\r", settle=3)

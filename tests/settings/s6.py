@@ -14,6 +14,7 @@ Usage: tests/settings/s6.py
 import os
 import sys
 import time
+from pages import goto  # noqa: E402  (the groups and tabs)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
@@ -122,7 +123,7 @@ def main():
         v.resume()
         settle(8)
         call(k["Settings"], 0, t=8)
-        press(20, SIDE_TOP + PAGE_REU * SIDE_ROW + 7, t=6)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_REU, t=6)
 
         def bank(n):
             return cell(GRID_ROW + n // 16, GRID_CARD + n % 16)

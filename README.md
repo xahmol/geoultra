@@ -146,9 +146,11 @@ come from GeoUTools' GeoUTime, which took the exchange from
 [ntp2ultimate](https://github.com/MaxPlap/ntp2ultimate) by MaxPlap.
 
 Behaviour modelled on another program, with its author's permission:
-gush's `validate` (src/kernal/enginevalid.s) checks disks and reports
-errors as **Super Validate 64/128** by Paul B. Murdaugh (ReRUN, 1992)
-does; own code, written from his program's documentation.
+Validate (the desktop's "validate disk" and gush's `validate`;
+src/kernal/enginevalid.s) checks disks and reports errors following the
+design and error reports of **Super Validate 64/128** by Paul B.
+Murdaugh (ReRUN, March/April 1992); own code, written from his
+program's documentation.
 
 ## Serial numbers and copy protection
 
@@ -163,7 +165,7 @@ GeoUltra has optional measures that go further: answering each
 application with the serial it stored, and letting an application from a
 D64 image of its original disk install itself. These bypass Berkeley's
 copy protection. They are **off by default** and are switched on on
-Settings' Serials page (or `[system] protection=bypass` in
+Settings' Compatibility page (or `[system] protection=bypass` in
 `GEOULTRA/SETTINGS.INI`). They live in one separate module,
 `src/kernal/bypass.s`; `make BYPASS=0` builds GeoUltra without it.
 

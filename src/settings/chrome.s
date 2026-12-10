@@ -45,7 +45,7 @@ T_LINE          = 2             ; none
 S_BAR           = 1             ; selection's: invert, bar, frame
 S_FRAME         = 2
 TITLE_LEFT      = 8             ; line, none: the title's x
-BOLD_EXTRA      = 17            ; the title's width in bold over plain (a
+BOLD_EXTRA      = 8             ; the title's width in bold over plain (a
                                 ; pixel per character)
 DB_CARD_L       = 8             ; DEF_DB_POS: x 64-255, y 32-127, and its
 DB_CARD_R       = 32            ; shadow (8 more): its cards
@@ -699,7 +699,7 @@ Swap:   asl a                   ; (the known six-instruction nibble swap)
         rol a
         rts
 
-; TitleBar: the title bar (y 0-15) with "GeoUltra Settings", by the
+; TitleBar: the title bar (y 0-15) with "Settings", by the
 ; theme's title bar style: stripes (every other line, a gap for the
 ; title, as GEOS windows), solid (inverted), line or none (the title in
 ; bold at the left; the line under the bar is DrawAll's). Destroys A,
@@ -780,11 +780,12 @@ BarSpan:
         sta r4H
         rts
 
-; TitleX: r11 = the centred title's x (from cTmp, its width).
+; TitleX: r11 = the title's x, centred over the group list (from cTmp,
+; its width).
 TitleX: lda cTmp
         lsr a
         sta r11L
-        lda #160
+        lda #SIDE_LINE / 2
         sec
         sbc r11L
         sta r11L
@@ -929,7 +930,9 @@ IniExt:         .byte "ini"
 OnText:         .byte " on ", 0
 ChromeLine:     .byte 0, 1, 2, 3, 5, 9 ; (C_* order: their lines)
 Title:          .byte BOLDON
-TitleW:         .byte "GeoUltra Settings", PLAINTEXT, 0
+TitleW:         .byte "Settings", PLAINTEXT, 0   ; (over the group list: the
+                                ; open group's tabs take the bar's right part,
+                                ; settings.s DrawTabs; the user, 2026-12-10)
 
         .segment "BSS"
 
