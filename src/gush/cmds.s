@@ -10,6 +10,7 @@
         .import Parse, argc, argLo, argHi
         .export Run, ArgR0, PutArg, Print, Say, Fail, FailPath, Decimal, num
         .import CmdCp, CmdMv, CmdRm, CmdMkdir, CmdRmdir, CmdCat, CmdMore, CmdDf
+        .import CmdValidate
         .import StartProgram, CmdMount, CmdUmount, CmdMkimg, CmdFree
         .import CmdTurbo, CmdDate, CmdReboot, CmdNtp, CmdSet, CmdUnset
         .import VarSet, varName, IsNameChar, Redirect, EndRedirect, sinkPause
@@ -162,6 +163,8 @@ Commands:
         .word CmdMore
         .byte "df", 0
         .word CmdDf
+        .byte "validate", 0
+        .word CmdValidate
         .byte "mkimg", 0
         .word CmdMkimg
         .byte "mount", 0
@@ -288,8 +291,9 @@ CmdHelp:
 HelpAll:                        ; (lines of 52 at most: 53 wraps)
         .byte "commands: [ cd clear cp date df echo exit false free", CR
         .byte "help ifconfig ls mkdir mkimg more mount mv ntp pwd", CR
-        .byte "read reboot rm rmdir set source test true turbo", CR
-        .byte "umount unset wget; if/while/for; NAME=value, $NAME;", CR
+        .byte "read reboot rm rmdir set source test true", CR
+        .byte "turbo umount unset validate wget;", CR
+        .byte "if/while/for; NAME=value, $NAME;", CR
         .byte "a program's or a script's name starts it.", CR
         .byte "help NAME: a command's use.", 0
 Usage:  .byte "cd [path]", 0
@@ -322,6 +326,7 @@ Usage:  .byte "cd [path]", 0
         .byte "turbo [-s] [step]", 0
         .byte "unset name...", 0
         .byte "umount /drive", 0
+        .byte "validate [path]", 0
         .byte "wget [-O name] http://host[:port]/path", 0
         .byte 0
 NoHelp: .byte "no help for ", 0

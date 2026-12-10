@@ -90,6 +90,13 @@ the German page. For the user, as only a person can judge them:
 19. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
     Gazette12-26`; `make deploy-apps` first, which replaces the test
     folder's copy): it lists and its documents open.
+20. **Validate in gush** (#11), on copies only: `validate /a` on the
+    system disk and on a work disk of yours (a D64, a D81, the apps DNP):
+    "N files, M blocks in use" and normally "0 blocks freed, 0 taken"
+    (a disk written by other programs may free a few lost blocks); after
+    a reboot (the images written back) the same again, and `df` agrees.
+    `validate /e` is refused (read-only). A disk you know is damaged, if
+    you have one: the three lines, and the disk unchanged.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

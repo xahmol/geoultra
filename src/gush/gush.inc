@@ -50,6 +50,7 @@ FE_RUNDOC       = 35            ; (an application on E with a document)
 FE_NOT_SUPPORTED = $4E          ; (engine.inc)
 FE_UCI          = 30
 FE_KEYS         = 38            ; the keyboard: English or the setting's (engine.inc, locale.s)
+FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (engine.inc, enginevalid.s)
 
 ; Redirection markers: Parse makes an unquoted >, >> or < a word of one
 ; of these bytes (redir.s)

@@ -54,7 +54,8 @@ FE_RUNDOC       = 35            ; an application on E started with a document
 FE_SERIALS      = 36            ; [serials] from an INI text (serials.s)
 FE_PDFCOL       = 37            ; GU PDF's colour: a band, a page's end (enginepdf.s)
 FE_KEYS         = 38            ; the keyboard: English or the setting's (locale.s)
-FE_COUNT        = 39
+FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (enginevalid.s, #11)
+FE_COUNT        = 40
 FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
 
 ; FE_COPY, FE_MOVE: flags (r2L)
@@ -321,6 +322,80 @@ imOff           = FE_WORK + 60  ; module 89: a place in the paths compared
 imWild          = FE_WORK + 61  ; module 88 Probe: the part is a pattern (* ?)
 imBuf           = feInfo + 16   ; module 89: 16 bytes of a path (feInfo's
                                 ; 32 bytes are kept at IMG_SAVE meanwhile)
+
+; FE_VALIDATE (enginevalid.s, fevalid.inc), over the same place
+vBank           = feInfo        ; the call's scratch bank (the map, below)
+vType           = feInfo + 1    ; the drive's DRV_* type
+vTracks         = feInfo + 2    ; its tracks
+vT              = feInfo + 3    ; the block being checked
+vS              = feInfo + 4
+vPT             = feInfo + 5    ; the block that links to it (0: none)
+vPS             = feInfo + 6
+vWhat           = feInfo + 7    ; VE_*: the part being checked
+vWhy            = feInfo + 8    ; VW_*: what is wrong with it
+vErrT           = feInfo + 9    ; the block in error and the one before it
+vErrS           = feInfo + 10
+vErrPT          = feInfo + 11
+vErrPS          = feInfo + 12
+vRec            = feInfo + 13   ; a VLIR file's record
+vDirT           = feInfo + 14   ; the directory block in diskBlkBuf, the
+vDirS           = feInfo + 15   ; entry's offset (0: none) and the page's
+vDirO           = feInfo + 16   ; number (vDirT-vPage: one folder level
+vPage           = feInfo + 17   ; on the stack, in this order)
+vFiles          = feInfo + 18   ; files checked (word)
+vBlocks         = feInfo + 20   ; blocks in use (word)
+vFreed          = feInfo + 22   ; blocks the BAM had used, now free (word)
+vAlloc          = feInfo + 24   ; blocks the BAM had free, now used (word)
+vDepth          = feInfo + 26   ; folders gone into (native)
+vDataT          = feInfo + 27   ; the entry: its first data block,
+vDataS          = feInfo + 28
+vHdrT           = feInfo + 29   ; its GEOS header (or REL side sectors),
+vHdrS           = feInfo + 30
+vStruct         = feInfo + 31   ; its structure (1: VLIR),
+vKind           = feInfo + 32   ; its CBM type (& 7),
+vCnt            = feInfo + 33   ; its size in blocks (word)
+vByte           = feInfo + 35   ; a byte of the map
+vMask           = feInfo + 36   ; its bit
+vSect           = feInfo + 37   ; sectors on the track
+vPrevDT         = feInfo + 38   ; the directory block before vDirT
+vPrevDS         = feInfo + 39
+vPhase          = feInfo + 40   ; 0: the border block, 1: the directory
+        .assert vPhase < feM, error, "engine.inc: FE_VALIDATE's variables over feM"
+VB_MAP          = $0000         ; in vBank: the map (8 KB),
+VB_INDEX        = $E000         ; a VLIR index block,
+VB_STACK        = $F000         ; the folders gone into, 4 bytes each
+VB_DEPTH        = 64            ; folder levels at most
+; vWhat (the report's VR_WHAT): Super Validate's errors, in his order
+VE_OK           = 0             ; all well: the BAM written anew
+VE_OPEN         = 1             ; the disk cannot be opened
+VE_BORDER       = 2             ; the border block (the GEOS desktop's)
+VE_DIRPAGE      = 3             ; a directory page (VR_PAGE: which)
+VE_HEADER       = 4             ; a file's GEOS header block
+VE_INDEX        = 5             ; a VLIR file's index block
+VE_RECORD       = 6             ; a VLIR record (VR_REC: which)
+VE_CORRUPT      = 7             ; a sequential file's chain
+VE_FOLDER       = 8             ; a folder's header (native)
+; vWhy (VR_WHY)
+VW_LINK         = 1             ; a link to no block of this disk
+VW_READ         = 2             ; the block cannot be read
+VW_TWICE        = 3             ; the block is used twice (or a loop)
+VW_DEEP         = 4             ; folders deeper than VB_DEPTH
+; The report (FE_VALIDATE's r1: VR_LEN bytes)
+VR_WHAT         = 0
+VR_WHY          = 1
+VR_T            = 2             ; the block in error
+VR_S            = 3
+VR_PT           = 4             ; the block linking to it: where the chain
+VR_PS           = 5             ; can be cut (0/0: none)
+VR_REC          = 6
+VR_PAGE         = 7
+VR_NAME         = 8             ; the file's name (16 bytes, zero-ended;
+                                ; empty for the disk's own parts)
+VR_FILES        = 25            ; (words)
+VR_BLOCKS       = 27
+VR_FREED        = 29
+VR_ALLOC        = 31
+VR_LEN          = 33
 
 ; FE_NTP (enginentp.s), over the same place
 nTime           = feInfo        ; the time: NTP seconds, then Unix ones (4)

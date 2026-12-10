@@ -145,6 +145,11 @@ exchange and date arithmetic of GeoUltra's `ntp` (src/kernal/enginentp.s)
 come from GeoUTools' GeoUTime, which took the exchange from
 [ntp2ultimate](https://github.com/MaxPlap/ntp2ultimate) by MaxPlap.
 
+Behaviour modelled on another program, with its author's permission:
+gush's `validate` (src/kernal/enginevalid.s) checks disks and reports
+errors as **Super Validate 64/128** by Paul B. Murdaugh (ReRUN, 1992)
+does; own code, written from his program's documentation.
+
 ## Serial numbers and copy protection
 
 GEOS applications from Berkeley Softworks key themselves to the serial

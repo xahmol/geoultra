@@ -58,7 +58,8 @@ OvlFail:
         Stub CmdRead, 2
         Stub CmdTrue, 2
         Stub CmdFalse, 2
-        Stub Complete, 3        ; overlay 3: complete.s
+        Stub Complete, 3        ; overlay 3: complete.s, valid.s
+        Stub CmdValidate, 3
         Stub CmdIfconfig, 4     ; overlay 4: net.s
         Stub CmdWget, 4
 

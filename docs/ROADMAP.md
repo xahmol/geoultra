@@ -52,6 +52,7 @@ each one stands.
 - GU PostScript and `gwtool ps` replace DATE, TIME and PAGE in the header and footer with the date, the time and the page number, as geoWrite does when it prints (German geoWrite's DATUM, ZEIT and SEITE with Programs: German) ([#39](https://github.com/xahmol/geoultra/issues/39))
 - An hourglass from the system itself while it writes disk images back (with their first backup copy) and saves the session; `backup=off` in SETTINGS.INI switches the backup copy off for large images (on by default; a switch in Settings comes with its Compatibility page) ([#17](https://github.com/xahmol/geoultra/issues/17))
 - PC tools: `geosdisk.py` reads G64 images of originals completely (69 of the 70 G64 images here; the 70th is a known damaged copy): the bytes after a sector's checksum and other data marks no longer lose sectors ([#36](https://github.com/xahmol/geoultra/issues/36))
+- Validate in gush: `validate /c` checks a disk and writes its BAM anew, with Super Validate's reports (by Paul B. Murdaugh, with his permission) when something is wrong; the desktop's menu entry follows ([#11](https://github.com/xahmol/geoultra/issues/11))
 
 ## In progress
 
@@ -71,7 +72,7 @@ can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass, the backup copy)
 - `ifconfig` in gush: every network interface the Ultimate has (wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), a disabled one shown as such ([#6](https://github.com/xahmol/geoultra/issues/6))
-- Validate for a disk from the desktop and gush ([#11](https://github.com/xahmol/geoultra/issues/11))
+- Validate for a disk from the desktop's menus (gush has it, above) ([#11](https://github.com/xahmol/geoultra/issues/11))
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself ([#22](https://github.com/xahmol/geoultra/issues/22))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)

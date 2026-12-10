@@ -922,6 +922,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 128, 129, 130 | ToBASIC: `LOAD "name",dev[,1][:rest]` read (128), boot files of other GEOS systems refused (129), the program staged in REU bank 188 and fetched into place after the switch to BASIC (130) | tobasic.s |
 | 140 | the German character set: the keyboard tables (`FE_KEYS`, the cold start) and the German system font fetched over the resident one | locale.s |
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
+| 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

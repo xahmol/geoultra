@@ -1216,6 +1216,7 @@ their number; `exit N` ends it with status N.
 | `mkdir [-t tracks] path...`, `rmdir path...` | folders (`-t`: a 1581 partition's size) |
 | `cat [path...]`, `more [path...]` | show files; `more` a page at a time |
 | `df [path]` | free and total space |
+| `validate [path]` | check the disk of a drive and make its BAM anew (below) |
 | `mount`, `mount image /drive`, `umount /drive` | the drives' images; mount or unmount one |
 | `mkimg [-t tracks] type path [name]` | a new empty `d64`, `d71`, `d81` or `dnp` image |
 | `free` | the REU's use |
@@ -1236,6 +1237,39 @@ accessory runs and returns to gush; an external command (a GEOS file
 of class `gush cmd`) runs inside gush; a text file runs as a script.
 Your own external commands go into `GEOULTRA/bin`
 (docs/reference/GUSH_COMMANDS.md explains how to write them).
+
+## validate: checking a disk
+
+`validate /c` checks the disk in drive C (`validate` alone: the current
+drive; an image you went into with `cd` is checked too, drive E and the
+system fonts are not). It follows every block the disk uses: the
+directory header and BAM, the GEOS border block, the directory pages,
+and per file its header block, its chain or its VLIR index and each
+record; on a native drive each folder in turn. A link outside the disk,
+a block that cannot be read and a block used twice are errors.
+
+All well: the files and blocks it found, and the BAM is written anew
+from them, so blocks the BAM wrongly had in use are freed and blocks it
+wrongly had free are taken:
+
+    $ validate /c
+    3 files, 107 blocks in use
+    the BAM written anew: 1 block freed, 0 taken
+
+An error stops the check and leaves the disk as it was. Three lines say
+which part is bad, what is wrong with which block, and the block before
+it, where the chain can be cut (with a block editor) to repair it:
+
+    $ validate /c
+    notes: the file is bad
+    a link to 99/0, outside the disk
+    the block before it: 17/1
+
+The checks and reports follow **Super Validate 64/128** by Paul B.
+Murdaugh (ReRUN, 1992), with his kind permission; GeoUltra's code is
+its own. A 1571's second BAM track (53) is left as it is, and a 1581's
+partitions are counted as a whole, not checked inside. Validate from the
+desktop's menus is planned.
 
 # Files on the stick
 

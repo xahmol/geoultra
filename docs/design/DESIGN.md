@@ -227,7 +227,7 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   (src/kernal/keyboard.s, ARCHITECTURE.md "Keyboard"); and the system
   font's character 128, the C= sign of Berkeley's menu shortcuts (#29).
 
-## Validate (issue #11; planned 2026-12-10)
+## Validate (issue #11; gush 2026-12-10, the desktop to come)
 
 Paul B. Murdaugh, the author of Super Validate (ReRUN, March/April 1992),
 agreed on 2026-12-10 that GeoUltra's Validate follows his program's
@@ -260,6 +260,29 @@ his documentation (behaviour only):
   a script (a cross-linked chain, a bad border block, a broken VLIR
   record, a chain beyond the last track), each report checked, and a
   clean disk whose BAM had leaked blocks freed.
+
+**Done for gush (2026-12-10):** `FE_VALIDATE` (39; src/kernal/enginevalid.s,
+modules 143-148) and gush's `validate [path]` (src/gush/valid.s, overlay
+3). The map is a bitmap in a free REU bank (the first one after
+`FE_FIRST_BANK` that no drive and no kept image copy uses; 32 x 256
+bytes, the native BAM's layout: a set bit is a block in use), with the
+VLIR index and a stack of 64 folder levels in the same bank. The whole
+disk is checked from its root, whatever folder the path names. Marked
+first: the header and BAM blocks (1541 18/0, 1571 18/0 and 53/0, 1581
+40/0-2, native 1/0-1/33). A 1571's track 53 is left as the BAM has it
+(DOS keeps it all in use); a 1581 partition (CBM type 5) is marked as
+its blocks in a row, not checked inside. A file's header block is
+followed as a chain (one block for a GEOS file). Without an error the BAM
+is compared block by block with the map: the driver's `FindBAMBit`,
+`AllocateBlock` and `FreeBlock` on 1541, 1571 and 1581, the working copy
+in REU bank 1 a track at a time on native drives; `PutDirHead` writes
+it. Test tests/engine/validate.py (`make test-engine`, VICE, 21
+checks): a D64, a DNP with a folder, gush's D81 and a D71; the BAM wrong
+both ways; five kinds of damage, each report and the BAM left as it
+was. Found on the way: OvReport tested Y's zero for "no error" (sta keeps
+the flags), and the border block's test looked at its sector. The
+desktop's entry (the disk menu, a mounted image's context menu) waits
+for room in the desktop's core (3 bytes free).
 
 ## Still open
 

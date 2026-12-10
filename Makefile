@@ -600,6 +600,7 @@ test-engine: all
 	$(PYTHON) tests/engine/e2.py
 	$(PYTHON) tests/engine/long.py
 	$(PYTHON) tests/engine/dst.py
+	$(PYTHON) tests/engine/validate.py
 
 # gush, the GeoUltra shell (tests/gush/g*.py, docs/design/GUSH.md): started from a
 # test D81 in VICE, keys through keyVector and GEOS's key queue, its screen
