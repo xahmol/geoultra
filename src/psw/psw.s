@@ -9,7 +9,7 @@
         .include "psw.inc"
 
         .export docName, paperW, paperH, ShowPage
-        .import FontInit, Prescan, Prolog, Pages, OutOpen, OutClose, OutDelete, outErr, FindFonts
+        .import ProcLoad, FontInit, Prescan, Prolog, Pages, OutOpen, OutClose, OutDelete, outErr, FindFonts
         .import docWidth, hdrFlags, headH, footH, pageH, docV20
         .import __BSS_RUN__, __BSS_SIZE__, real, Defaults, Options
 
@@ -40,6 +40,7 @@ nameLine: .res 2
 Start:  lda r0L                 ; (before ClearBss: options is in BSS)
         pha
         jsr ClearBss
+        jsr ProcLoad            ; (first: dirEntryBuf is psw's own entry)
         pla
         sta options
         lda #ST_WR_FORE         ; (the background screen's memory is the
@@ -256,6 +257,7 @@ Write:  lda #<docName
         txa
         bne @out
         jsr Prolog              ; (the fonts' images read for the glyphs)
+        bcs @self               ; (its own record 1 not read)
         jsr Open                ; the document again for the pages
         txa
         bne @read2
@@ -270,6 +272,11 @@ Write:  lda #<docName
 @read2: jsr OutClose            ; (the document not read again: the
         jsr OutDelete           ; partial file goes)
 @read:  lda #MSG_READ
+        sta status
+        rts
+@self:  jsr OutClose            ; (the partial file goes)
+        jsr OutDelete
+        lda #MSG_SELF
         sta status
         rts
 @outDel:
@@ -339,11 +346,13 @@ Report: ldx status
 MSG_DONE        = 0
 MSG_READ        = 1
 MSG_OUT         = 2
-MsgLo:  .byte <TDone, <TRead, <TOut
-MsgHi:  .byte >TDone, >TRead, >TOut
+MSG_SELF        = 3             ; (its record 1, the prolog, not read)
+MsgLo:  .byte <TDone, <TRead, <TOut, <TSelf
+MsgHi:  .byte >TDone, >TRead, >TOut, >TSelf
 TDone:  .byte "Written to GEOULTRA/print:", 0
 TRead:  .byte "This document cannot be read:", 0
 TOut:   .byte "No file in GEOULTRA/print for:", 0
+TSelf:  .byte "GU PostScript is damaged, for:", 0
 Class:  .byte "Write Image V2", 0
 
 filesDlg:

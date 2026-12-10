@@ -13,7 +13,10 @@ outline, tab stops, all alignments and line spacings, pictures, header
 and footer, on A4. The LW and GU fonts (IDs 27-37) become the
 printer's own fonts as real text: Times, Helvetica, Courier, Avant
 Garde, Bookman, Helvetica Narrow, New Century Schoolbook, Palatino,
-Zapf Chancery, Symbol, Zapf Dingbats (`realtext.s`). It is on drive E
+Zapf Chancery, Symbol, Zapf Dingbats (`realtext.s`); a national font
+(the family + 400 for German: GU Serif GE 427, GU Sans GE 428, GU Mono
+GE 430, the letters in the DIN 66003 places, #32) becomes the same font
+re-encoded with those letters (the prolog's `SG` and `DEV`). It is on drive E
 and starts from the desktop and from gush with a document. On the U64
 (2026-11-19) GeoUTools' manual (11 pages, pictures) takes about a
 minute and its file is gwtool ps's byte for byte.
@@ -34,7 +37,16 @@ twice through GEOS's VLIR calls (`OpenRecordFile`, `ReadRecord`):
    each font and style uses.
 2. **Prolog**: the PostScript procedures and one Type 3 font per font
    and style, made from the font's bitmap glyphs as GeoUltra's kernal
-   draws them (`font.s`).
+   draws them (`font.s`). The procedures and the national vectors are
+   not in the program: they are its VLIR record 1, made from gwps's
+   `PROLOG` (`tools/dev/mkpswprolog.py`, with `pswnat.inc`, the
+   national font offsets and suffixes for `realtext.s`), so both writers
+   write the same text and a language pack only adds a table entry.
+   `emit.s` ProcLoad reads the record at the start through the program's
+   own index block (`dirEntryBuf` is its entry then, as for gush's
+   overlays: from drive E too) and keeps it in the application's REU
+   bank 7; Procs writes it. Without the record, the partial file is
+   deleted and the box says "GU PostScript is damaged".
 3. **Pages**: each page record laid out line by line as geoWrite
    measures lines (`layout.s`: margins, tab and decimal stops, the break
    after the last space, line height and leading, alignment and
@@ -70,8 +82,11 @@ written, then a picture record, in the background screen's place
   test; its file must be the same as `gwtool ps`'s, byte for byte.
   `--doc=features`: psref.py's test document (GU fonts at 10-24
   points, header and footer, alignments, spacings, decimal tabs)
-  against `gwtool ps`, with real text. `--letter`, `--c64` click those
-  in the options box (gwtool ps `--letter`, `--bitmap`).
+  against `gwtool ps`, with real text, and a fourth page in the GE
+  fonts (from the disk), its German letters checked in ghostscript's
+  text. `--letter`, `--c64` click those in the options box (gwtool ps
+  `--letter`, `--bitmap`). `--norec`: the program without its record 1
+  (its sequential build): the partial file deleted.
 - `tests/print/psent.py`: started with a document from gush and from the
   desktop's context menu (the engine's `FE_RUNDOC`: an application on
   drive E with a document), each file the same as `gwtool ps`'s.

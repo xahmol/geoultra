@@ -7,7 +7,7 @@
 
         .include "psw.inc"
 
-        .export Prescan, Prolog, Pages, ReadRec, Down, FindFonts, runAt, runEnd, lineY, real
+        .export ProcLoad, Prescan, Prolog, Pages, ReadRec, Down, FindFonts, runAt, runEnd, lineY, real
         .export docWidth, nPages, hdrFlags, headH, footH, pageH, docV20, top, dry
         .import ShowPage, Measure, Token, Next, StateInit, nch, lineH, lineB, ended, first, recEnd
         .import curFid, curStyle, comboFid, comboFidH, comboStyle
@@ -427,8 +427,126 @@ Half:   inc n24
 
 ; --- The prolog ---------------------------------------------------------
 
+; ProcLoad (the start, while dirEntryBuf is psw's own entry: GetFile
+; leaves it; as gush's overlays, inc/ovlcore.inc): psw's record 1, the
+; prolog's procedures and national vectors (gwps PROLOG; text, then a
+; zero byte: tools/dev/mkpswprolog.py), read through its index block from
+; wherever psw was started (drive E, too) into FONTBUF and kept in the
+; application's REU bank PROC_BANK until Procs. procLen = its length
+; with the zero (0: not read). Destroys A, X, Y, r1-r4, r7.
+PROC_BANK       = 7             ; (the application's banks 0-7; 0 is MoveData's)
+OFF_GSTRUC_TYPE = 21
+OFF_DE_TR_SC    = 1
+VLIR            = 1
+diskBlkBuf      = $8000
+dirEntryBuf     = $8400
+GetBlock        = $C1E4
+ReadFile        = $C1FF
+StashRAM        = $C2C8
+FetchRAM        = $C2CB
+ProcLoad:
+        lda #0
+        sta procLen
+        sta procLen + 1
+        lda dirEntryBuf + OFF_GSTRUC_TYPE
+        cmp #VLIR
+        bne @end
+        lda dirEntryBuf + OFF_DE_TR_SC  ; the index block
+        sta r1L
+        lda dirEntryBuf + OFF_DE_TR_SC + 1
+        sta r1H
+        lda #<diskBlkBuf
+        sta r4L
+        lda #>diskBlkBuf
+        sta r4H
+        jsr GetBlock
+        txa
+        bne @end
+        lda diskBlkBuf + 4      ; record 1's first block
+        beq @end
+        sta r1L
+        lda diskBlkBuf + 5
+        sta r1H
+        lda #<FONTBUF
+        sta r7L
+        lda #>FONTBUF
+        sta r7H
+        lda #<FONT_MAX
+        sta r2L
+        lda #>FONT_MAX
+        sta r2H
+        jsr ReadFile            ; (r7: after the last byte read)
+        txa
+        bne @end
+        lda r7L
+        sec
+        sbc #<FONTBUF
+        sta procLen
+        sta r2L
+        lda r7H
+        sbc #>FONTBUF
+        sta procLen + 1
+        sta r2H
+        jsr ProcReu
+        jmp StashRAM
+@end:   rts
+
+; ProcReu: r0 = FONTBUF, r1 = 0, r3L = PROC_BANK (r2 the length: the
+; caller's), for StashRAM and FetchRAM.
+ProcReu:
+        lda #<FONTBUF
+        sta r0L
+        lda #>FONTBUF
+        sta r0H
+        lda #0
+        sta r1L
+        sta r1H
+        lda #PROC_BANK
+        sta r3L
+        rts
+
+; Procs: the procedures (ProcLoad's record) from the REU into FONTBUF
+; (free until the Type 3 fonts) and written. C set: ProcLoad had not
+; read them (nothing written). Destroys A, X, Y, r0-r3.
+Procs:  lda procLen
+        ora procLen + 1
+        beq @no
+        lda procLen
+        sta r2L
+        lda procLen + 1
+        sta r2H
+        jsr ProcReu
+        jsr FetchRAM
+        lda #<FONTBUF           ; a zero after it: ended, whatever the
+        clc                     ; record holds (FONTBUF + FONT_MAX: KEEPBUF,
+        adc procLen             ; scratch between engine calls)
+        sta gp
+        lda #>FONTBUF
+        adc procLen + 1
+        sta gp + 1
+        ldy #0
+        tya
+        sta (gp),y
+        lda #<FONTBUF
+        sta gp
+        lda #>FONTBUF
+        sta gp + 1
+        ldy #0
+@put:   lda (gp),y              ; (longer than 256 bytes: gp moves on)
+        beq @done
+        jsr PutC
+        inc gp
+        bne @put
+        inc gp + 1
+        bne @put
+@done:  clc
+        rts
+@no:    sec
+        rts
+
 ; Prolog: the file's head, the procedures and the Type 3 fonts, up to
-; the page setup (gwps Writer.write).
+; the page setup (gwps Writer.write). C set: the procedures could not be
+; read (nothing more written).
 Prolog: jsr PutI
         .byte "%!PS-Adobe-3.0", 10, "%%Title: ", 0
         lda #<docName
@@ -449,18 +567,11 @@ Prolog: jsr PutI
         ldx #>paperH
         jsr Points
         jsr PutI
-        .byte 10, "%%EndComments", 10, "%%BeginProlog", 10
-        .byte "/M {moveto} bind def /S {show} bind def", 10
-        .byte "/W {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt", 10
-        .byte " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st show grestore} bind def", 10
-        .byte "/OW {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt", 10
-        .byte " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st true charpath 0.5 setlinewidth stroke", 10
-        .byte " grestore} bind def", 10
-        .byte "/SF {/sz exch def findfont [sz 0 0 sz neg 0 0] makefont setfont} bind def", 10
-        .byte "/BOX {4 2 roll moveto dup 0 exch rlineto exch 0 rlineto neg 0 exch rlineto closepath fill} bind def", 10
-        .byte "/PIC {/h exch def /w exch def /y exch def /x exch def /d exch def gsave x y translate w h scale "
-        .byte "w h true [w 0 0 h 0 0] {d} imagemask grestore} bind def", 10, 0
-        lda #0
+        .byte 10, "%%EndComments", 10, "%%BeginProlog", 10, 0
+        jsr Procs               ; the procedures (record 1)
+        bcc :+
+        rts                     ; (C set: not read)
+:       lda #0
         sta key
 @font:  lda key
         cmp nKey
@@ -943,6 +1054,8 @@ Run:    ldx runAt
 ; --- Data -----------------------------------------------------------------
 
         .segment "BSS"
+
+procLen: .res 2                 ; ProcLoad's record 1 (0: not read)
 
 docWidth: .res 2
 docV20: .res 1

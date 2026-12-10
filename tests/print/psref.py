@@ -61,8 +61,10 @@ def card(fid=9, style=0):
     return bytes([0x17, fid & 0xFF, fid >> 8, style])
 
 
-def features_doc():
-    """The test document's CVT (build/harness/print/psfeat/PS features.cvt)."""
+def features_doc(german=False):
+    """The test document's CVT (build/harness/print/psfeat/PS features.cvt).
+    GERMAN: a fourth page in the GE fonts (#32; psc64 only: GEOS 2.0's
+    geoWrite has no GE fonts)."""
     import gwtool
     serif, sans, mono = 27 << 6, 28 << 6, 30 << 6
     lorem = (b"The quick brown fox jumps over the lazy dog while the five boxing wizards jump "
@@ -92,7 +94,16 @@ def features_doc():
     out = os.path.join(OUT, "psfeat")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    gwtool.save_new(out, "PS features", [p1, p2, p3], head, foot, {}, "GeoUltra's psref test document.")
+    pages = [p1, p2, p3]
+    if german:                          # GU Serif GE, Sans GE, Mono GE: their letters
+        ge = [(f + 400) << 6 for f in (27, 28, 30)]     # in the DIN 66003 places
+        pages.append(ruler(80, 560) + card(ge[0] | 12) + b"GU Serif GE 12: Gr}~e aus K|ln, [rger, \\l, ]bung, @ 3\r"
+                     + card(ge[0] | 12, 0x40) + b"fett: M}nchen " + card(ge[0] | 12, 0x10) + b"kursiv: Stra~e"
+                     + card(ge[0] | 12, 0x50) + b" beides: B{r\r"
+                     + card(ge[1] | 10) + b"GU Sans GE 10: Sch|ne Gr}~e, [pfel und \\fen\r"
+                     + card(ge[2] | 12) + b"GU Mono GE 12: {|}~[\\]@\r"
+                     + card(ge[0] | 24) + b"Gr}~e" + card(27 << 6 | 12) + b" Times: [\\]\r")
+    gwtool.save_new(out, "PS features", pages, head, foot, {}, "GeoUltra's psref test document.")
     return os.path.join(out, os.listdir(out)[0])   # (V2.1: gwtool marks a wide
                                                     # document so; V2.0 is placed differently)
 

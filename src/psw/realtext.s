@@ -1,5 +1,7 @@
 ; GU PostScript: a run in one of the LaserWriter fonts (font IDs 27-37:
-; the LW fonts, GeoUltra's GU fonts) as the printer's own font, real
+; the LW fonts, GeoUltra's GU fonts; a national font, such as GU Serif GE
+; 427: the family + an offset of NATIONAL.inc, printed as the family's
+; font re-encoded by the prolog's SG, #32) as the printer's own font, real
 ; text (tools/gwps.py real_text): each word placed where geoWrite has it
 ; and fitted to geoWrite's width for it (W, OW); reverse as a black box
 ; with white text, underline as a line under the run, outline stroked.
@@ -17,7 +19,8 @@ FAM_LAST        = 37
         .segment "CODE"
 
 ; RealFam: C set when the font ID A/X (lo/hi) is a LaserWriter family
-; (27-37); then fam = its family. Keeps Y.
+; (27-37) or a national one (the family + NatOff of entry nat); then fam
+; = the LaserWriter family, nat = the entry (0: none). Keeps Y.
 RealFam:
         sta tmp
         stx tmp + 1
@@ -26,18 +29,37 @@ RealFam:
         ror tmp
         dex
         bne :-
-        lda tmp + 1
-        bne @no
-        lda tmp
-        cmp #FAM_FIRST
-        bcc @no
-        cmp #FAM_LAST + 1
-        bcs @no
+        ldx #NAT_N              ; each entry, the last first; 0: offset 0
+@try:   lda tmp
+        sec
+        sbc NatOffLo,x
         sta fam
+        lda tmp + 1
+        sbc NatOffHi,x
+        bne @next
+        lda fam
+        cmp #FAM_FIRST
+        bcc @next
+        cmp #FAM_LAST + 1
+        bcs @next
+        stx nat
         sec
         rts
-@no:    clc
+@next:  dex
+        bpl @try
+        clc
         rts
+
+        .include "pswnat.inc"   ; (NAT_N, NatOff*, NatSuf*: from gwps)
+
+; Suffix: entry nat's suffix ("DE") written. Destroys A, X.
+Suffix: ldx nat
+        lda NatSufLo,x
+        pha
+        lda NatSufHi,x
+        tax
+        pla
+        jmp PutZ
 
 ; RealRun: the pieces runAt..runEnd-1 (font ID family fam, size `size`,
 ; style `style`; their font's slot in use) as real text: [reverse: "x
@@ -83,14 +105,30 @@ RealRun:
         jsr PutI
         .byte " BOX", 10, "1 setgray", 10, 0
 @font:  lda #'/'                ; the font: its PostScript name, the size
+        jsr PutC                ; ("/name size SF"; national: "/name-DE
+        jsr Name                ; DEV /name size SG", gwps real_text)
+        lda nat
+        beq @size
+        lda #'-'
         jsr PutC
-        jsr Name
+        jsr Suffix
         jsr PutSp
+        jsr Suffix
+        jsr PutI
+        .byte "V /", 0
+        jsr Name
+@size:  jsr PutSp
         lda size
         ldx #0
         jsr PutDec
+        lda nat
+        beq :+
         jsr PutI
+        .byte " SG", 10, 0
+        jmp @words
+:       jsr PutI
         .byte " SF", 10, 0
+@words:
         ldx runAt               ; the words
 @word:  cpx runEnd
         bcs @under
@@ -280,6 +318,7 @@ NDing:    .byte "ZapfDingbats", 0
         .segment "BSS"
 
 fam:    .res 1
+nat:    .res 1                  ; (RealFam: the national entry, 0 none)
 size:   .res 1                  ; (set by the caller)
 style:  .res 1                  ; (set by the caller)
 x0:     .res 2

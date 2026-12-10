@@ -13,11 +13,14 @@ psc64-pc.ps; the screen psc64.png.
 --doc=features: tests/print/psref.py's test document instead (GU
 Serif, Sans and Mono at 10-24 points, from drive E; a header and a
 footer; the alignments and spacings; the GU fonts as real text, IDs
-27-37: step P3), compared with gwtool ps.
+27-37: step P3; a page in the German GE fonts, IDs 427-430, from the
+disk: SG and the prolog's German vector, #32), compared with gwtool ps.
 The application's options box: OK (A4, real text: the defaults without
 a SETTINGS.INI); --letter clicks Letter, --c64 clicks C64 look first
 (gwtool ps then --letter, --bitmap).
-Usage: tests/print/psc64.py [DOCUMENT.cvt] [--doc=features] [--letter] [--c64]
+--norec: GU PostScript without its record 1 (the prolog, #32: its
+sequential build, psw-seq.cvt): the partial file is deleted.
+Usage: tests/print/psc64.py [DOCUMENT.cvt] [--doc=features] [--letter] [--c64] [--norec]
 """
 import os
 import subprocess
@@ -100,12 +103,15 @@ while True:
     elif f == 4 and y == %(handle)d:                 # FE_CLOSE
         log.append("close")
         answer = (0, 0)
+    elif f == 7 and string(zp(2)).upper().startswith("/USB0"):     # FE_DELETE
+        log.append("delete " + string(zp(2)))
+        answer = (0, 0)
     else:
         log.append("engine %%d" %% f)
     if answer:
         v.regs_set({"PC": 0x033F, "A": answer[0], "X": answer[1]})
-    if f == 4 and y == %(handle)d:
-        break
+    if (f == 4 and y == %(handle)d and not %(norec)r) or f == 7:
+        break                                       # (--norec: on to the delete)
 v.ping()
 open(%(raw)r, "wb").write(out)
 for l in log:
@@ -119,7 +125,7 @@ def main():
     if feat:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import psref
-        doc = psref.features_doc()
+        doc = psref.features_doc(german=True)
     else:
         doc = args[0] if args else DOC
     os.makedirs(OUT, exist_ok=True)
@@ -127,8 +133,13 @@ def main():
     disk = os.path.join(OUT, "psc64.d81")
     if os.path.exists(disk):
         os.remove(disk)
+    fonts = []
+    if feat:                                # (the GE fonts: not on drive E)
+        for f in ("guserifge", "gusansge", "gumonoge"):
+            fonts += ["-geoswrite", os.path.join(ROOT, "build", "fonts", f + ".cvt")]
     subprocess.run([C1541, "-format", "psc64,pc", "d81", disk, "-geoswrite",
-                    os.path.join(ROOT, "build", "psw", "psw.cvt"), "-geoswrite", doc],
+                    os.path.join(ROOT, "build", "psw", "psw-seq.cvt" if "--norec" in sys.argv else "psw.cvt"),
+                    "-geoswrite", doc] + fonts,
                    check=True, capture_output=True)
     raw = os.path.join(OUT, "psc64-c64.ps")
     if os.path.exists(raw):
@@ -140,7 +151,8 @@ def main():
     if "--c64" in sys.argv:
         clicks.append((150, 104))           # C64 look (real text at 90)
     open(hook, "w").write(HOOK % {"raw": raw, "handle": HANDLE, "clicks": clicks,
-                                  "busyshot": os.path.join(OUT, "psc64-busy.png")})
+                                  "busyshot": os.path.join(OUT, "psc64-busy.png"),
+                                  "norec": "--norec" in sys.argv})
     env = dict(os.environ, GEOS_APPS_DISK=disk, PYTHONPATH=os.path.join(ROOT, "tools", "dev", "harness"))
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "dev", "harness", "apprun.py"),
                         "--wait", "8", "--out", os.path.join(OUT, "psc64.png"), "GU PostScript",
@@ -160,15 +172,36 @@ def main():
                     name or "GeoUTools UK"] + (["--letter"] if "--letter" in sys.argv else [])
                    + (["--bitmap"] if "--c64" in sys.argv else []), check=True, capture_output=True)
     a = open(raw, "rb").read() if os.path.exists(raw) else b""
+    if "--norec" in sys.argv:                       # psw without its record 1 (the
+        dele = [l for l in log if l.startswith("delete ")]     # prolog): the file
+        ok = bool(dele) and log.index(dele[0]) > log.index("close")   # closed, then
+        print("%s without its prolog record: the partial file closed and deleted: %s" % (  # deleted
+            "pass" if ok else "FAIL", dele))
+        print("psc64: %s" % ("all passed" if ok else "FAILED"))
+        sys.exit(0 if ok else 1)
     b = open(pc, "rb").read()
     same = a == b
     print("%s GU PostScript's file and gwtool ps's: %d and %d bytes%s" % (
         "pass" if same else "FAIL", len(a), len(b), "" if same else first_diff(a, b)))
     busy = next((int(l.split()[2]) for l in r.stdout.splitlines() if l.startswith("PSC64 busy")), 0)
     shown = busy >= 20                              # (the frame's top line, line 64:
-    print("%s the progress box while it writes (psc64-busy.png): %d of 22 cards of its"
-          " frame" % ("pass" if shown else "FAIL", busy))   # x 72-247)
+    if feat:                                        # x 72-247; looked at after 30000
+        shown = True                                # bytes: the features document
+    else:                                           # has fewer)
+        print("%s the progress box while it writes (psc64-busy.png): %d of 22 cards of its"
+              " frame" % ("pass" if shown else "FAIL", busy))
     ok = same and shown
+    if feat:                                        # the German page (#32), as
+        t = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite",    # ghostscript
+                            "-sOutputFile=-", raw], capture_output=True, text=True).stdout    # reads it
+        t = "".join(t.split())                      # (txtwrite spaces scaled words its own way)
+        for want in ("GUSerifGE12:Gr\u00fc\u00dfeausK\u00f6ln,\u00c4rger,\u00d6l,\u00dcbung,\u00a73",
+                     "fett:M\u00fcnchenkursiv:Stra\u00dfebeides:B\u00e4r",
+                     "GUMonoGE12:\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc\u00a7",
+                     "Gr\u00fc\u00dfeTimes:[\\]"):
+            good = want in t
+            ok = ok and good
+            print("%s the German page's text: %s" % ("pass" if good else "FAIL", want))
     print("psc64: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

@@ -214,8 +214,11 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   national fonts their own IDs (Roma_GE). On the German samples disk,
   not on drive E (programs list the document disk's fonts first;
   geoWrite's menu has room for seven). gwgen's `charset = "de"` writes
-  German documents; gwps prints the GE fonts as the PostScript fonts
-  re-encoded with the German letters in those places.
+  German documents; gwps and GU PostScript print the GE fonts as the
+  PostScript fonts re-encoded with the German letters in those places
+  (2026-12-10, the user's choice with language packs in mind: the
+  prolog and the national vectors as psw's VLIR record 1, generated
+  from gwps; a pack adds an entry, no code; PSW.md).
 - **Done first (2026-12-09):** GEOS 2.0's own keyboard behaviour, which
   the German tables build on: the up arrow `^`, the pound key KEY_BPS,
   CTRL + a letter $01-$1A, the nine C= replacements (`{ } | _ \ ~ ``)

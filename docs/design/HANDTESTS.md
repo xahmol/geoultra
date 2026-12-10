@@ -15,6 +15,69 @@ The user's hand-test lists per release (moved out of DESIGN.md on 2026-12-09).
 
 ## For the user, at the computer
 
+**Beta 3 (0.9.2) hand tests** (recorded 2026-12-10; the user at the
+office that day). The cartridge from `/SD/idi8b/geoultra/` (deployed
+2026-12-10, still labelled 0.9.1 until the release round). Done by
+Claude on the U64 already: charsetu64.py (the charset setting and the
+German system font), the VICE regression (18 suites) and test-print with
+the German page. For the user, as only a person can judge them:
+
+1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
+   column pointer, a pointer drawn in GEOS 2.0's Preference Manager.
+2. **geoPaint from a folder above** (#16): double-click a geoPaint
+   document in a subfolder below geoPaint.
+3. **System boxes** (#18): "mount a disk with a desktop" and a System
+   error over the desktop: no coloured headings showing through.
+4. **Themes with a palette** (#19): a program and a desk accessory in
+   the Ultimate's palette with the black border, the theme back with
+   the desktop; a document double-clicked starts its program again.
+5. **Hourglass** (#20) while a big folder is read and sorted, on copy and
+   on mount; at 1 MHz too.
+6. **Upgrading** (#23, #24): the first start says "GeoUltra was updated"
+   once; a session hibernated by Beta 2 is kept as HIBERNAT.OLD with a
+   note; CTRL held at the start: a safe start with the defaults;
+   Settings > System > defaults.
+7. **Task popup**: choosing the desktop does not start the program under
+   its cursor; the normal arrow; a failed start leaves the desktop's
+   task its own name.
+8. **Text Manager, Photo Manager** (#25): copy something, the menu bar
+   stays whole.
+9. **The C= sign** (#29) in geoWrite's, geoPublish's and geoCalc's menus
+   before the shortcut letter, and in the desktop's menus.
+10. **Keyboard as GEOS 2.0** (#34): C= + `:` `;` `↑` `-` `/` `*` `@` in
+    geoWrite and in gush; the up arrow, the pound key, CTRL + a letter.
+11. **Settings > Drives > choose** (#27): a folder with more than 23
+    images lists up to 128, and says so when there are more.
+12. **Screen leftovers** (#35): Settings' Start page after the REU page
+    has no line pieces; the desktop's list view with 8- and 9-pixel rows:
+    the icon column fully blue, no blue in the path line or status bar,
+    the first row right under the path line, scrolling and selection
+    redraw cleanly to the last row.
+13. **German programs** (#32), Settings > System > Programs: German, then
+    a fresh start (switch off and on, not hibernate):
+    - a German GEOS 64 2.0 program (German geoWrite from the forum64
+      disks): menus with ä ö ü ß, the German keyboard (`:` ö, `;` ä,
+      `@` ü, `+` ß; Z and Y swapped), C= + SHIFT + `,` `.` `-` give
+      `<` `>` `^`;
+    - gush still types the English way, and the German keys come back
+      when it exits;
+    - back to English and a fresh start: everything as before.
+14. **German samples**: mount `samples/de/geoultra-samples-de.d81`, open
+    Brief, Broschüre and Schnellstart in the German geoWrite: the GE
+    fonts in the font menu (from the disk), the umlauts right, the
+    pictures; the same documents in English geoWrite show `{|}~` (as
+    expected). Compare with `samples/de/brochure-de.pdf`.
+15. **German printing in GU PostScript**: from the desktop's context
+    menu ("make PostScript") on Broschüre, Real and C64 look: the PDF
+    (made on the PC with ps2pdf) shows the umlauts in Times and
+    Helvetica, bold and italic too; the box at the end says "Written to
+    GEOULTRA/print".
+16. **The English samples** (`samples/geoultra-samples.d81`): the
+    brochure says "Beta 3, version 0.9.2"; the PDFs as before.
+17. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
+    Gazette12-26`; `make deploy-apps` first, which replaces the test
+    folder's copy): it lists and its documents open.
+
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for
 the 1 MHz items; build v0.9.0-20261203-1848, still labelled Beta 1 until

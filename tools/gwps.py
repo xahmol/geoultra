@@ -70,14 +70,49 @@ PS_FONTS = {
     36: ("ZapfChancery-MediumItalic",) * 4,
     37: ("ZapfDingbats",) * 4,
 }
-# GeoUltra's German fonts (#32: GU Serif GE 427 ..., the letters in the
-# DIN 66003 places as German GEOS): the LaserWriter font of their base ID,
-# re-encoded so those places print the German letters.
-DE_BASE = {427: 27, 428: 28, 430: 30}
-DE_GLYPHS = {0x40: "section", 0x5B: "Adieresis", 0x5C: "Odieresis", 0x5D: "Udieresis",
-             0x7B: "adieresis", 0x7C: "odieresis", 0x7D: "udieresis", 0x7E: "germandbls"}
-for _id, _base in DE_BASE.items():
-    PS_FONTS[_id] = tuple(n + "-DE" for n in PS_FONTS[_base])
+# National fonts (#32): a LaserWriter family's ID + the charset's offset
+# (GU Serif GE = 427 ...: the letters in the places their GEOS has them,
+# DIN 66003 for German) print as that family's PostScript font
+# re-encoded: the prolog's vector (DEV) puts the letters in those places,
+# SG makes "<name>-DE" from "<name>" the first time it is used. A
+# language pack adds an entry (its offset, suffix and vector); the C64
+# writer (src/psw) reads the same prolog (make: build/gen/pswprolog.bin,
+# tools/dev/mkpswprolog.py) and has the offsets in realtext.s.
+NATIONAL = {"DE": (400, {0x40: "section", 0x5B: "Adieresis", 0x5C: "Odieresis",
+                         0x5D: "Udieresis", 0x7B: "adieresis", 0x7C: "odieresis",
+                         0x7D: "udieresis", 0x7E: "germandbls"})}
+NATIONAL_FAM = {}                       # family ID -> (base family, suffix)
+for _suffix, (_off, _glyphs) in NATIONAL.items():
+    for _base in range(27, 38):
+        NATIONAL_FAM[_base + _off] = (_base, _suffix)
+# The prolog's procedures, as the C64 writer has them (its record 1).
+PROLOG = [
+    "/M {moveto} bind def /S {show} bind def",
+    "/W {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt",
+    " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st show grestore} bind def",
+    "/OW {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt",
+    " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st true charpath 0.5 setlinewidth stroke",
+    " grestore} bind def",
+    "/SF {/sz exch def findfont [sz 0 0 sz neg 0 0] makefont setfont} bind def",
+    "/BOX {4 2 roll moveto dup 0 exch rlineto exch 0 rlineto neg 0 exch rlineto closepath fill} bind def",
+    "/PIC {/h exch def /w exch def /y exch def /x exch def /d exch def gsave x y translate w h scale "
+    "w h true [w 0 0 h 0 0] {d} imagemask grestore} bind def",
+    # /new vector /base size SG: SF in /new, made from /base with the
+    # vector's places (code /glyph pairs) the first time
+    "/SG {/sz exch def /bn exch def /ev exch def dup FontDirectory exch known not",
+    " {bn findfont dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall",
+    " /Encoding Encoding 256 array copy def 0 2 ev length 1 sub",
+    " {ev exch 2 getinterval aload pop Encoding 3 1 roll put} for",
+    " currentdict end 1 index exch definefont pop} if sz SF} bind def",
+] + ["/%sV [%s] def" % (k, " ".join("%d /%s" % kv for kv in sorted(g.items())))
+     for k, (_, g) in sorted(NATIONAL.items())]
+
+
+def real_family(fam):
+    """FAM a LaserWriter family or a national one (NATIONAL)."""
+    return fam in PS_FONTS or fam in NATIONAL_FAM
+
+
 SYSTEM_IDS = (0, 128)
 PIC_DOWN = -2                           # a picture 2 rows above its line's top: over
                                         # the line above's leading (geoWrite's printout)
@@ -385,7 +420,6 @@ class Writer:
         self.width, self.height = width, height
         self.type3 = {}                 # (fid, style) -> name; glyphs used
         self.glyphs = {}                # name -> {code: (width, rows)}
-        self.de_used = set()            # the German fonts' names (DE_BASE)
         self.pages = []
 
     def type3_font(self, fid, style):
@@ -406,7 +440,7 @@ class Writer:
             for t in tokens(rec):
                 if t[0] == "font":
                     fid, style = t[1], t[2]
-                elif t[0] == "c" and not (fid >> 6 in PS_FONTS and self.real):
+                elif t[0] == "c" and not (real_family(fid >> 6) and self.real):
                     name, st = self.type3_font(fid, style)
                     c = t[1]
                     if c not in self.glyphs[name]:
@@ -428,7 +462,7 @@ class Writer:
         y = top + ln.base
         for r in runs:
             fam = r["fid"] >> 6
-            if fam in PS_FONTS and self.real:
+            if real_family(fam) and self.real:
                 ops += self.real_text(r, y)
             else:
                 name, st = self.type3_font(r["fid"], r["style"])
@@ -444,15 +478,17 @@ class Writer:
         """A run in a LaserWriter font: each word at geoWrite's x (the
         bitmap widths decide the layout), underline and reverse drawn."""
         fam, size, style = r["fid"] >> 6, r["fid"] & 63, r["style"]
-        name = PS_FONTS[fam][(1 if style & BOLD else 0) + (2 if style & ITALIC else 0)]
-        if fam in DE_BASE:
-            self.de_used.add(name)
+        base, suffix = NATIONAL_FAM.get(fam, (fam, None))
+        name = PS_FONTS[base][(1 if style & BOLD else 0) + (2 if style & ITALIC else 0)]
         f = self.fonts.get(r["fid"])
         ops = []
         if style & REVERSE:
             ops.append("%d %d %d %d BOX" % (r["x"], y - f.base, r["end"] - r["x"], f.height))
             ops.append("1 setgray")
-        ops.append("/%s %d SF" % (name, size))
+        if suffix:
+            ops.append("/%s-%s %sV /%s %d SG" % (name, suffix, suffix, name, size))
+        else:
+            ops.append("/%s %d SF" % (name, size))
         x = r["x"]
         word = []
         for c in r["codes"] + [None]:
@@ -523,25 +559,9 @@ class Writer:
                "%%%%Pages: %d" % len(self.pages),
                "%%%%BoundingBox: 0 0 %d %d" % ((pw + 50) // 100, (ph + 50) // 100),
                "%%EndComments",
-               "%%BeginProlog",
-               "/M {moveto} bind def /S {show} bind def",
-               "/W {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt",
-               " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st show grestore} bind def",
-               "/OW {/ww exch def /st exch def gsave currentpoint translate st stringwidth pop dup 0 gt",
-               " {ww exch div} {pop 1} ifelse 1 scale 0 0 moveto st true charpath 0.5 setlinewidth stroke",
-               " grestore} bind def",
-               "/SF {/sz exch def findfont [sz 0 0 sz neg 0 0] makefont setfont} bind def",
-               "/BOX {4 2 roll moveto dup 0 exch rlineto exch 0 rlineto neg 0 exch rlineto closepath fill} bind def",
-               "/PIC {/h exch def /w exch def /y exch def /x exch def /d exch def gsave x y translate w h scale "
-               "w h true [w 0 0 h 0 0] {d} imagemask grestore} bind def"]
+               "%%BeginProlog"] + PROLOG
         for name, glyphs in self.glyphs.items():
             out += self.type3_def(name, glyphs)
-        for name in sorted(self.de_used):           # (the German re-encodings)
-            out.append("/%s findfont dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall"
-                       % name[:-3])
-            out.append(" /Encoding Encoding 256 array copy def "
-                       + " ".join("Encoding %d /%s put" % kv for kv in sorted(DE_GLYPHS.items())))
-            out.append(" currentdict end /%s exch definefont pop" % name)
         out.append("%%EndProlog")
         out.append("%%BeginSetup")
         out.append("<< /PageSize [%s %s] >> setpagedevice" % (hund(pw), hund(ph)))

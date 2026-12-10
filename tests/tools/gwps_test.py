@@ -93,12 +93,20 @@ def main():
         page = ruler(80, 560) + card(427 << 6 | 12) + b"Gr}~e, Stra~e, [\\] @1\r"
         gwps.write(ps, [page], None, None, {}, gwps.Fonts([]))
         src = open(ps).read()
-        check("ID 427 as Times-Roman-DE, real text", "/Times-Roman-DE 12 SF" in src, True)
-        check("Times-Roman-DE: the umlauts in the DIN 66003 places",
-              all("Encoding %d /%s put" % kv in src for kv in gwps.DE_GLYPHS.items()), True)
+        check("ID 427 as Times-Roman-DE, real text", "/Times-Roman-DE DEV /Times-Roman 12 SG" in src, True)
+        check("the prolog's German vector: the umlauts in the DIN 66003 places",
+              "/DEV [64 /section 91 /Adieresis 92 /Odieresis 93 /Udieresis 123 /adieresis "
+              "124 /odieresis 125 /udieresis 126 /germandbls] def" in src, True)
         r = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite", "-sOutputFile=-", ps],
                            capture_output=True, text=True)
         check("ghostscript's text: the German letters", r.stdout.strip(), "Gr\u00fc\u00dfe, Stra\u00dfe, \u00c4\u00d6\u00dc \u00a71")
+        page = (ruler(80, 560) + card(427 << 6 | 12) + b"[ " + card(427 << 6 | 12, gwps.BOLD) + b"} "
+                + card(427 << 6 | 12) + b"{\r")
+        gwps.write(ps, [page], None, None, {}, gwps.Fonts([]))
+        r = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite", "-sOutputFile=-", ps],
+                           capture_output=True, text=True)
+        check("Times-Roman-DE again after Times-Bold-DE (made once, then found)",
+              r.stdout.strip(), "\u00c4 \u00fc \u00e4")
     print("gwps_test: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
