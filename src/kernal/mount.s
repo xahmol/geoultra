@@ -30,8 +30,9 @@
         .export startGush, turboOff, turboStep
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
-        .import bypassOn, y2kOff, nationality, backupOff
+        .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
+        .import y2kOff, nationality, backupOff
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
 
@@ -658,13 +659,13 @@ charKey:        .byte "HARSET=DE", 0
 backupKey:      .byte "ACKUP=OFF", 0
 .ifdef BYPASS
 protKey:        .byte "ROTECTION=BYPASS", 0
+.endif
 ptrKey:         .byte "OINTER=", 0
 pcolKey:        .byte "OINTERCOLOUR=", 0
 legacyKey:      .byte "EGACY=", 0
 y2kKey:         .byte "2K=OFF", 0
 LegacyDigit:    .byte "5124"            ; legacy= 512, 1024, 2048, 4096 KB
 LegacyBanks:    .byte 8, 16, 32, 64     ; (64 KB banks)
-.endif
 
 ; Decimal: A = the decimal number that follows (up to 255; stops at the
 ; first other character).

@@ -12,7 +12,10 @@
         .include "geos.inc"
         .include "hw.inc"
 
-        .import guSafe, bypassOn, startGush, turboOff, turboStep, hibLimit
+        .import guSafe, startGush, turboOff, turboStep, hibLimit
+.ifdef BYPASS
+        .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
+.endif
 
         .segment "OVL139"
         .scope Mod139
@@ -32,7 +35,9 @@ SafeStart:
         lda #$80
         sta guSafe
         lda #0
+.ifdef BYPASS
         sta bypassOn            ; protection=bypass: off
+.endif
         sta startGush           ; start=gush: the desktop
         sta turboOff            ; turbo=: full speed
         sta hibLimit            ; hibernate=: no automatic saves

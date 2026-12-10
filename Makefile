@@ -839,8 +839,13 @@ test-d71: all
 	$(PYTHON) tests/drives/write.py d71
 
 # The answer to an application's first-run disk check (tests/bypass/hook.py).
+# test-bypass also builds without the module (BYPASS=0: every key,
+# import and store outside it still assembles; the nineteenth sweep), then
+# the normal build again for the suites after it.
 test-bypass: all
 	$(PYTHON) tests/bypass/hook.py
+	@$(MAKE) -s BYPASS=0 build/geoultra64.crt && echo "pass BYPASS=0 builds" || { echo "FAIL BYPASS=0 does not build"; $(MAKE) -s; exit 1; }
+	@$(MAKE) -s
 
 clean:
 	rm -rf build
