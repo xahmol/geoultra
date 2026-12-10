@@ -16,6 +16,7 @@ Usage: tests/gush/gu64.py [build/geoultra64.crt]
 import ftplib
 import io
 import os
+import re
 import subprocess
 import sys
 import time
@@ -405,10 +406,9 @@ def run(crt):
     ntp_long(g)
     check("ifconfig: net0's netmask, gateway, mac", [r.split()[0] for r in rows[1:5]],
           ["address", "netmask", "gateway", "mac"])
-    others = [r for r in rows[5:] if r.startswith("net")]
+    others = [r for r in rows[5:] if re.match(r"net[0-9]+( |$)", r)]   # (not "netmask")
     check("ifconfig: any further interface named and with its state",
-          all(r.split()[0][3:].isdigit() and (len(r.split()) == 1 or r.split()[1] in ("disabled", "link"))
-              for r in others), True)
+          all(len(r.split()) == 1 or r.split()[1] in ("disabled", "link") for r in others), True)
     g.run("gufetch -s", settle=12)                  # (the system at a glance)
     fetch = {r.split(None, 1)[0]: r.split(None, 1)[1] if len(r.split()) > 1 else ""
              for r in [x.strip() for x in g.lines()[-16:-1]] if r}
