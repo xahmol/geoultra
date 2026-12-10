@@ -394,11 +394,28 @@ def run(crt):
     check("an external command on the stick (wc.cvt)", g.lines()[-2].split(), ["1", "1", "11", "r.txt"])
     ftp.delete("/USB0/GEOULTRA/test/gush/wc.cvt")
     ftp.quit()
-    g.run("ifconfig", settle=4)                     # (the network)
-    rows = g.lines()[-5:-1]
-    check("ifconfig: the U64's own address", rows[0], "address  " + g.u.ip)
+    g.run("ifconfig", settle=6)                     # (the network, #6:
+    out = [r.strip() for r in g.lines()]            # every interface)
+    at = max([n for n, r in enumerate(out) if r == "net0"], default=None)
+    rows = out[at:-1] if at is not None else []     # (the prompt last)
+    print("ifconfig:", rows)
+    at = 0 if rows else -1
+    check("ifconfig: net0 first, with the U64's own address", (at, rows[at + 1] if at >= 0 else None),
+          (0, "address  " + g.u.ip))
     ntp_long(g)
-    check("ifconfig: netmask, gateway, mac", [r.split()[0] for r in rows], ["address", "netmask", "gateway", "mac"])
+    check("ifconfig: net0's netmask, gateway, mac", [r.split()[0] for r in rows[1:5]],
+          ["address", "netmask", "gateway", "mac"])
+    others = [r for r in rows[5:] if r.startswith("net")]
+    check("ifconfig: any further interface named and with its state",
+          all(r.split()[0][3:].isdigit() and (len(r.split()) == 1 or r.split()[1] in ("disabled", "link"))
+              for r in others), True)
+    g.run("gufetch -s", settle=12)                  # (the system at a glance)
+    fetch = {r.split(None, 1)[0]: r.split(None, 1)[1] if len(r.split()) > 1 else ""
+             for r in [x.strip() for x in g.lines()[-16:-1]] if r}
+    print("gufetch -s:", fetch)
+    check("gufetch: the machine's name from the Ultimate", fetch.get("machine", "").startswith("Ultimate"), True)
+    check("gufetch: the U64's address", fetch.get("address"), g.u.ip)
+    check("gufetch: a speed in MHz", fetch.get("speed", "").endswith(" MHz"), True)
     g.run("wget http://example.com/", settle=20)
     got = g.lines()[-2]
     check("wget http://example.com/: index.html", got.startswith("index.html: ") and got.endswith(" bytes"), True)

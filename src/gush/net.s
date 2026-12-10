@@ -1,6 +1,6 @@
 ; gush: network commands (docs/design/GUSH.md; overlay 4,
 ; ovl.s) through the Ultimate's network target, FE_UCI (enginenet.s).
-; ifconfig: the interface's address, netmask, gateway and MAC address.
+; ifconfig: every interface's address, netmask, gateway and MAC address.
 ; wget [-O name] http://host[:port]/path: the file over HTTP/1.0 into the
 ; current folder, named after the path's last part (index.html for none)
 ; or -O's name. The Ultimate resolves the host's name itself; it has no
@@ -17,6 +17,7 @@
         .export Ov_CmdWget := CmdWget
 
 U_NET           = 3             ; the network target and its commands
+N_IFCOUNT       = $02
 N_NETADDR       = $04
 N_IPADDR        = $05
 N_TCP           = $07
@@ -32,6 +33,7 @@ WAIT_ROUNDS     = 4
 CPU_PORT        = $01
 RAM_IO          = $35
 NAME_MAX        = 64
+FE_ULTIMATE     = $4F           ; (engine.inc: the Ultimate said no; r4 its status)
 REQ_MAX         = 400
 LINE_MAX_HTTP   = 52            ; a header line kept (the status shown)
 
@@ -41,19 +43,91 @@ up:             .res 2          ; the URL, a text being sent
 
         .segment "OV4"                 ; (overlay 4, ovl.s)
 
-; ifconfig: the network interface's addresses.
+; ifconfig: every network interface the Ultimate has (issue #6: wired
+; and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), named as the
+; Ultimate's own menu names them (net0, net1, ...): its address, netmask,
+; gateway and MAC address; "link down" without an address (the
+; Ultimate's menu says so for 0.0.0.0); "disabled" when the Ultimate
+; answers 83 (INTERFACE NOT AVAILABLE: the interface switched off).
+; From the firmware's network_target.cc (GideonZ/1541ultimate, read for
+; the replies only).
 CmdIfconfig:
         lda argc
         cmp #1
         beq :+
         jmp Words
-:       lda #N_IPADDR           ; address, netmask, gateway (4 bytes each)
+:       lda #N_IFCOUNT          ; the interfaces' count (1 byte)
         jsr Cmd3
-        lda #12
+        lda #1
         jsr Ask
-        bcc :+
+        bcs @r
+        lda reply
+        sta ifCount
+        bne :+
+        lda #<NoneText
+        ldy #>NoneText
+        jmp Say
+:       lda #0
+        sta iface
+@if:    jsr Iface
+        bcs @r
+        inc iface
+        lda iface
+        cmp ifCount
+        bcc @if
+@r:     rts
+
+; Iface: interface iface's lines. C set after an error (said).
+Iface:  lda #<NetText           ; "net" and its number
+        ldy #>NetText
+        jsr Print
+        lda iface
+        sta num
+        lda #0
+        sta num+1
+        sta num+2
+        sta num+3
+        jsr Decimal
+        lda #N_IPADDR           ; address, netmask, gateway (4 bytes each)
+        jsr Cmd3
+        lda iface
+        sta cmd+2
+        lda #12
+        sta r3L
+        lda #0
+        sta r3H
+        jsr Send
+        txa
+        beq @addr
+        cpx #FE_ULTIMATE        ; "83": not there (switched off)
+        bne @fail
+        lda r4L
+        cmp #'8'
+        bne @fail
+        lda r4H
+        cmp #'3'
+        bne @fail
+        lda #<OffText
+        ldy #>OffText
+        jsr Say
+        clc
         rts
-:       ldx #0
+@fail:  jsr ConNewLine
+        ldy #$FF
+        jsr Fail
+        sec
+        rts
+@addr:  lda reply               ; 0.0.0.0: no link
+        ora reply+1
+        ora reply+2
+        ora reply+3
+        bne @up
+        lda #<DownText
+        ldy #>DownText
+        jsr Say
+        jmp Mac
+@up:    jsr ConNewLine
+        ldx #0
 @ip:    stx at
         lda IpNames,x
         ldy IpNames+3,x
@@ -68,8 +142,13 @@ CmdIfconfig:
         inx
         cpx #3
         bcc @ip
-        lda #N_NETADDR          ; the MAC address (6 bytes)
+        ; (falls into Mac)
+
+; Mac: interface iface's MAC address line. C set after an error (said).
+Mac:    lda #N_NETADDR          ; the MAC address (6 bytes)
         jsr Cmd3
+        lda iface
+        sta cmd+2
         lda #6
         jsr Ask
         bcc :+
@@ -90,15 +169,22 @@ CmdIfconfig:
         ldx at
         inx
         bne @mac
-@nl:    jmp ConNewLine
+@nl:    jsr ConNewLine
+        clc
+        rts
+
+NetText:        .byte "net", 0
+OffText:        .byte "  disabled", 0
+DownText:       .byte "  link down", 0
+NoneText:       .byte "no network interface", 0
 
 IpNames:
         .byte <IpText, <MaskText, <GwText
         .byte >IpText, >MaskText, >GwText
-IpText:         .byte "address  ", 0
-MaskText:       .byte "netmask  ", 0
-GwText:         .byte "gateway  ", 0
-MacText:        .byte "mac      ", 0
+IpText:         .byte "  address  ", 0
+MaskText:       .byte "  netmask  ", 0
+GwText:         .byte "  gateway  ", 0
+MacText:        .byte "  mac      ", 0
 
 ; Dotted: reply's 4 bytes from A as "a.b.c.d".
 Dotted: sta from
@@ -814,6 +900,8 @@ state:          .byte 0
 lineLen:        .byte 0
 at:             .word 0
 from:           .byte 0
+iface:          .byte 0         ; (ifconfig: the interface, their count)
+ifCount:        .byte 0
 part:           .byte 0
 rounds:         .byte 0
 frames:         .byte 0
