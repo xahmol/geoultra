@@ -84,7 +84,7 @@ After 1.0:
 - GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
-- Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView)
+- Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - An upgrade tool on the PC that copies a new version to the stick

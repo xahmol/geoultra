@@ -105,3 +105,8 @@ does not show the server's status code).
   7. *The web browser* (above), on the Gopher client's rendering and
      history.
 
+  Wave64 (Maurice Randall, B2.9 of 2001, a Wheels network program;
+  received 2026-12-10 for #30) overlaps GUlliver and the BBS terminal.
+  It is a reference for their behaviour only (no code read or copied)
+  and a test case for Wheels mode, not a replacement for either.
+
