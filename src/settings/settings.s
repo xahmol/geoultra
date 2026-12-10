@@ -18,7 +18,7 @@
         .import TextWidth
         .export FileEngine, dirty, NoRoom, Write, UseSettings, UseTheme, themeDirty
         .export themeLoaded, themeNo, themeCount, themePart, themeNames
-        .export themePath, themeTmp, noFile, DrawPage, page, repaint, BarOn, BarOff, ThemesFull, Ask2
+        .export themePath, themeTmp, noFile, DrawPage, page, group, repaint, BarOn, BarOff, ThemesFull, Ask2
         .export Plain
         .import row
         .importzp SWATCH_X        ; (152: exported as zero page)

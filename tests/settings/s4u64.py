@@ -29,6 +29,8 @@ PAGE_THEME, SIDE_TOP, SIDE_ROW = 0, 16, 16      # (SIDE_TOP 16 since 2026-11-19)
 THEME_UP = (242, 36 - 3)
 SWATCH_X, PAPER_Y = 152, 99
 SAVE_XY = (33 * 8 + 24, 188)
+NO_XY = (64 + 17 * 8 + 20, 32 + 72 + 8)  # (Save asks to use the theme shown since
+                                        # 2026-11-20, ptheme.s UseDlg: No, it is saved)
 CMD, REPLY = 0x7F40, 0x7F50               # (GEOS: free above the background screen)
 
 
@@ -116,9 +118,14 @@ def main():
         check("[+] to Custom", bytes(u.read(s["themeNames"] + 16 * u.read(s["themeNo"], 1)[0], 16)).split(b"\0")[0],
               b"Custom")
         press(SWATCH_X + 2 * 8 + 3, PAPER_Y, t=3)          # border: red
-        press(*SAVE_XY, t=8)
+        press(*SAVE_XY, t=4)
+        press(*NO_XY, t=8)
         after = fetch(CUSTOM)
         want = b"\n".join(b"border=red\r" if l.startswith(b"border=") else l for l in custom.split(b"\n"))
+        if b"format=" not in custom:                        # (Settings adds the file's
+            check("Save: the theme file's format number added (#24)",  # format number)
+                  b"format=1\r\n" in after, True)
+            after = b"".join(l for l in after.splitlines(True) if not l.startswith(b"format=1"))
         check("Save: THEMES/Custom.ini with border=red, every other line as it was", after, want)
         # S4.4: the palette, live on the U64. Custom has no palette=: the
         # editor starts from the Ultimate's palette now (its default).
@@ -136,13 +143,15 @@ def main():
         blue = int(before[36:38], 16)
         check("R +: blue's red a step up on the Ultimate at once",
               now, before[:36] + "%02X" % min(255, blue + 4) + before[38:])
-        press(*SAVE_XY, t=8)
+        press(*SAVE_XY, t=4)
+        press(*NO_XY, t=8)
         pal = [l for l in fetch(CUSTOM).split(b"\r\n") if l.startswith(b"palette=")]
         want = " ".join(now[i:i + 6] for i in range(0, 96, 6)).encode()
         check("Save: Custom.ini's palette= the 16 colours", pal, [b"palette=" + want])
         press(118 + 3 * 56 + 4 + 14, 72 - 3, t=4)        # none
         check("none: the Ultimate's own palette back", u64_palette(), before)
-        press(*SAVE_XY, t=8)
+        press(*SAVE_XY, t=4)
+        press(*NO_XY, t=8)
         check("Save: palette= gone again",
               [l for l in fetch(CUSTOM).split(b"\r\n") if l.startswith(b"palette=")], [])
     finally:

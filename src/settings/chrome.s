@@ -18,7 +18,7 @@
         .import themeCount, themePart, themeNames, themePath, themeTmp, noFile
         .import KeyLo, KeyHi, LColKind, WordsLo, WordsHi, ColourNames
         .importzp CK_NONE, CK_PAPER
-        .import TextWidth, page, iniPath
+        .import TextWidth, page, group, iniPath
 
         .export FirstLoad, InUse, DeleteTheme, AddName, NameAt, LoadTheme
         .export ThemePaths, ReadLine, LineKey, HasWords
@@ -629,14 +629,14 @@ PageColours:
         bne Rows2to21
 
 ; SideColours: the side list's cells (rows 2-21, cards 0-10) in the side
-; bar's colours, the current page's row in the selection's. Destroys
-; A, X, Y, r0.
+; bar's colours, the open group's row in the selection's (the side list
+; holds groups since 2026-12-10). Destroys A, X, Y, r0.
 SideColours:
         lda cColour + C_SIDE
         ldx #0
         ldy #PAGE_CARD - 1
         jsr Rows2to21
-        lda page
+        lda group
         jmp MarkCells
 
 ; Rows2to21: cards X-Y of rows 2-21 in colour A.
@@ -803,7 +803,7 @@ TitleText:
         sta r1H
         jmp PutString
 
-; MarkOn, MarkOff: page A's name in the side list marked as the
+; MarkOn, MarkOff: group A's name in the side list marked as the
 ; theme's selection (invert: inverted; bar: its colours only; frame: a
 ; frame round it), or back to normal. Destroys A, X, Y, r0, r2-r4.
 MarkOn: sta cAt
@@ -847,7 +847,7 @@ Mark:   sta cOn
         ldx cAt
         jmp RowCells
 
-; MarkCells: page A's row in the selection's colours (invert: swapped,
+; MarkCells: group A's row in the selection's colours (invert: swapped,
 ; unless they are the side list's own: no line, or the same colours,
 ; would hide the inverted mark).
 MarkCells:
@@ -860,7 +860,7 @@ MarkCells:
         jsr Swap
         ; (falls into RowCells)
 
-; RowCells: page X's row (cards 0-9, its two card rows) in colour A.
+; RowCells: group X's row (cards 0-9, its two card rows) in colour A.
 RowCells:
         sta pcol
         txa
@@ -877,7 +877,7 @@ RowCells:
         sta px1
         jmp Paint
 
-; RowTop: A = page A's row top (SIDE_TOP + A * SIDE_ROW).
+; RowTop: A = side row A's top (a group) (SIDE_TOP + A * SIDE_ROW).
 RowTop: tax
         lda #SIDE_TOP
 @add:   dex
