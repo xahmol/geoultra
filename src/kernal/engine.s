@@ -142,6 +142,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 136, 0            ; FE_PDFCOL (enginepdf.s)
         .byte 140, 6            ; FE_KEYS (locale.s)
         .byte 143, 0            ; FE_VALIDATE (enginevalid.s)
+        .byte 149, 0            ; FE_PALETTE (palette.s)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),

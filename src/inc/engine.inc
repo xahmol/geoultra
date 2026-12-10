@@ -55,7 +55,8 @@ FE_SERIALS      = 36            ; [serials] from an INI text (serials.s)
 FE_PDFCOL       = 37            ; GU PDF's colour: a band, a page's end (enginepdf.s)
 FE_KEYS         = 38            ; the keyboard: English or the setting's (locale.s)
 FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (enginevalid.s, #11)
-FE_COUNT        = 40
+FE_PALETTE      = 40            ; this task's palette, or the Ultimate's own (palette.s, #19)
+FE_COUNT        = 41
 FE_VER          = $0003         ; FE_VERSION's answer (the engine's version)
 
 ; FE_COPY, FE_MOVE: flags (r2L)

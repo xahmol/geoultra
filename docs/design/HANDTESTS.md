@@ -30,7 +30,10 @@ the German page. For the user, as only a person can judge them:
    error over the desktop: no coloured headings showing through.
 4. **Themes with a palette** (#19): a program and a desk accessory in
    the Ultimate's palette with the black border, the theme back with
-   the desktop; a document double-clicked starts its program again.
+   the desktop; a document double-clicked starts its program again; a
+   second task running geoPaint: C= + RUN/STOP and the task list
+   switch between the desktop (the theme's palette) and geoPaint (the
+   Ultimate's own) both ways; "close task" in geoPaint's task.
 5. **Hourglass** (#20) while a big folder is read and sorted, on copy and
    on mount; at 1 MHz too.
 6. **Upgrading** (#23, #24): the first start says "GeoUltra was updated"

@@ -1554,8 +1554,8 @@ TaskPress:
         sbc taskX+1
         bcc @no
         ldy #1                  ; (the popup at MainLoop's end, task.s; a
-        lda #FE_TASK            ; switch keeps the theme's palette, as
-        jsr FileEngine          ; C= + RUN/STOP: the manual, issue #19)
+        lda #FE_TASK            ; switch gives each task its own palette:
+        jsr FileEngine          ; palette.s, issue #19)
         lda #$80
         sta taskRedraw
         clc

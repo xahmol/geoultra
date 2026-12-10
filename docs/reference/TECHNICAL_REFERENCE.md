@@ -183,6 +183,7 @@ image on the Ultimate can be entered like a folder
 | 37 | `FE_PDFCOL` | r2H = 0: r0 = a band's colour bytes, r1 = the PDF's path, r4 = the rows before it; 1 or 2: r1 = the path, r0/r2L its length | GU PDF's colour images |
 | 38 | `FE_KEYS` | r2L = 0: English, else the setting's | the keyboard in use |
 | 39 | `FE_VALIDATE` | r0 = a path on the drive, r1 = a 33-byte report | the disk checked, its BAM written anew when all is well; the report says what (engine.inc `VR_*`) |
+| 40 | `FE_PALETTE` | r0 = 48 bytes (16 colours of red, green and blue), or 0 | this task's palette, kept per task across task switches; 0: the Ultimate's own (U64 palette control) |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every

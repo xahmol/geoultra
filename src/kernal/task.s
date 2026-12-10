@@ -25,7 +25,7 @@ UpdateRecordFile = $C295        ; (jump table)
         .import GetNextChar, Rectangle, FrameRectangle, InvertRectangle
         .import PutString, SetPattern, UseSystemFont
         .import KeyReset, frameCount, pointerPic, PtrCopy
-        .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq
+        .export TaskTick, TaskCheck, TaskFind, taskName, taskCur, taskReq, taskPal
 
 TASK_BANK       = 19            ; slot n's RAM: REU bank 19 + n (ARCHITECTURE.md "REU map")
 TASKS_MAX       = 8
@@ -132,6 +132,8 @@ taskCur:        .byte 0         ; this snapshot's slot
 taskSP:         .byte 0         ; its stack pointer while it is away
 taskName:       .res NAME_LEN   ; its application's permanent name (0:
                                 ; the desktop; module 15 AppGate, module 0)
+taskPal:        .byte 0         ; nonzero: this task set its own palette
+                                ; (FE_PALETTE, palette.s; issue #19)
 
 ; ======================================================================
 
@@ -594,11 +596,22 @@ MarkT:          .byte "*", 0
 ; CPU goes on in the other task's copy of this code, takes that task's
 ; stack pointer and returns from that task's own Switch (or NewTask).
 ; Away must be called from this module directly: the stack below its
-; pushes is what Fetch returns through.
-Switch: sta target
+; pushes is what Fetch returns through. The palette (issue #19): the
+; Ultimate's own while this task is away (PalLeave, first: a nested
+; overlay call fetches this module's bytes anew, target included), the
+; arriving task's own after Fetch (PalArrive).
+Switch: jsr PalLeave            ; (A kept)
+        sta target
         jsr Commit
         jsr Away
         jmp Fetch
+
+PalLeave:
+        jsr OvlCall             ; (module 149, palette.s)
+        .byte 149, 3
+PalArrive:
+        jsr OvlCall             ; (module 149: its rts returns from Fetch's
+        .byte 149, 6            ; caller, as Fetch's own rts did)
 
 ; Commit: an open VLIR file's changes to disk, as UpdateRecordFile (it
 ; stays open, and locked for the other tasks: NameOp). Its error is
@@ -612,6 +625,7 @@ Commit: lda indexTS
 ; FetchTo (closing the current task, module 98): slot A's RAM fetched;
 ; this task is not stashed (no return).
 FetchTo:
+        jsr PalLeave            ; (the closed task's palette away; A kept)
         sta target
         sei
         ; (falls into Fetch)
@@ -648,7 +662,7 @@ Fetch:  lda target
         plp
         pla
         sta CPU_PORT
-        rts
+        jmp PalArrive           ; (and back to the caller)
 
 ; Away: this task's name to its table entry; its CPU port and flags
 ; pushed and its stack pointer kept (Fetch takes them back), its VIC
@@ -702,6 +716,7 @@ Away:   pla                     ; (our return address: kept across)
 ; return here: this task resumes by returning from NewTask's caller).
 ; None free: back.
 NewTask:
+        jsr PalLeave            ; (first: see Switch; back on @none)
         ldx #0
         lda #LEGACY_FIRST
         sta base                 ; (slot X's legacy area: 192 + X * size)
@@ -727,7 +742,7 @@ NewTask:
         inx
         cpx #TASKS_MAX
         bcc @f
-@none:  rts
+@none:  jmp PalArrive
 @got:   stx target
         jsr Commit
         jsr Away
@@ -735,10 +750,11 @@ NewTask:
         sta indexTS
         lda base                 ; its own legacy REU area (reu.s)
         sta legacyBase
-        lda target              ; the new one: used, no name
-        sta taskCur
+        lda target              ; the new one: used, no name, no palette
+        sta taskCur             ; of its own (its desktop sets the theme's)
         lda #0
         sta taskName
+        sta taskPal
         lda target
         jsr NameOp
         cli

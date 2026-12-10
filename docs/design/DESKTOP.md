@@ -370,12 +370,14 @@ colour is a property of an element, by name:
   Custom.ini and SETTINGS.INI put back).
 - **Palettes, busy pointer, progress line (2026-11-11):** a theme
   file may carry `palette=` and 16 `RRGGBB` values (the C64 colours'
-  order); the desktop sends it to the Ultimate 64 with `FE_UCI`
-  (control target, `SET_PALETTE`; firmware 3.15a, not yet released
-  for the C64 Ultimate; nothing on an Ultimate II+ or in VICE) when
-  the theme is used, and `RESET_PALETTE` when the theme it leaves had
-  one. The palette shows for every program, as the Ultimate's own
-  setting does. GeoUltra keeps the C64's palette; the other five
+  order); the desktop sends it to the Ultimate 64 with `FE_PALETTE`
+  (the kernal sends the control target's `SET_PALETTE`; firmware 3.15a,
+  not yet released for the C64 Ultimate; nothing on an Ultimate II+ or
+  in VICE) when the theme is used, and the Ultimate's own palette
+  (`RESET_PALETTE`) when the theme it leaves had one. Since issue #19
+  the palette shows only while the desktop does: programs and desk
+  accessories run in the Ultimate's own, and the kernal keeps each
+  task's palette across a task switch (palette.s). GeoUltra keeps the C64's palette; the other five
   presets have their own (user, 2026-11-11: "optimise the colours of
   the other presets with full RGB freedom"), each colour keeping its
   character since programs see it too; Custom.ini has a note on the

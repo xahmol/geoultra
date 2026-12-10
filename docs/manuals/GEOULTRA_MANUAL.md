@@ -857,9 +857,10 @@ Ultimate 64 a theme may also set the 16 colours: `palette=` and 16
 RRGGBB values (black ... light grey), as in the Night theme's file.
 The desktop's menus and dialogues take the menu bar's colours; programs
 and desk accessories keep GEOS's own, and run in the Ultimate's own
-palette: the theme's comes back when the desktop does. (A switch to
+palette: the theme's comes back when the desktop does. A switch to
 another task, with C= + RUN/STOP or the task list in the status line,
-still keeps the theme's palette for now.)
+does the same: each task shows in its own palette, the theme's for a
+desktop and the Ultimate's own for a program.
 
 Icons coloured by type: a theme's `icons-apps=`, `icons-documents=`,
 `icons-accessories=`, `icons-system=` (fonts, drivers, boot files),
