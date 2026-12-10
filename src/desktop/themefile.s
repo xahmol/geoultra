@@ -44,11 +44,8 @@ THEMES_MAX      = 10            ; files the view menu lists (desktop.s's)
 FILE_MAX        = 1024          ; a theme file's bytes, at most (Write's
                                 ; longest, all words long and a palette: ~900)
 NO_STYLE        = $FF
-FE_UCI          = 30            ; (FILE_ENGINE.md: a raw Ultimate command)
+FE_PALETTE      = 40            ; (FILE_ENGINE.md: this task's palette)
 PROG_COLOURS    = $C0F4         ; the kernal's programs' colours (info.s)
-UCI_CONTROL     = 4             ; the control target,
-SET_PALETTE     = $52           ; its palette commands (ultimate-uci-oscar64
-RESET_PALETTE   = $54           ; manual: firmware 3.15a on the U64)
 PAL_LEN         = 48            ; 16 RGB triplets
 REC_ROWS        = 4             ; tRows: 9 or 8, the words' index 0 or 1
 
@@ -655,34 +652,21 @@ PalKeep:
         jmp StashRAM
 :       jmp FetchRAM
 
-; PalSend: palCmd (SET_PALETTE and the 48 bytes) to the Ultimate
-; (FE_UCI); PalReset: the Ultimate's own palette back (RESET_PALETTE).
-; Errors left: no palette control (an Ultimate II+, a C64 Ultimate
-; without it, VICE) changes nothing.
+; PalSend: palCmd's 48 bytes as this task's palette; PalReset: the
+; Ultimate's own palette back. Through the kernal (FE_PALETTE), which
+; keeps it per task for a task switch (issue #19). Errors left: no
+; palette control (an Ultimate II+, a C64 Ultimate without it, VICE)
+; changes nothing.
 PalSend:
-        lda #UCI_CONTROL
-        sta palCmd
-        lda #SET_PALETTE
-        sta palCmd + 1
-        lda #2 + PAL_LEN
-        bne Uci
+        lda #<(palCmd + 2)
+        ldx #>(palCmd + 2)
+        bne Pal
 PalReset:
-        lda #UCI_CONTROL
-        sta palCmd
-        lda #RESET_PALETTE
-        sta palCmd + 1
-        lda #2
-Uci:    sta r1L
-        lda #<palCmd
-        sta r0L
-        lda #>palCmd
-        sta r0H
         lda #0
-        sta r2L
-        sta r2H
-        sta r3L
-        sta r3H
-        lda #FE_UCI
+        tax
+Pal:    sta r0L
+        stx r0H
+        lda #FE_PALETTE
         jmp FileEngine
 
 ; Comma: tp past "," and spaces.
@@ -1198,7 +1182,7 @@ hasPal:         .res 1         ; 1: the theme in use carries a palette
 
         .segment "OV1"          ; scratch: set anew in each call that uses it
 
-palCmd:         .res 2 + PAL_LEN ; SET_PALETTE and the theme's palette
+palCmd:         .res 2 + PAL_LEN ; (2 unused) and the theme's palette
 home:           .res HOME_LEN
 path:           .res PATH_BUF
 info:           .res 16

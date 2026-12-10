@@ -399,7 +399,8 @@ applications call `$9030-$904D` directly.
   | `$E400-$E57F` | per task slot the VIC registers |
   | `$E600-$E63F` | the path a new task opens (`FE_TASK`) |
   | `$E700-$E712` | print queue: its header (spool.s `Q_*`) |
-  | `$E800-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
+  | `$E800-$E97F` | per task slot its palette, 48 bytes (palette.s `PAL_SLOTS`, `FE_PALETTE`) |
+  | `$E980-$F9FF` | free (until 2026-11-16 the printer driver slots, which did not fit: now in bank 27 at `$2000`) |
 
   Not in bank 1 (it comes back from HIBERNAT.BIN on a resume, after the cold start): the cold start's `fontsOn` and `guPrnFast` for a resumed session are in bank 17 at `$FF00` (the ROM mirror's unused last bank; sysdrive.inc `COLD_KEYS`). The `[serials]` table is there too, at `$F000` (serials.s: a count, 32 entries of a class and a serial).
   | `$FA00-$FAFF` | print queue: the job table, 16 of 16 bytes (`JOBTAB`) |
@@ -923,6 +924,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 140 | the German character set: the keyboard tables (`FE_KEYS`, the cold start) and the German system font fetched over the resident one | locale.s |
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 | 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
+| 149 | `FE_PALETTE`: a task's palette sent and kept; before a task switch the Ultimate's own, after it the arriving task's (issue #19) | palette.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

@@ -38,7 +38,7 @@ each one stands.
 - The pointer a program or GEOS 2.0's Preference Manager sets now shows (geoPaint's tools, geoCalc's column pointer, a pointer drawn in the Preference Manager) ([#15](https://github.com/xahmol/geoultra/issues/15))
 - Opening a geoPaint document by double-clicking it when geoPaint lies in a folder above the document ([#16](https://github.com/xahmol/geoultra/issues/16))
 - The system's own boxes over the desktop (System error, "mount a disk with a desktop") no longer show the desktop's coloured headings through them ([#18](https://github.com/xahmol/geoultra/issues/18))
-- Themes with a palette: programs and desk accessories run in the Ultimate's own palette and GEOS 2.0's black border, the theme's comes back with the desktop; a document opened by double-click with such a theme starts its program again ([#19](https://github.com/xahmol/geoultra/issues/19))
+- Themes with a palette: programs and desk accessories run in the Ultimate's own palette and GEOS 2.0's black border, the theme's comes back with the desktop; a document opened by double-click with such a theme starts its program again; a switch to another task (C= + RUN/STOP or the task list) gives each task its own palette, the Ultimate's own for a program ([#19](https://github.com/xahmol/geoultra/issues/19))
 - An hourglass while the desktop reads, sorts and draws a folder, copies or mounts ([#20](https://github.com/xahmol/geoultra/issues/20))
 - GU PDF: the manual says when the PDF file is complete ([#21](https://github.com/xahmol/geoultra/issues/21))
 - Upgrading: GeoUltra notes its version and says "GeoUltra was updated" once; a session hibernated by another version is kept as HIBERNAT.OLD with a note; CTRL held at the start gives a safe start with the defaults; Settings has "defaults" ([#23](https://github.com/xahmol/geoultra/issues/23), [#24](https://github.com/xahmol/geoultra/issues/24))
@@ -68,7 +68,6 @@ can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
 - Names with "/" in them (allowed by GEOS) copied and opened like any other ([#26](https://github.com/xahmol/geoultra/issues/26))
-- Themes with a palette: a switch to another task (C= + RUN/STOP or the task list) in the Ultimate's own palette too ([#19](https://github.com/xahmol/geoultra/issues/19))
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass, the backup copy)
 - `ifconfig` in gush: every network interface the Ultimate has (wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), a disabled one shown as such ([#6](https://github.com/xahmol/geoultra/issues/6))
