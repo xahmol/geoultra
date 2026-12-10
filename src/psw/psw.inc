@@ -115,7 +115,7 @@ PIC_DOWN        = 2             ; a picture 2 rows up into the line above
 
 ; --- Memory ($0400 the application; buffers above it, each after the
 ; one before; the variables up to $5FFF: psw.cfg's APP and VARS agree)
-PAGEBUF         = $2D80         ; a page record (geoWrite: 7000 bytes at most)
+PAGEBUF         = $2E20         ; a page record (geoWrite: 7000 bytes at most)
 PAGE_MAX        = $1B60
 HEADBUF         = PAGEBUF + PAGE_MAX    ; the header record
 HF_MAX          = $0200
@@ -132,7 +132,10 @@ CHW             = CHX_HI + $100         ; combination (font and style)
 CHC             = CHW + $100
 CHK             = CHC + $100
 VARS_AT         = CHK + $100    ; the variables (BSS, psw.cfg) to $5FFF
-        .assert VARS_AT <= $5A00, error, "psw.inc: the buffers reach psw.cfg's VARS"
+        .assert VARS_AT <= $5AA0, error, "psw.inc: the buffers reach psw.cfg's VARS"
+KW_N            = 3             ; the keywords: date, time, page (keyword.s)
+KW_LEN          = 8             ; each word's room (DATUM, SEITE: 5; a pack's up to 7)
+KWINIT_AT       = $7000         ; record 2 (kwinit.s), run once in FONTBUF (psw.cfg KWI)
 PICBUF          = $6000         ; a picture record (compacted): the background
 PIC_MAX         = $1B40         ; screen's place, unused (dialogs draw on the
                                 ; foreground only, dispBufferOn)

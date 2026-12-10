@@ -8,7 +8,11 @@ the same PostScript (tests/print/psc64.py compares them byte for byte).
 PROLOG.bin: gwps.PROLOG's lines (the procedures and the national
 vectors), each ending in a line feed, then a zero byte: psw's record 1,
 read into its font buffer and written at the start of every file
-(emit.s Prolog). NATIONAL.inc: gwps.NATIONAL as ca65 tables for
+(emit.s Prolog). After it, per language of gwps.KEYWORD_ORDER (GEOS's
+nationality order): the date's form (0: "December 10, 2026", 12-hour
+time with AM/PM; 1: "10. Dezember 2026", 24-hour time), the header and
+footer keywords for the date, the time and the page, then the twelve
+month names, each ending in a zero byte (keyword.s, #39). NATIONAL.inc: gwps.NATIONAL as ca65 tables for
 realtext.s (NAT_N; per entry, entry 0 the LaserWriter fonts themselves:
 the family offset NatOffLo/Hi and the suffix NatSufLo/Hi). A language
 pack adds its entry to gwps.NATIONAL (#32).
@@ -28,6 +32,11 @@ def main(argv):
     if len(argv) != 3:
         sys.exit(__doc__.strip().split("\n\n")[1].strip())
     text = ("\n".join(gwps.PROLOG) + "\n").encode("ascii") + b"\0"
+    for lang in gwps.KEYWORD_ORDER:
+        date, time, page, months = gwps.KEYWORDS[lang]
+        text += bytes([1 if lang == "de" else 0])
+        text += b"".join(w + b"\0" for w in (date, time, page))
+        text += b"".join(m.encode("ascii") + b"\0" for m in months)
     if len(text) > RECORD_MAX:
         sys.exit("mkpswprolog.py: the prolog (%d bytes) is over psw's FONT_MAX" % len(text))
     open(argv[1], "wb").write(text)

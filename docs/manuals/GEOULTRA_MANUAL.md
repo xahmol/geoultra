@@ -954,6 +954,12 @@ prints it.
 - It handles any bitmap font, bold, underline, reverse and outline,
   tab stops, all alignments and line spacings, pictures, header and
   footer. An 11-page document with pictures takes about a minute.
+- As geoWrite does when it prints, **DATE**, **TIME** and **PAGE** in
+  the header or footer (in capitals, anywhere in the text) become the
+  date ("December 10, 2026"), the time ("3:07 PM") and the page number;
+  with Settings > System > Programs: German, **DATUM**, **ZEIT** and
+  **SEITE** ("10. Dezember 2026", "15:07"), as German geoWrite has them.
+  The date and time are the system clock's when GU PostScript starts.
 
 If you have **geoLaser** or **geoPubLaser** (Berkeley's PostScript
 programs), the file they write onto drive A or B (`PS.<name>`) is picked

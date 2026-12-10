@@ -9,6 +9,7 @@
         .include "psw.inc"
 
         .export docName, paperW, paperH, ShowPage
+        .import startPg
         .import ProcLoad, FontInit, Prescan, Prolog, Pages, OutOpen, OutClose, OutDelete, outErr, FindFonts
         .import docWidth, hdrFlags, headH, footH, pageH, docV20
         .import __BSS_RUN__, __BSS_SIZE__, real, Defaults, Options
@@ -296,7 +297,11 @@ Open:   lda #<docName
 ; Image V2.0": printed as a 480-dot page), hdrFlags ($8B: $80 a title
 ; page), headH, footH ($8C, $8E), pageH ($90; 0: 752, geoWrite's
 ; default).
-Header: lda #0
+Header: lda fileHeader + $89    ; the start page (the keywords' PAGE)
+        sta startPg
+        lda fileHeader + $8A
+        sta startPg + 1
+        lda #0
         sta docV20
         lda fileHeader + $4D + 13       ; "V2.0": '2' '.' '0'
         cmp #'2'

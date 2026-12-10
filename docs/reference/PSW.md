@@ -47,6 +47,17 @@ twice through GEOS's VLIR calls (`OpenRecordFile`, `ReadRecord`):
    overlays: from drive E too) and keeps it in the application's REU
    bank 7; Procs writes it. Without the record, the partial file is
    deleted and the box says "GU PostScript is damaged".
+   After the prolog, record 1 holds per language (GEOS's nationality
+   order) the header and footer keywords (DATE, TIME, PAGE; DATUM,
+   ZEIT, SEITE), the month names and the date's form (gwps
+   `KEYWORDS`, #39). Record 2 (`kwinit.s`, linked to run at `$7000`)
+   is read by ProcLoad too and run once: the date and time strings from
+   GEOS's clock, in the language of `$C010`; `keyword.s` fills each
+   page's header and footer in place after reading them (`KwFill`,
+   rulers, font cards and graphics passed over; a replacement that would
+   not fit leaves the word), the page number the file header's start
+   page (`$89`) + the page's index. The first pass fills PAGE with every
+   digit, so the Type 3 fonts have all of them (gwps does the same).
 3. **Pages**: each page record laid out line by line as geoWrite
    measures lines (`layout.s`: margins, tab and decimal stops, the break
    after the last space, line height and leading, alignment and
@@ -69,7 +80,7 @@ open at a time, so the document is closed after the first pass while
 the fonts are looked for and their images read for the Type 3 glyphs,
 and opened again for the pages.
 
-Memory: the application at `$0400`, the page record at `$2D80` (7 KB),
+Memory: the application at `$0400`, the page record at `$2E20` (7 KB),
 header and footer, the fonts' widths and names, the output buffer, the
 line's characters and the variables up to `$5FFF`; a font image while the prolog is
 written, then a picture record, in the background screen's place

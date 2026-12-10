@@ -100,7 +100,9 @@ Common to all of them:
   it), as GEOS archives on the internet are often kept.
 
 Images may also be read from a **G64** (a GCR disk image: read as its
-D64) and from inside **.gz** and **.zip** files (`x.zip:inner.d64`).
+D64, also originals with protected tracks, as VICE reads them; a
+sector that cannot be read is reported) and from inside **.gz** and
+**.zip** files (`x.zip:inner.d64`).
 
 Examples:
 
@@ -129,7 +131,7 @@ pictures from Word or Markdown need Pillow.
     tools/gwtool.py fromdocx IN.docx OUT NAME [--wide]
     tools/gwtool.py md IMAGE OUT.md NAME [NAME ...] [--page-breaks=records]
     tools/gwtool.py frommd IN.md OUT NAME [--wide] [--font=NAME]
-    tools/gwtool.py ps IMAGE OUT.ps NAME [NAME ...] [--letter] [--fonts=DIR] [--bitmap]
+    tools/gwtool.py ps IMAGE OUT.ps NAME [NAME ...] [--letter] [--fonts=DIR] [--bitmap] [--de] [--clock=Y-M-D-H-M]
 
 - **IMAGE**: a D64, D71, D81 or DNP. On a DNP a name may include its
   folder: `Writing/Letter`.
@@ -296,6 +298,12 @@ makes a PDF of it; any PostScript printer prints it.
 - The page: 480 or 640 dots wide (6 or 8 inches) and the document's
   page height, centred on A4 (`--letter`: US Letter). The header and
   footer are drawn on every page, not on a title page.
+- **Keywords**, as geoWrite fills them when it prints: DATE, TIME and
+  PAGE in the header or footer (capitals, anywhere in the text) become
+  "December 10, 2026", "3:07 PM" and the page number (the document's
+  start page + the page's index). **--de**: German geoWrite's DATUM,
+  ZEIT and SEITE ("10. Dezember 2026", "15:07"). **--clock=Y-M-D-H-M**:
+  that time instead of now. gwgen uses `--de` for `charset = "de"`.
 
 Checked against geoWrite: tests/print/psref.py prints a document with
 geoWrite 2.1 on GeoUltra (VICE, GU Epson FX-80) and compares every page

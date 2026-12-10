@@ -49,6 +49,8 @@ each one stands.
 - Settings > Drives > choose: up to 128 entries per folder (was 23), and a note when a folder holds more ([#27](https://github.com/xahmol/geoultra/issues/27))
 - The release archive is named `geoultra-<version>-crt.zip`, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
 - Two small screen leftovers: no more line pieces under Settings' Start page after the REU page, and no blue lines in the desktop's path line and status bar ([#35](https://github.com/xahmol/geoultra/issues/35))
+- GU PostScript and `gwtool ps` replace DATE, TIME and PAGE in the header and footer with the date, the time and the page number, as geoWrite does when it prints (German geoWrite's DATUM, ZEIT and SEITE with Programs: German) ([#39](https://github.com/xahmol/geoultra/issues/39))
+- PC tools: `geosdisk.py` reads G64 images of originals completely (69 of the 70 G64 images here; the 70th is a known damaged copy): the bytes after a sector's checksum and other data marks no longer lose sectors ([#36](https://github.com/xahmol/geoultra/issues/36))
 
 ## In progress
 
@@ -96,8 +98,6 @@ After 1.0:
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
 - geoWrite's close seeming not to respond after a document was closed: the system is busy making the disk image's backup copy (about 10 seconds for an 8 MB image), without an hourglass; see the plan above ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
-- PC tools: `geosdisk.py` reads some G64 images with sectors missing, which VICE reads fully ([#36](https://github.com/xahmol/geoultra/issues/36))
-- GU PostScript prints the header and footer words TIME, PAGE and DATE as they are; geoWrite replaces them when it prints ([#39](https://github.com/xahmol/geoultra/issues/39))
 - Tests: two VICE tests miss a key now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38))
 
 ## Known limitations

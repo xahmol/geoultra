@@ -8,7 +8,8 @@
     gwtool.py fromdocx IN.docx OUT NAME [--wide]
     gwtool.py md IMAGE OUT.md NAME [NAME ...] [--page-breaks=records]
     gwtool.py frommd IN.md OUT NAME [--wide] [--font=NAME]
-    gwtool.py ps IMAGE OUT.ps NAME [NAME ...] [--letter] [--fonts=DIR] [--bitmap]
+    gwtool.py ps IMAGE OUT.ps NAME [NAME ...] [--letter] [--fonts=DIR] [--bitmap] [--de]
+                 [--clock=YEAR-MONTH-DAY-HOUR-MINUTE]
 
 IMAGE is a D64, D71, D81 or DNP (a name may carry a DNP folder,
 "Writing/Letter"). OUT is a folder (CVT files written there), a new
@@ -38,7 +39,10 @@ LaserWriter's fonts, real text; any other font drawn from its own
 bitmaps, found on IMAGE, in --fonts=DIR (CVT files) or GeoUltra's GU
 fonts (build/fonts); BSW and BSW128 as GeoUltra's system font. A4 by
 default, --letter for US Letter; --bitmap draws every font from its
-bitmaps (the C64's look); ps2pdf makes a PDF of it.
+bitmaps (the C64's look); ps2pdf makes a PDF of it. DATE, TIME and
+PAGE in the header and footer become the date, the time and the page
+number, as geoWrite prints them (--de: German geoWrite's DATUM, ZEIT and
+SEITE; --clock: another time than now).
 
 What a conversion does (geoWrite 1.x "Write Image V1.x" to 2.x, as
 geoWrite 2.1 itself converts a document when it opens one; observed by
@@ -473,12 +477,18 @@ def main(argv):
             files += [read_cvt(f) for f in sorted(glob.glob(os.path.join(d, "*.cvt")))]
         h = docs[args[3]].header
         height = (h[0x90] | h[0x91] << 8) or 752
+        clock = next((tuple(int(x) for x in a[8:].split("-")) for a in argv
+                      if a.startswith("--clock=")), None)
+        if clock is not None and len(clock) != 5:
+            die("--clock=YEAR-MONTH-DAY-HOUR-MINUTE")
         missing = gwps.write(args[2], pg, recs[HEADER_REC], recs[FOOTER_REC],
                              {r: recs[r] for r in range(PIC_FIRST, PIC_LAST + 1) if recs[r]},
                              gwps.Fonts(files), paper="letter" if "--letter" in argv else "a4",
                              page_height=height, title_page=bool(h[0x8B] & 0x80),
                              title=", ".join(args[3:]), real="--bitmap" not in argv,
                              head_h=h[0x8C] | h[0x8D] << 8, foot_h=h[0x8E] | h[0x8F] << 8,
+                             start_page=h[0x89] | h[0x8A] << 8, clock=clock,
+                             lang="de" if "--de" in argv else "en",
                              version=bytes(h[VERSION_AT:VERSION_AT + 4]))     # (the first
                                                     # document's: 1.x ones convert to V2.0)
         print("%s: %d pages from %d document(s)" % (args[2], len(pg), len(parts)))

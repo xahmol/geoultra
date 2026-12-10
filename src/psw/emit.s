@@ -7,6 +7,8 @@
 
         .include "psw.inc"
 
+        .export which
+        .import KwInit, KwFill, KwPage
         .export ProcLoad, Prescan, Prolog, Pages, ReadRec, Down, FindFonts, runAt, runEnd, lineY, real
         .export docWidth, nPages, hdrFlags, headH, footH, pageH, docV20, top, dry
         .import ShowPage, Measure, Token, Next, StateInit, nch, lineH, lineB, ended, first, recEnd
@@ -80,17 +82,19 @@ Prescan:
         sta docWidth
         lda #>480
         sta docWidth + 1
-        lda #HEADER_REC
+        lda #HEADER_REC         ; (PAGE as every digit: KwInit left them)
         ldx #1
         jsr ReadRec
         bcs :+
         dec hasHead
+        jsr KwFill
         jsr MarkRec
 :       lda #FOOTER_REC
         ldx #2
         jsr ReadRec
         bcs :+
         dec hasFoot
+        jsr KwFill
         jsr MarkRec
 :       lda #0
         sta recNo
@@ -444,13 +448,14 @@ GetBlock        = $C1E4
 ReadFile        = $C1FF
 StashRAM        = $C2C8
 FetchRAM        = $C2CB
+ProcNo: rts
 ProcLoad:
         lda #0
         sta procLen
         sta procLen + 1
         lda dirEntryBuf + OFF_GSTRUC_TYPE
         cmp #VLIR
-        bne @end
+        bne ProcNo
         lda dirEntryBuf + OFF_DE_TR_SC  ; the index block
         sta r1L
         lda dirEntryBuf + OFF_DE_TR_SC + 1
@@ -462,6 +467,10 @@ ProcLoad:
         jsr GetBlock
         txa
         bne @end
+        lda diskBlkBuf + 6      ; record 2's (ReadFile uses diskBlkBuf)
+        sta rec2
+        lda diskBlkBuf + 7
+        sta rec2 + 1
         lda diskBlkBuf + 4      ; record 1's first block
         beq @end
         sta r1L
@@ -471,9 +480,9 @@ ProcLoad:
         sta r7L
         lda #>FONTBUF
         sta r7H
-        lda #<FONT_MAX
+        lda #<(KWINIT_AT - FONTBUF)     ; (up to record 2's place)
         sta r2L
-        lda #>FONT_MAX
+        lda #>(KWINIT_AT - FONTBUF)
         sta r2H
         jsr ReadFile            ; (r7: after the last byte read)
         txa
@@ -488,7 +497,24 @@ ProcLoad:
         sta procLen + 1
         sta r2H
         jsr ProcReu
-        jmp StashRAM
+        jsr StashRAM
+        lda rec2                ; record 2: the keywords' start code (#39),
+        beq @end                ; run once where it was linked
+        sta r1L
+        lda rec2 + 1
+        sta r1H
+        lda #<KWINIT_AT
+        sta r7L
+        lda #>KWINIT_AT
+        sta r7H
+        lda #<(FONTBUF + FONT_MAX - KWINIT_AT)
+        sta r2L
+        lda #>(FONTBUF + FONT_MAX - KWINIT_AT)
+        sta r2H
+        jsr ReadFile
+        txa
+        bne @end
+        jmp KwInit              ; (the words and strings: keyword.s fills them)
 @end:   rts
 
 ; ProcReu: r0 = FONTBUF, r1 = 0, r3L = PROC_BANK (r2 the length: the
@@ -829,15 +855,18 @@ Pages:  lda #0
         .byte "%%EOF", 10, 0
         rts
 
-; HeadFoot: the header from the top (bodyTop then its height: the file
+; HeadFoot (the keywords filled, keyword.s): the header from the top (bodyTop then its height: the file
 ; header's, or its lines' when that is 0), the footer up to the page's
 ; end (its height the file header's, or its lines').
 HeadFoot:
+        lda pageNo              ; (the keywords: this page's number)
+        jsr KwPage
         bit hasHead
         bpl @foot
         lda #HEADER_REC
         ldx #1
         jsr ReadRec
+        jsr KwFill
         lda #0
         sta top
         sta top + 1
@@ -862,6 +891,7 @@ HeadFoot:
         lda #FOOTER_REC         ; (none kept: its lines' height, from a
         ldx #2                  ; run that writes nothing)
         jsr ReadRec
+        jsr KwFill
         lda #$80
         sta dry
         jsr Record
@@ -874,6 +904,7 @@ HeadFoot:
 :       lda #FOOTER_REC
         ldx #2
         jsr ReadRec
+        jsr KwFill
         lda pageH
         sec
         sbc fh
@@ -1056,6 +1087,7 @@ Run:    ldx runAt
         .segment "BSS"
 
 procLen: .res 2                 ; ProcLoad's record 1 (0: not read)
+rec2:   .res 2                  ; its record 2's first block
 
 docWidth: .res 2
 docV20: .res 1

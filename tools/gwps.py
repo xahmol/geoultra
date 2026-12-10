@@ -607,24 +607,94 @@ class Writer:
         return lines
 
 
+# The keywords geoWrite 2.1 replaces in the header and footer when it
+# prints (#39; behaviour read in mist64's reassembled geoWrite, module 7:
+# createTimeDateStrings, createPageNoStrings, the handle*Token routines):
+# anywhere in the text, upper case, not only whole words; the date and
+# time as the program's language has them, the page number the start
+# page (file header $89) + the page's index. The year with the century
+# GeoUltra's year-2000 correction gives (2000 + GEOS's two digits).
+# The order is GEOS's nationality ($C010: 0 English, 1 German): the C64
+# writer (src/psw) gets these from its record 1 (KEYWORD_ORDER), and
+# chooses by that byte.
+KEYWORD_ORDER = ("en", "de")
+KEYWORDS = {
+    "en": (b"DATE", b"TIME", b"PAGE",
+           ("January", "February", "March", "April", "May", "June", "July", "August",
+            "September", "October", "November", "December")),
+    "de": (b"DATUM", b"ZEIT", b"SEITE",               # (German geoWrite; März as
+           ("Januar", "Februar", "M{rz", "April", "Mai", "Juni", "Juli", "August",   # its
+            "September", "Oktober", "November", "Dezember")),                     # charset)
+}
+
+
+def keyword_strings(clock, lang):
+    """(date, time) as geoWrite writes them for CLOCK = (year, month, day,
+    hour, minute): "December 10, 2026", "3:07 PM"; German "10. Dezember
+    2026", "15:07 " (its trailing space too)."""
+    y, mo, d, h, mi = clock
+    month = KEYWORDS[lang][3][mo - 1]
+    if lang == "de":
+        return ("%d. %s %d" % (d, month, y)).encode(), ("%d:%02d " % (h, mi)).encode()
+    h12 = h - 12 if h >= 12 else h
+    return (("%s %d, %d" % (month, d, y)).encode(),
+            ("%d:%02d %s" % (h12 or 12, mi, "PM" if h >= 12 else "AM")).encode())
+
+
+def fill_keywords(rec, page_no, clock, lang="en"):
+    """A header or footer record with its keywords replaced (text only:
+    rulers, font cards and graphics escapes are passed over whole)."""
+    date, time, = keyword_strings(clock, lang)
+    words = dict(zip(KEYWORDS[lang][:3], (date, time, str(page_no).encode())))
+    out, i = bytearray(), 0
+    while i < len(rec):
+        c = rec[i]
+        skip = {0x11: 27, 0x17: 4, 0x10: 5}.get(c)
+        if skip:
+            out += rec[i:i + skip]
+            i += skip
+            continue
+        for w, v in words.items():
+            if rec[i:i + len(w)] == w:
+                out += v
+                i += len(w)
+                break
+        else:
+            out.append(c)
+            i += 1
+    return bytes(out)
+
+
 def write(path, pages_, header, footer, pics, fonts, paper="a4", page_height=752, title_page=False,
-          title="geoWrite document", real=True, head_h=None, foot_h=None, version=b"V2.1"):
+          title="geoWrite document", real=True, head_h=None, foot_h=None, version=b"V2.1",
+          start_page=1, clock=None, lang="en"):
     """pages_: page records (2.x); header, footer: records or None; pics:
-    {record: data}; fonts: a Fonts. Returns the fonts not found (drawn
-    in the system font)."""
+    {record: data}; fonts: a Fonts. The header's and footer's keywords
+    filled per page (start_page: the file header's; clock: (year, month,
+    day, hour, minute), now when None; lang: "en" or "de"). Returns the
+    fonts not found (drawn in the system font)."""
+    if clock is None:
+        import datetime
+        t = datetime.datetime.now()
+        clock = (t.year, t.month, t.day, t.hour, t.minute)
     width = 640 if version != b"V2.0" and any(p[:1] == b"\x11" and (p[3] | p[4] << 8) > 480
                                               for p in pages_) else 480     # (geoWrite 2.1
     # prints a V2.0 document as a 480-dot page whatever its margins: psref.py)
     w = Writer(fonts, paper, width, page_height)
     w.pics = pics
     w.real = real                       # False: every font from its bitmaps
-    w.prescan([r for r in (header, footer) if r] + list(pages_))
+    filled = [[fill_keywords(r, start_page + n, clock, lang) if r else None
+               for r in (header, footer)] for n in range(len(pages_))]
+    # the first pass: PAGE as every digit, so the C64 writer, which looks
+    # at the header and footer once, defines the same glyphs
+    w.prescan([fill_keywords(r, "0123456789", clock, lang) for r in (header, footer) if r]
+              + list(pages_))
     state = {"ruler": None, "fid": 0, "style": 0}
-    head = layout(header, fonts, dict(state)) if header else None
-    foot = layout(footer, fonts, dict(state)) if footer else None
     for n, rec in enumerate(pages_):
         lines = layout(rec, fonts, state)
         show = not (title_page and n == 0)
-        w.page(lines, head if show else None, foot if show else None, head_h, foot_h)
+        hf = [layout(r, fonts, {"ruler": None, "fid": 0, "style": 0}) if r and show else None
+              for r in filled[n]]
+        w.page(lines, hf[0], hf[1], head_h, foot_h)
     w.write(path, title)
     return sorted(fonts.missing)

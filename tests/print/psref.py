@@ -64,7 +64,8 @@ def card(fid=9, style=0):
 def features_doc(german=False):
     """The test document's CVT (build/harness/print/psfeat/PS features.cvt).
     GERMAN: a fourth page in the GE fonts (#32; psc64 only: GEOS 2.0's
-    geoWrite has no GE fonts)."""
+    geoWrite has no GE fonts), and the header's and footer's keywords
+    PAGE, DATE, TIME (#39; PAGES too: replaced anywhere, as geoWrite)."""
     import gwtool
     serif, sans, mono = 27 << 6, 28 << 6, 30 << 6
     lorem = (b"The quick brown fox jumps over the lazy dog while the five boxing wizards jump "
@@ -91,6 +92,10 @@ def features_doc(german=False):
           + ruler(80, 560) + card(128 << 6 | 9) + b"BSW128: the system font of GEOS 128.\r")
     head = ruler(80, 560, align=1) + card(9, 0x40) + b"GeoUltra PostScript test\r"
     foot = ruler(80, 560, align=2) + card() + b"the footer, right aligned\r"
+    if german:                          # (and the keywords, #39: GEOS 2.0's geoWrite
+        head = (ruler(80, 560, align=1) + card(9, 0x40) + b"GeoUltra PostScript test, page PAGE"  # has
+                + card(serif | 12) + b" (PAGES)\r")            # no year-2000 correction: psc64 only)
+        foot = ruler(80, 560, align=2) + card() + b"printed DATE at TIME\r"
     out = os.path.join(OUT, "psfeat")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)

@@ -107,6 +107,33 @@ def main():
                            capture_output=True, text=True)
         check("Times-Roman-DE again after Times-Bold-DE (made once, then found)",
               r.stdout.strip(), "\u00c4 \u00fc \u00e4")
+    # header and footer keywords (#39), as geoWrite 2.1 fills them
+    check("keywords: US date and time", gwps.keyword_strings((2026, 12, 10, 15, 7), "en"),
+          (b"December 10, 2026", b"3:07 PM"))
+    check("keywords: midnight and noon as 12", (gwps.keyword_strings((2026, 1, 1, 0, 5), "en")[1],
+          gwps.keyword_strings((2026, 1, 1, 12, 0), "en")[1]), (b"12:05 AM", b"12:00 PM"))
+    check("keywords: German date and time (its trailing space too)",
+          gwps.keyword_strings((2026, 3, 1, 0, 5), "de"), (b"1. M{rz 2026", b"0:05 "))
+    r = ruler(0, 400) + card() + b"PAGE of DATE, TIMEPAGES\r"
+    got = gwps.fill_keywords(r, 7, (2026, 12, 10, 15, 7), "en")
+    check("keywords: replaced anywhere in the text", got[len(ruler(0, 400)) + 4:],
+          b"7 of December 10, 2026, 3:07 PM7S\r")
+    rr = bytearray(ruler(0, 400))
+    rr[5:9] = b"PAGE"                               # (a ruler's bytes that spell it)
+    check("keywords: a ruler passed over whole", gwps.fill_keywords(bytes(rr), 1, (2026, 1, 1, 0, 0)),
+          bytes(rr))
+    check("keywords: German words; the English ones stay",
+          gwps.fill_keywords(b"SEITE DATUM ZEIT PAGE", 2, (2026, 12, 10, 15, 7), "de"),
+          b"2 10. Dezember 2026 15:07  PAGE")
+    with tempfile.TemporaryDirectory() as d:
+        ps = os.path.join(d, "k.ps")
+        page = ruler(80, 560) + card() + b"body\r"
+        head = ruler(80, 560) + card() + b"page PAGE\r"
+        gwps.write(ps, [page, page], head, None, {}, gwps.Fonts([]), start_page=5,
+                   clock=(2026, 12, 10, 15, 7))
+        src = open(ps).read()
+        check("keywords: the start page + the page's index", ("(page 5)" in src, "(page 6)" in src),
+              (True, True))
     print("gwps_test: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

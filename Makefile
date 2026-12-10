@@ -129,8 +129,10 @@ build/psw/psw.bin: $(PSWOBJS) src/psw/psw.cfg
 	$(LD65) -C src/psw/psw.cfg -m build/psw/psw.map -Ln build/psw/psw.lbl -o $@ $(PSWOBJS)
 
 # GU PostScript is VLIR: record 0 the program, record 1 its prolog's
-# procedures and national vectors, made from tools/gwps.py (as pswnat.inc,
-# realtext.s's national fonts), so both writers write the same (#32).
+# procedures, national vectors and keyword languages, made from
+# tools/gwps.py (as pswnat.inc, realtext.s's national fonts), so both
+# writers write the same (#32, #39); record 2 the keywords' start code
+# (kwinit.s, linked to run at $7000: build/psw/kwinit.bin with psw.bin).
 build/gen/pswprolog.bin build/gen/pswnat.inc &: tools/dev/mkpswprolog.py tools/gwps.py
 	@mkdir -p build/gen
 	$(PYTHON) tools/dev/mkpswprolog.py build/gen/pswprolog.bin build/gen/pswnat.inc
@@ -139,7 +141,7 @@ build/psw/realtext.o: build/gen/pswnat.inc
 
 build/psw/psw.cvt: build/psw/psw.bin src/psw/psw.toml $(APPICONS) build/gen/pswprolog.bin tools/dev/vlircvt.py
 	$(PYTHON) $(GEOSAPP) src/psw/psw.toml $< build/psw/psw-seq.cvt
-	$(PYTHON) tools/dev/vlircvt.py build/psw/psw-seq.cvt $@ build/gen/pswprolog.bin
+	$(PYTHON) tools/dev/vlircvt.py build/psw/psw-seq.cvt $@ build/gen/pswprolog.bin build/psw/kwinit.bin
 
 # The boot splash as a data file on drive E (bitmap, then colours), which
 # the desktop's GeoUltra info shows (ctxmenu.s).

@@ -413,6 +413,7 @@ def main(argv):
         missing = gwps.write(ps, pages, head, foot, pics, fts,
                              paper="letter" if "--letter" in argv else "a4",
                              page_height=gwtool.PAGE_HEIGHT, real=True,
+                             lang="de" if doc.get("charset") == "de" else "en",
                              title=doc.get("name", name)[:16],    # (the PDF's: the real letters)
                              version=b"V2.1" if int(doc.get("width", 480)) == 640 else b"V2.0",
                              head_h=head.count(b"\r") * LINE_H if head else 0,

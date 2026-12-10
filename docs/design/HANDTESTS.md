@@ -74,7 +74,14 @@ the German page. For the user, as only a person can judge them:
     GEOULTRA/print".
 16. **The English samples** (`samples/geoultra-samples.d81`): the
     brochure says "Beta 3, version 0.9.2"; the PDFs as before.
-17. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
+17. **Header and footer keywords** (#39): a geoWrite document with
+    "page PAGE" in its header and "DATE TIME" in its footer, through GU
+    PostScript: each page's number, today's date and the time GU
+    PostScript started at; with Programs: German, a document with
+    SEITE, DATUM and ZEIT ("10. Dezember 2026", 24-hour time; the C64's
+    German path is not covered in VICE). Compare with what geoWrite
+    prints on GU Epson for the same document.
+18. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
     Gazette12-26`; `make deploy-apps` first, which replaces the test
     folder's copy): it lists and its documents open.
 

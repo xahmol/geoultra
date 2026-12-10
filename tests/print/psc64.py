@@ -79,6 +79,8 @@ while True:
     f, y = r["A"], r["Y"]
     answer = None
     if f == 26:                                     # FE_HOME
+        if not log:                                 # (the clock psw's keywords took
+            print("PSC64CLOCK %%s" %% " ".join(str(b) for b in v.mem_get(0x8516, 0x851A)), flush=True)
         v.mem_set(zp(4), b"/USB0/GEOULTRA/\0")
         answer = (0, 0)
     elif f == 8 and string(zp(2)).upper().startswith("/USB0"):
@@ -168,9 +170,6 @@ def main():
         if l.startswith("open "):
             name = l[5:].rsplit(" ", 1)[0].rsplit("/", 1)[-1][:-3]
     pc = os.path.join(OUT, "psc64-pc.ps")
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gwtool.py"), "ps", disk, pc,
-                    name or "GeoUTools UK"] + (["--letter"] if "--letter" in sys.argv else [])
-                   + (["--bitmap"] if "--c64" in sys.argv else []), check=True, capture_output=True)
     a = open(raw, "rb").read() if os.path.exists(raw) else b""
     if "--norec" in sys.argv:                       # psw without its record 1 (the
         dele = [l for l in log if l.startswith("delete ")]     # prolog): the file
@@ -179,7 +178,21 @@ def main():
             "pass" if ok else "FAIL", dele))
         print("psc64: %s" % ("all passed" if ok else "FAILED"))
         sys.exit(0 if ok else 1)
-    b = open(pc, "rb").read()
+    clock = next((l.split()[1:] for l in r.stdout.splitlines() if l.startswith("PSC64CLOCK")), None)
+    clocks = [None]
+    if clock:                                       # (the C64's at the first engine call;
+        y, mo, d, h, mi = (int(x) for x in clock)   # psw took it at its start, up to a few
+        t = h * 60 + mi                             # minutes before: the boxes in between)
+        clocks = ["%d-%d-%d-%d-%d" % (2000 + y, mo, d, (t - k) // 60 % 24, (t - k) % 60)
+                  for k in range(6)]
+    for c in clocks:
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gwtool.py"), "ps", disk, pc,
+                        name or "GeoUTools UK"] + (["--letter"] if "--letter" in sys.argv else [])
+                       + (["--bitmap"] if "--c64" in sys.argv else [])
+                       + (["--clock=" + c] if c else []), check=True, capture_output=True)
+        b = open(pc, "rb").read()
+        if a == b:
+            break
     same = a == b
     print("%s GU PostScript's file and gwtool ps's: %d and %d bytes%s" % (
         "pass" if same else "FAIL", len(a), len(b), "" if same else first_diff(a, b)))
@@ -198,10 +211,11 @@ def main():
         for want in ("GUSerifGE12:Gr\u00fc\u00dfeausK\u00f6ln,\u00c4rger,\u00d6l,\u00dcbung,\u00a73",
                      "fett:M\u00fcnchenkursiv:Stra\u00dfebeides:B\u00e4r",
                      "GUMonoGE12:\u00e4\u00f6\u00fc\u00df\u00c4\u00d6\u00dc\u00a7",
-                     "Gr\u00fc\u00dfeTimes:[\\]"):
+                     "Gr\u00fc\u00dfeTimes:[\\]",
+                     "GeoUltraPostScripttest,page1(1S)", "GeoUltraPostScripttest,page2(2S)"):
             good = want in t
             ok = ok and good
-            print("%s the German page's text: %s" % ("pass" if good else "FAIL", want))
+            print("%s the text (German page; keywords, #39): %s" % ("pass" if good else "FAIL", want))
     print("psc64: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
