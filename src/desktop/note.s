@@ -121,8 +121,6 @@ Safe2:          .byte "this session uses the", 0
 Safe3:          .byte "defaults. Fix the settings", 0
 Safe4:          .byte "in Settings, then restart.", 0
 
-VER_MAX         = 15            ; (oldVer: inifile.s, the same)
-
 ; The dialog: four text lines (an unused one an empty string; line1 to
 ; line4 LINE_STEP bytes apart: StartNote clears them by index), and OK.
 LINE_STEP       = 5
@@ -146,4 +144,5 @@ ToNew:          .byte " to ", VERSION_TEXT, ".", 0
 Kept1:          .byte "A session of another build", 0
 Kept2:          .byte "is kept as HIBERNAT.OLD.", 0
 Empty:          .byte 0
-upBuf:          .res 5 + VER_MAX + 4 + 12 + 2
+upBuf:          .res 5 + VER_MAX + 4 + .strlen(VERSION_TEXT) + 2 ; ("from ", oldVer,
+                                ; " to ", this version, ".", 0)

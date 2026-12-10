@@ -224,3 +224,5 @@ OPEN_MOUNT      = $80           ; openReq: mount the cursor's disk image
 ; desktop's assembly): SETTINGS.INI's [system] version= (inifile.s
 ; VerCheck) and the update note (note.s). Issue #24.
 .define VERSION_TEXT .sprintf("%d.%d.%d", VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH)
+VER_MAX         = 15            ; an older version= kept, at most (desktop.s
+                                ; oldVer: VER_MAX + 1; inifile.s VerCheck, note.s)

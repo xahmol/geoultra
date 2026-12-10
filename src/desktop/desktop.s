@@ -1587,7 +1587,7 @@ verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
 
         .segment "BSS"
 
-oldVer:         .res 16         ; (note.s StartNote; the old version, VER_MAX + 1)
+oldVer:         .res VER_MAX + 1 ; (note.s StartNote; the old version)
 dname:          .res 64
 uInfo:          .res 16
 daNames:        .res DA_MAX * DA_NAME_LEN

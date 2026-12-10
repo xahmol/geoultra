@@ -1036,7 +1036,6 @@ KEY_DEL         = 8
 KEY_ICOLS       = 9
 KEY_PRINTER     = 10
 KEY_VERSION     = 11            ; ([system]: KeyRegs; the last)
-VER_MAX         = 15            ; (oldVer: desktop.s; note.s the same)
 GU_SAFE         = $C0FE         ; the kernal's info block (info.s guSafe)
 KeyLo:  .byte <KTheme, <KView, <KClock, <KToolbar, <KPanes, <KPane2, <KSort, <KCopy, <KDel
         .byte <KIcols, <KPrinter, <KVersion

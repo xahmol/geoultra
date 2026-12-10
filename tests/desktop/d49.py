@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The note after an upgrade (issue #24; src/desktop/note.s StartNote).
 In VICE, which reads no SETTINGS.INI: the state an upgrade leaves is set
-up (verNew $80, oldVer "0.9.0", as inifile.s VerCheck sets them; the
+up (verNew $80, oldVer "0.9.0-build1234": the longest VerCheck keeps,
+VER_MAX = 15 characters, so upBuf is filled to its end; the
 kernal's guHibOld $C0FD bit 7, as hibresume.s sets it for HIBERNAT.OLD),
 then StartNote runs through appMain: a dialog opens with "GeoUltra was
-updated", "from 0.9.0 to <this version>." and the HIBERNAT.OLD lines;
+updated", "from 0.9.0-build1234 to <this version>." and the HIBERNAT.OLD lines;
 both flags are cleared, so it shows once.
 Screen: build/harness/gush/desktop-d49.png.
 Usage: tests/desktop/d49.py
@@ -19,6 +20,7 @@ from gushvice import Gush, KEY_STUB  # noqa: E402
 
 GU_HIB_OLD = 0xC0FD
 APP_MAIN = 0x849B
+OLD = b"0.9.0-build1234"                 # (VER_MAX: desktop.inc)
 
 
 def main():
@@ -42,15 +44,15 @@ def main():
         check("the desktop started", g.runsys("GeoUltra Desktop", wait=6), None)
         v.ping()
         v.mem_set(k["verNew"], b"\x80")
-        v.mem_set(k["oldVer"], b"0.9.0\0")
+        v.mem_set(k["oldVer"], OLD + b"\0")
         v.mem_set(GU_HIB_OLD, b"\x80")
         call(k["StartNote"])
         g.png("desktop-d49")
         box = bytes(v.mem_get(0xA000 + 6 * 320, 0xA000 + 13 * 320 - 1))
         check("a dialog drawn (its text rows not blank)", any(box), True)
-        text = bytes(v.mem_get(k["upBuf"], k["upBuf"] + 24)).split(b"\0")[0]
+        text = bytes(v.mem_get(k["upBuf"], k["upBuf"] + 40)).split(b"\0")[0]
         ver = bytes(v.mem_get(k["VerText"], k["VerText"] + 10)).split(b"\0")[0]
-        check("its second line", text, b"from 0.9.0 to " + ver + b".")
+        check("its second line", text, b"from " + OLD + b" to " + ver + b".")
         check("the flags cleared (shown once)",
               (v.mem_get(k["verNew"], k["verNew"])[0], v.mem_get(GU_HIB_OLD, GU_HIB_OLD)[0] & 0x80),
               (0, 0))
