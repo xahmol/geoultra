@@ -88,6 +88,17 @@ def main():
         r = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=nullpage", ps],
                            capture_output=True, text=True)
         check("ghostscript reads it without an error", (r.returncode, r.stdout + r.stderr), (0, ""))
+        # German documents (#32): GU Serif GE (ID 427) keeps the letters in
+        # the DIN 66003 places; Times-Roman re-encoded puts the umlauts there
+        page = ruler(80, 560) + card(427 << 6 | 12) + b"Gr}~e, Stra~e, [\\] @1\r"
+        gwps.write(ps, [page], None, None, {}, gwps.Fonts([]))
+        src = open(ps).read()
+        check("ID 427 as Times-Roman-DE, real text", "/Times-Roman-DE 12 SF" in src, True)
+        check("Times-Roman-DE: the umlauts in the DIN 66003 places",
+              all("Encoding %d /%s put" % kv in src for kv in gwps.DE_GLYPHS.items()), True)
+        r = subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=txtwrite", "-sOutputFile=-", ps],
+                           capture_output=True, text=True)
+        check("ghostscript's text: the German letters", r.stdout.strip(), "Gr\u00fc\u00dfe, Stra\u00dfe, \u00c4\u00d6\u00dc \u00a71")
     print("gwps_test: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

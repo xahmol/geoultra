@@ -148,6 +148,16 @@ def load_pcf(pattern, size):
 
 
 PLACE = "centre"                                # (or "left": tests)
+# --charset de: the German letters in the DIN 66003 places, as German
+# GEOS's fonts have them (Berkeley's Roma_GE ...; #32): the glyph of
+# the Unicode character drawn in the slot of the code.
+CHARSETS = {"de": {0x40: "\u00a7", 0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00dc",
+                   0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00df"}}
+SOURCE = {}                                     # (code: the character drawn there)
+
+
+def source(code):
+    return SOURCE.get(code, chr(code))
 VERBOSE = False                                 # (--verbose: the narrowed glyphs)
 
 
@@ -181,7 +191,7 @@ def render_pcf(pf, size, widths):
     for i, code in enumerate(range(FIRST, LAST + 1)):
         w = widths[i]
         cell = Image.new("1", (max(w, 1), size), 0)
-        g = glyph(code)
+        g = glyph(ord(source(code)))
         if w and g and g[3] is not None:
             (dx, _), (x0, y0, x1, y1), _, im = g
             cols = [[1 if im.getpixel((xx, yy)) else 0 for yy in range(y1 - y0)]
@@ -217,6 +227,11 @@ def render(path, size, fixes=None, pcf=None):
     characters clipped); FIXES the hand-drawn glyphs for this size (char:
     drawing); PCF a bitmap font for the shapes (load_pcf)."""
     fixes = fixes or {}
+    rec = render_glyphs(path, size, fixes, pcf)
+    return rec
+
+
+def render_glyphs(path, size, fixes, pcf):
     if path == "-":
         if not pcf:
             raise SystemExit("mkgeosfont.py: no outline font and no bitmap for size %d" % size)
@@ -225,7 +240,7 @@ def render(path, size, fixes=None, pcf=None):
             g = pcf.glyph[code] if code < len(pcf.glyph) else None
             widths.append(max(1, g[0][0]) if g and code < LAST else 0)
         glyphs, baseline, clipped = render_pcf(pcf, size, widths)
-        return finish(size, widths, glyphs, baseline, fixes) + (clipped,)
+        return finish(size, widths, umlaut_caps(glyphs, widths, size), baseline, fixes) + (clipped,)
     font = ImageFont.truetype(path, size)
     design = ImageFont.truetype(path, 1000)         # advances in 1/1000 em
     ascent, _ = font.getmetrics()
@@ -239,7 +254,7 @@ def render(path, size, fixes=None, pcf=None):
     widths = []
     glyphs = []
     for code in range(FIRST, LAST + 1):
-        ch = chr(code)
+        ch = source(code)
         w = max(1, int(round(design.getlength(ch) * size / 1000))) if code < LAST else 0
         pad = size
         img = Image.new("1", (max(w, 1) + 2 * pad, size + 2 * pad), 0)
@@ -263,7 +278,36 @@ def render(path, size, fixes=None, pcf=None):
     clipped = []
     if pcf:                                         # the bitmaps' shapes
         glyphs, baseline, clipped = render_pcf(pcf, size, widths)
-    return finish(size, widths, glyphs, baseline, fixes) + (clipped,)
+    if SOURCE and size <= 14:                       # (drawn anew: umlaut_caps)
+        clipped = [c for c in clipped if ord(c) not in CAPITALS]
+    return finish(size, widths, umlaut_caps(glyphs, widths, size), baseline, fixes) + (clipped,)
+
+
+CAPITALS = {0x5B: "A", 0x5C: "O", 0x5D: "U"}  # (--charset de: the capitals with dots)
+
+
+def umlaut_caps(glyphs, widths, size):
+    """--charset de at small sizes (the dots above a capital do not fit the
+    font's rows): the capital's own glyph with two one-pixel dots above
+    it, a row of paper between where there is room. Own code."""
+    if not SOURCE or size > 14:
+        return glyphs
+    glyphs = list(glyphs)
+    for code, base in CAPITALS.items():
+        i, b = code - FIRST, ord(base) - FIRST
+        if code not in SOURCE or widths[i] != widths[b]:
+            continue
+        g = glyphs[b].copy()
+        box = g.getbbox()
+        if not box:
+            continue
+        left, top, right = box[0], box[1], box[2] - 1
+        row = max(0, top - 2)
+        span = right - left
+        for x in (left + (span * 3 + 5) // 10, right - (span * 3 + 5) // 10):
+            g.putpixel((x, row), 1)
+        glyphs[i] = g
+    return glyphs
 
 
 def finish(size, widths, glyphs, baseline, fixes):
@@ -363,6 +407,7 @@ def main():
     ap.add_argument("--pcf-sizes", help="the sizes the bitmaps are used for (default: all)")
     ap.add_argument("--pcf-map", help="sizes taken from another bitmap size, e.g. \"9=8\" "
                     "(Adobe has no 9: its 8 has the capitals of a 9-point GEOS font)")
+    ap.add_argument("--charset", choices=sorted(CHARSETS), help="national letters in the ASCII slots")
     ap.add_argument("--place", choices=("centre", "left"), default="centre")
     ap.add_argument("--verbose", action="store_true", help="also list the narrowed glyphs")
     a = ap.parse_args()
@@ -377,8 +422,12 @@ def main():
         exec(compile(open(a.fix).read(), a.fix, "exec"), scope)
         fixes = scope["FIXES"]
     records, lengths, table = {}, [], []
-    global PLACE, VERBOSE
+    global PLACE, VERBOSE, SOURCE
     PLACE = a.place
+    SOURCE = CHARSETS.get(a.charset, {})
+    for size_fixes in fixes.values():           # (a fix drew the ASCII glyph)
+        for code in SOURCE:
+            size_fixes.pop(chr(code), None)
     VERBOSE = a.verbose
     pcf_sizes = {int(x) for x in a.pcf_sizes.split(",")} if a.pcf_sizes else None
     pcf_map = dict(tuple(int(v) for v in x.split("=")) for x in a.pcf_map.split(",")) if a.pcf_map else {}

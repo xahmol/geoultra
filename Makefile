@@ -473,6 +473,9 @@ release: build/geoultra64.crt build/geoultra64.cfg docs samples
 	sed 's/$$/\r/' docs/release/READ_ME_FIRST.txt > build/release/$(RELEASE_NAME)/READ_ME_FIRST.txt
 	cp build/samples/geoultra-samples.d81 build/samples/brochure.pdf build/samples/quickstart.pdf \
 	   build/release/$(RELEASE_NAME)/samples/
+	mkdir -p build/release/$(RELEASE_NAME)/samples/de
+	cp build/samples/geoultra-samples-de.d81 build/samples/brochure-de.pdf build/samples/quickstart-de.pdf \
+	   build/release/$(RELEASE_NAME)/samples/de/
 	cd build/release && zip -qr ../../$(RELEASE_NAME).zip $(RELEASE_NAME)
 	@echo "$(RELEASE_NAME).zip"; unzip -l $(RELEASE_NAME).zip
 
@@ -499,7 +502,9 @@ doctoc:
 	fi
 
 # The sample documents (samples/build.py): brochure, quick start guide,
-# letter and logo on build/samples/geoultra-samples.d81, and the PDFs.
+# letter and logo on build/samples/geoultra-samples.d81, and the PDFs;
+# the same in German (samples/de, with the GE fonts) on
+# geoultra-samples-de.d81.
 samples: build/geoultra64.crt fonts
 	$(PYTHON) samples/build.py
 

@@ -70,6 +70,14 @@ PS_FONTS = {
     36: ("ZapfChancery-MediumItalic",) * 4,
     37: ("ZapfDingbats",) * 4,
 }
+# GeoUltra's German fonts (#32: GU Serif GE 427 ..., the letters in the
+# DIN 66003 places as German GEOS): the LaserWriter font of their base ID,
+# re-encoded so those places print the German letters.
+DE_BASE = {427: 27, 428: 28, 430: 30}
+DE_GLYPHS = {0x40: "section", 0x5B: "Adieresis", 0x5C: "Odieresis", 0x5D: "Udieresis",
+             0x7B: "adieresis", 0x7C: "odieresis", 0x7D: "udieresis", 0x7E: "germandbls"}
+for _id, _base in DE_BASE.items():
+    PS_FONTS[_id] = tuple(n + "-DE" for n in PS_FONTS[_base])
 SYSTEM_IDS = (0, 128)
 PIC_DOWN = -2                           # a picture 2 rows above its line's top: over
                                         # the line above's leading (geoWrite's printout)
@@ -377,6 +385,7 @@ class Writer:
         self.width, self.height = width, height
         self.type3 = {}                 # (fid, style) -> name; glyphs used
         self.glyphs = {}                # name -> {code: (width, rows)}
+        self.de_used = set()            # the German fonts' names (DE_BASE)
         self.pages = []
 
     def type3_font(self, fid, style):
@@ -436,6 +445,8 @@ class Writer:
         bitmap widths decide the layout), underline and reverse drawn."""
         fam, size, style = r["fid"] >> 6, r["fid"] & 63, r["style"]
         name = PS_FONTS[fam][(1 if style & BOLD else 0) + (2 if style & ITALIC else 0)]
+        if fam in DE_BASE:
+            self.de_used.add(name)
         f = self.fonts.get(r["fid"])
         ops = []
         if style & REVERSE:
@@ -525,6 +536,12 @@ class Writer:
                "w h true [w 0 0 h 0 0] {d} imagemask grestore} bind def"]
         for name, glyphs in self.glyphs.items():
             out += self.type3_def(name, glyphs)
+        for name in sorted(self.de_used):           # (the German re-encodings)
+            out.append("/%s findfont dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall"
+                       % name[:-3])
+            out.append(" /Encoding Encoding 256 array copy def "
+                       + " ".join("Encoding %d /%s put" % kv for kv in sorted(DE_GLYPHS.items())))
+            out.append(" currentdict end /%s exch definefont pop" % name)
         out.append("%%EndProlog")
         out.append("%%BeginSetup")
         out.append("<< /PageSize [%s %s] >> setpagedevice" % (hund(pw), hund(ph)))
@@ -535,7 +552,8 @@ class Writer:
             out += [o for o in ops if o]
             out.append("grestore showpage")
         out.append("%%EOF")
-        open(path, "w", newline="\n").write("\n".join(out) + "\n")
+        open(path, "w", newline="\n", encoding="latin-1", errors="replace").write(
+            "\n".join(out) + "\n")            # (the title may have ü: Latin-1, as PDF titles)
 
     def type3_def(self, name, glyphs):
         """A Type 3 font of bitmap glyphs: units are dots, y downwards

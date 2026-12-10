@@ -1,0 +1,172 @@
+# GeoUltra's quick start guide in German (translated from
+# samples/quickstart.toml with AI, Claude; reviewed by the author), made by
+# tools/gwgen.py (make samples). Pictures: crops of the U64 screenshots in
+# docs/images at their own size and in their colours (see brochure.toml).
+
+[document]
+name = "Schnellstart"
+font = "GU Sans GE"
+charset = "de"
+size = 12
+info = "Schnellstart für GeoUltra: von den Dateien auf dem Stick bis zum gedruckten Dokument."
+header = "GeoUltra Schnellstart"
+header_font = "GU Sans GE"
+header_size = 9
+footer = "Alles im Detail: das Handbuch, docs/GEOULTRA_MANUAL (auf Englisch)"
+footer_font = "GU Sans GE"
+footer_size = 9
+
+[[block]]
+text = "**GeoUltra Schnellstart**"
+size = 24
+after = 1
+
+[[block]]
+text = "Von den Dateien auf dem Stick zum gedruckten Dokument in acht Schritten. Sie brauchen einen Ultimate 64, Ultimate 64 Elite oder Commodore 64 Ultimate mit Firmware 3.15 oder neuer, einen USB-Stick, eine Maus und Ihre eigenen GEOS-Anwendungen als Disk-Images."
+font = "GU Serif GE"
+align = "justify"
+after = 1
+
+[[block]]
+text = "**1\tGeoUltra auf den Stick**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Kopieren Sie geoultra64.crt und geoultra64.cfg in einen Ordner auf dem USB-Stick, zum Beispiel GEOULTRA. Behalten Sie beide Namen bei: Der Ultimate findet die Konfiguration über den Namen des Moduls. Kopieren Sie auch Ihre GEOS-Disk-Images auf den Stick."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+
+[[block]]
+text = "**2\tStarten**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Wählen Sie im Dateibrowser des Ultimate geoultra64.crt und starten Sie es. Die Konfigurationsdatei wird mitgeladen: eine 16-MB-REU, das Command Interface, Turbo und die Druckeremulation, nur für diese Sitzung. Nach dem Startbild sehen Sie den Desktop."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/start.png"
+crop = [0, 0, 640, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**3\tDisk-Images einlegen**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Klicken Sie in der Seitenleiste auf usb0 und suchen Sie ein Image. Klicken Sie auf das Einlegen-Symbol am rechten Ende seiner Zeile (oder wählen Sie mount mit der rechten Maustaste) und wählen Sie ein Laufwerk, A bis D. GeoUltra legt bei jedem Start dieselben Images wieder ein. Legen Sie auch das Image Ihrer GEOS-2.0-Startdiskette ein: Mit seiner Seriennummer laufen die damit installierten Anwendungen."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+
+[[block]]
+text = "**4\tEin Programm starten**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Öffnen Sie das Laufwerk mit geoWrite und doppelklicken Sie darauf, oder doppelklicken Sie auf eines Ihrer Dokumente: Das zugehörige Programm startet damit. GEOS-Programme und -Dokumente arbeiten auf den Laufwerken A bis E; kopieren Sie eine Datei vom Stick zuerst auf ein Laufwerk."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+
+[[block]]
+text = "**5\tDrucken**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Programme drucken mit GU Epson FX-80 auf die Druckeremulation des Ultimate; die Seiten landen als Bilder auf dem Stick. Für ein PDF wählen Sie GU PDF A4 auf der Seite Printing der Einstellungen (geos > settings). Für ein geoWrite-Dokument als PostScript nehmen Sie make PostScript in seinem Menü unter der rechten Maustaste: Die Datei wird in GEOULTRA/print gespeichert."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/context-menu.png"
+crop = [160, 48, 480, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**6\tZwischen Programmen wechseln**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Drücken Sie in einem beliebigen Programm C= und RUN/STOP für die Taskliste: new task startet einen neuen Desktop, während das Programm wartet, wie es ist. Ausschneiden und Kopieren funktionieren über Programme und Laufwerke hinweg."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+
+[[block]]
+text = "**7\tNach Ihrem Geschmack**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "geos > settings öffnet GeoUltra Settings: Ansicht, Designs und Farben, Turbo, Zeitserver, Laufwerke, Mauszeiger und Drucker. OK speichert und kehrt zum Desktop zurück. Auf der Seite System stellt Programs: German den deutschen Zeichensatz für deutsche GEOS-Programme ein (ab dem nächsten Neustart)."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/settings-desktop.png"
+crop = [0, 0, 640, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**8\tAusschalten**"
+size = 14
+tabs = [24]
+keep = true
+
+[[block]]
+text = "Geänderte Disk-Images werden einige Sekunden, nachdem ein Programm darauf geschrieben hat, von selbst auf den Stick zurückgeschrieben. Warten Sie, bis das erledigt ist, bevor Sie ausschalten. Mit eingeschaltetem Ruhezustand (Einstellungen, Seite System) speichert GeoUltra die ganze Sitzung, wenn der Computer ruht, und nach dem Aus- und Einschalten sind Sie wieder dort, wo Sie waren; halten Sie beim Start C= gedrückt, um neu zu beginnen."
+font = "GU Serif GE"
+align = "justify"
+left = 24
+after = 1
+
+[[block]]
+text = "**Wenn ein Programm nicht starten will**"
+size = 14
+keep = true
+
+[[block]]
+text = "Die Anwendungen von Berkeley sind an die Seriennummer der GEOS-Diskette gebunden, mit der sie installiert wurden. Meldet eine \"Please reboot your system using the same GEOS disk\" (im deutschen GEOS eine entsprechende Meldung), bietet der Desktop an, ihre Nummer in den Einstellungen einzutragen. Nur für Anwendungen, von denen Sie eine lizenzierte Kopie besitzen."
+font = "GU Serif GE"
+align = "justify"

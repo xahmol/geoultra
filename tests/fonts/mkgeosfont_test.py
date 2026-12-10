@@ -4,7 +4,8 @@ Gyre Termes (the system's fonts-texgyre) with a hand fix file: the CVT's
 header (FONT, VLIR, ID 27, the (ID << 6 | size) list, the records'
 sizes), a font image per size with height = size, the widths from the
 metrics (design advance x size / 1000, rounded), and a hand-fixed glyph
-in place. With --pcf when the X11 75-dpi Adobe bitmaps are given in
+in place. --charset de (#32): the German letters' metrics in the DIN
+66003 places ([ \\ ] { | } ~ @), the rest unchanged. With --pcf when the X11 75-dpi Adobe bitmaps are given in
 GU_PCF (a "%d" pattern), else the outline only.
 Usage: tests/fonts/mkgeosfont_test.py
 """
@@ -71,6 +72,30 @@ def main():
         row2 = "".join("#" if r[bo + 2 * sw + ((x0 + x) >> 3)] >> (7 - ((x0 + x) & 7)) & 1 else "."
                        for x in range(3))
         check("size 10: the hand-fixed \"t\"'s crossbar", row2, "###")
+        de = os.path.join(d, "de.cvt")
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mkgeosfont.py"), TERMES, "427",
+                        "GU Serif GE", ",".join(map(str, SIZES)), de, "--charset", "de"],
+                       check=True, capture_output=True)
+        c = open(de, "rb").read()
+        hdr = b"\0\0" + c[B:2 * B]
+        check("charset de: font ID 427", hdr[0x80] | hdr[0x81] << 8, 427)
+        table, pos, recs = c[2 * B:3 * B], 3 * B, {}
+        for n in range(127):
+            k, last = table[2 * n], table[2 * n + 1]
+            if k:
+                recs[n] = c[pos:pos + (k - 1) * B + last - 1]
+                pos += k * B
+        source = {0x40: "\u00a7", 0x5B: "\u00c4", 0x5C: "\u00d6", 0x5D: "\u00dc",
+                  0x7B: "\u00e4", 0x7C: "\u00f6", 0x7D: "\u00fc", 0x7E: "\u00df"}
+        for s in SIZES:
+            r = recs[s]
+            io_ = r[4] | r[5] << 8
+            ix = [r[io_ + 2 * i] | r[io_ + 2 * i + 1] << 8 for i in range(97)]
+            widths = [ix[i + 1] - ix[i] for i in range(95)]
+            want = [max(1, round(design.getlength(source.get(32 + i, chr(32 + i))) * s / 1000))
+                    for i in range(95)]
+            check("charset de, size %d: the widths of the German letters in their places" % s,
+                  widths == want, True)
     print("mkgeosfont: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

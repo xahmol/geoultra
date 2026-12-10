@@ -8,6 +8,15 @@ brochure and the guide as PDFs (gwgen's PostScript, ps2pdf):
     build/samples/geoultra-samples.d81
     build/samples/brochure.pdf, build/samples/quickstart.pdf
 
+The same in German (samples/de/*.toml, charset = "de": the letters as
+German GEOS stores them, #32), with the fonts they use (GU Serif GE, GU
+Sans GE, GU Mono GE, make fonts) on the disk: fonts on the document's
+disk come first in a program's font list (geoWrite's menu has room for
+seven):
+
+    build/samples/geoultra-samples-de.d81
+    build/samples/brochure-de.pdf, build/samples/quickstart-de.pdf
+
 The screenshots the documents show are in samples/shots (made by
 samples/shots.py in VICE, committed). Needs c1541 (VICE) and ps2pdf
 (ghostscript).
@@ -24,7 +33,10 @@ CVT = os.path.join(BUILD, "cvt")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import localcfg  # noqa: E402
 C1541 = localcfg.C1541
+FONTS = os.path.join(ROOT, "build", "fonts")
 DOCS = (("letter", "Letter"), ("brochure", "Brochure"), ("quickstart", "Quick start"))
+DOCS_DE = (("letter", "Brief"), ("brochure", "Brosch}re"), ("quickstart", "Schnellstart"))
+FONTS_DE = ("guserifge", "gusansge", "gumonoge")
 
 
 def splash():
@@ -40,9 +52,9 @@ def splash():
     im.crop((0, 0, im.width, im.height * 500 // 600)).save(os.path.join(BUILD, "logo.png"))
 
 
-def gwgen(stem, ps=None):
+def gwgen(stem, ps=None, lang=""):
     cmd = [sys.executable, os.path.join(ROOT, "tools", "gwgen.py"),
-           os.path.join(ROOT, "samples", stem + ".toml"), CVT]
+           os.path.join(ROOT, "samples", lang, stem + ".toml"), CVT]
     subprocess.run(cmd + (["--ps=" + ps] if ps else []), check=True)
 
 
@@ -53,13 +65,16 @@ def logo_picture():
                                         # colours: right with and without colour)
 
 
-def disk(path, names):
-    """A D81 named "GeoUltra samples" with the CVTs NAMES (from CVT)."""
+def disk(path, names, title="GeoUltra samples", fonts=()):
+    """A D81 named TITLE with the CVTs NAMES (from CVT), then the font
+    CVTs FONTS (from build/fonts)."""
     if os.path.exists(path):
         os.remove(path)
-    cmd = [C1541, "-format", "GeoUltra samples,gu", "d81", path]
+    cmd = [C1541, "-format", title + ",gu", "d81", path]
     for n in names:
         cmd += ["-geoswrite", os.path.join(CVT, n + ".cvt")]
+    for f in fonts:
+        cmd += ["-geoswrite", os.path.join(FONTS, f + ".cvt")]
     subprocess.run(cmd, capture_output=True, check=True)
     return path
 
@@ -69,13 +84,16 @@ def main():
         shutil.rmtree(CVT)
     splash()
     logo_picture()
-    for stem, _ in DOCS:
-        ps = os.path.join(BUILD, stem + ".ps") if stem != "letter" else None
-        gwgen(stem, ps)
-        if ps:
-            subprocess.run(["ps2pdf", ps, ps[:-3] + ".pdf"], check=True)
-    out = disk(os.path.join(BUILD, "geoultra-samples.d81"), [n for _, n in DOCS] + ["GeoUltra logo"])
-    print(out)
+    for lang, docs in (("", DOCS), ("de", DOCS_DE)):
+        for stem, _ in docs:
+            name = stem + ("-" + lang if lang else "")
+            ps = os.path.join(BUILD, name + ".ps") if stem != "letter" else None
+            gwgen(stem, ps, lang)
+            if ps:
+                subprocess.run(["ps2pdf", ps, ps[:-3] + ".pdf"], check=True)
+    print(disk(os.path.join(BUILD, "geoultra-samples.d81"), [n for _, n in DOCS] + ["GeoUltra logo"]))
+    print(disk(os.path.join(BUILD, "geoultra-samples-de.d81"), [n for _, n in DOCS_DE] + ["GeoUltra logo"],
+               "GU Beispiele", FONTS_DE))
 
 
 if __name__ == "__main__":

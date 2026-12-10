@@ -150,6 +150,9 @@ not the system) holds:
   brochure, a quick start guide, a letter) and the GeoUltra logo as a
   geoPaint picture; `samples/brochure.pdf` and `samples/quickstart.pdf`
   are the brochure and the guide as PDF;
+- `samples/de/`: the same in German, for German GEOS programs (Settings
+  > System > Programs: German), with the GE fonts they use on the disk
+  (see "GeoUltra's fonts");
 - `README.pdf`, `LICENSE` and `READ_ME_FIRST.txt`.
 
 To install:
@@ -966,6 +969,15 @@ and others), drawn from free fonts (TeX Gyre and the X Window System's
 bitmap fonts). They are in every program's font list. Several follow
 the LaserWriter fonts' metrics, so GU PostScript prints them as real
 PostScript fonts.
+
+GU Serif GE, GU Sans GE and GU Mono GE are the same fonts with ä ö ü ß
+Ä Ö Ü § where German GEOS's fonts have them (in the places of { | } ~
+[ \ ] @), for documents written with German GEOS programs, under font
+IDs of their own (as Berkeley's national fonts). They are not on drive E
+but on the German samples disk (`samples/de/geoultra-samples-de.d81`):
+copy them to your documents' disk, or install them as system fonts (see
+below). GU PostScript prints them as the real PostScript fonts with the
+German letters.
 
 ## System fonts
 

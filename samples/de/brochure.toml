@@ -1,0 +1,213 @@
+# GeoUltra's sample brochure in German (translated from samples/brochure.toml
+# with AI, Claude; reviewed by the author), a geoWrite 2.1 document made by
+# tools/gwgen.py (make samples). Pictures: the U64 screenshots in docs/images
+# (tools/dev/docshots.py, stored doubled: scale 0.5 gives their pixels back),
+# cropped on card boundaries, in their colours; the start picture
+# (build/samples/logo.png, 3x: scale 1/3). geoWrite prints pictures of at
+# most 144 lines (taller ones garble the text after them).
+
+[document]
+name = "Broschüre"
+font = "GU Serif GE"
+charset = "de"
+size = 12
+info = "GeoUltra auf vier Seiten: ein geoWrite-Beispieldokument, erstellt mit gwgen von GeoUltra."
+footer = "GeoUltra - ein GEOS-kompatibles System für den C64 mit Ultimate"
+footer_font = "GU Sans GE"
+footer_size = 9
+
+# --- the cover
+
+[[block]]
+text = ""
+after = 3
+
+[[block]]
+picture = "../../build/samples/logo.png"
+crop = [0, 12, 960, 432]       # the icons, the name and its line (144 lines;
+scale = 0.3333333333333333     # without the dashed rule below them)
+colour = true
+
+[[block]]
+text = ""
+after = 1
+
+[[block]]
+text = "**GeoUltra**"
+font = "GU Sans GE"
+size = 24
+align = "center"
+after = 1
+
+[[block]]
+text = "Ein GEOS-kompatibles System für den Commodore 64 mit Ultimate"
+font = "GU Sans GE"
+size = 14
+align = "center"
+after = 2
+
+[[block]]
+text = "*Beta 3, Version 0.9.2, für die Ultimate-64-Familie*"
+align = "center"
+after = 4
+
+[[block]]
+text = "GeoUltra bringt die GEOS-Welt auf den Ultimate. Es startet aus einer Moduldatei, hält seine Laufwerke als Disk-Images in der REU und speichert alles auf dem USB-Stick oder der SD-Karte des Ultimate. Es bringt einen eigenen Desktop, Einstellungen, eine Shell, Schriften und Druckertreiber mit und soll die GEOS-Anwendungen ausführen, die Sie schon haben."
+align = "justify"
+left = 40
+right = 40
+
+[[block]]
+pagebreak = true
+
+# --- the desktop
+
+[[block]]
+text = "**Ein Desktop für Disk-Images und den Ultimate**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "Der Desktop von GeoUltra ist ein Dateimanager für die GEOS-Laufwerke A bis E und das eigene Dateisystem des Ultimate. Disk-Images auf dem Stick werden mit einem Klick in ein Laufwerk eingelegt oder wie Ordner geöffnet, ohne sie einzulegen. Dateien werden mit der Maus oder den Tasten kopiert, verschoben, umbenannt und gelöscht; beim Kopieren zwischen dem Ultimate und einem GEOS-Laufwerk werden GEOS-Dateien in das CVT-Format und zurück konvertiert."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/desktop-list.png"
+crop = [0, 0, 640, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "Zwei Fenster zeigen zwei Ordner nebeneinander. Ziehen Sie eine Auswahl von einem ins andere oder auf einen Ordner oder ein Laufwerk in der Seitenleiste: Auf demselben Laufwerk wird verschoben, auf ein anderes kopiert. Listen, große Symbole oder eine Detailansicht mit Größen und Datumsangaben; sechs Designs und Ihre eigenen."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/two-panes.png"
+crop = [0, 0, 640, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+pagebreak = true
+
+# --- programs, tasks, clipboard
+
+[[block]]
+text = "**Programme, Tasks und eine Zwischenablage**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "Ein Doppelklick auf ein Dokument startet das Programm, mit dem es erstellt wurde, in der neuesten Version auf den Laufwerken. Die rechte Maustaste öffnet ein Menü mit dem, was zur Datei passt: bei einem geoWrite-Dokument **make PostScript**."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/context-menu.png"
+crop = [160, 48, 480, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "Mehrere Programme laufen nebeneinander, jedes in seinem eigenen Task: C= und RUN/STOP wechseln zwischen ihnen. Was Sie ausschneiden oder kopieren, liegt in einer Zwischenablage für alle Laufwerke und Tasks. Wenn Sie den Computer eine Weile nicht benutzt haben, speichert GeoUltra die ganze Sitzung auf den Stick, und nach dem Aus- und Einschalten sind Sie wieder dort, wo Sie waren."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/task-list.png"
+crop = [0, 0, 480, 208]
+scale = 0.5
+colour = true
+
+[[block]]
+pagebreak = true
+
+# --- printing, fonts, settings, gush
+
+[[block]]
+text = "**Drucken und Schriften**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "Programme drucken in eine Warteschlange in der REU und können sofort weiterarbeiten. Die eigenen Treiber von GeoUltra drucken auf die Druckeremulation des Ultimate (Epson FX-80 oder Commodore MPS) oder in eine PDF-Datei auf dem Stick. GU PostScript schreibt geoWrite-Dokumente als PostScript, so umbrochen wie in geoWrite, mit scharfen Buchstaben in jeder Größe. Zehn eigene Schriftfamilien, GU Serif bis GU Script, stehen in der Schriftenliste jedes Programms; diese Broschüre verwendet sie, mit deutschen Umlauten."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/settings-printing.png"
+crop = [0, 0, 640, 288]
+scale = 0.5
+colour = true
+
+[[block]]
+text = ""
+
+[[block]]
+text = "**Einstellungen und eine Shell**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "GeoUltra Settings stellt Desktop, Designs und Farben, Turbo, Uhrzeit, Laufwerke, REU, Mauszeiger, Drucken und Seriennummern ein. Für alle, die lieber tippen, ist gush eine Shell mit Befehlen für Dateien, Disk-Images und das Netzwerk, mit Skripten und Pipes."
+align = "justify"
+after = 1
+keep = true
+
+[[block]]
+picture = "../../docs/images/gush.png"
+crop = [0, 0, 640, 240]
+scale = 0.5
+colour = true
+
+[[block]]
+pagebreak = true
+
+# --- what you need
+
+[[block]]
+text = "**Was Sie brauchen**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "-\teinen Ultimate 64, Ultimate 64 Elite oder Commodore 64 Ultimate mit Firmware 3.15 oder neuer;\n-\tdie REU auf 16 MB und das Command Interface eingeschaltet (die Konfigurationsdatei von GeoUltra stellt beides ein);\n-\teinen USB-Stick oder eine SD-Karte und eine Maus;\n-\tIhre eigenen GEOS-Anwendungen als Disk-Images."
+tabs = [24]
+after = 1
+
+[[block]]
+text = "Der Ultimate II+ an einem C64 und der Commodore 128 sind für spätere Versionen geplant."
+after = 2
+
+[[block]]
+text = "**Gut zu wissen**"
+font = "GU Sans GE"
+size = 18
+after = 1
+
+[[block]]
+text = "GeoUltra behält die Programmierschnittstelle von GEOS 2.0 bei und wird gegen das Verhalten von GEOS 2.0 geprüft, kann aber nicht versprechen, dass jede GEOS-Anwendung läuft: Die GEOS-Welt hat viele Versionen und Erweiterungen, und manche Programme verlassen sich auf eigene Details. Im Handbuch steht, was getestet wurde. GeoUltra enthält keinen Code von Berkeley Softworks und liefert keine GEOS-Software mit: Ihre Anwendungen, Schriften und Dokumente sind Ihre eigenen Kopien."
+align = "justify"
+after = 1
+
+[[block]]
+text = "GeoUltra wird von Xander Mol mit Hilfe von KI (Claude von Anthropic) entwickelt und in VICE und auf einem Ultimate 64 getestet. Das Handbuch, docs/GEOULTRA_MANUAL (auf Englisch), erklärt die Installation und wie alles funktioniert. Diese Broschüre wurde mit KI übersetzt."
+align = "justify"

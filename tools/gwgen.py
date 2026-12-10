@@ -17,6 +17,10 @@ The description (TOML; paths relative to it):
     font = "GU Sans"           # the default font and size for blocks
     size = 12
     info = "..."               # the file's info text
+    charset = "de"             # optional: German, as German GEOS stores it
+                               # (ä ö ü ß Ä Ö Ü § in the places of { | } ~
+                               # [ \\ ] @, which the text then cannot use);
+                               # with the GE fonts (GU Serif GE ...)
     header = "..."             # optional: one line on every page
     footer = "..."             # (font, size and alignment: header_font ...)
 
@@ -78,7 +82,26 @@ from mkappsdnp import read_cvt                                  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 FAMILIES = {"gu serif": 27, "gu sans": 28, "gu symbol": 29, "gu mono": 30, "gu geometric": 31,
-            "gu book": 32, "gu narrow": 33, "gu school": 34, "gu classic": 35, "gu script": 36}
+            "gu book": 32, "gu narrow": 33, "gu school": 34, "gu classic": 35, "gu script": 36,
+            "gu serif ge": 427, "gu sans ge": 428, "gu mono ge": 430}
+# charset = "de" (#32): German documents as German GEOS stores them, the
+# letters in the DIN 66003 places of ASCII (the GE fonts draw them there).
+CHARSETS = {"de": {"\u00e4": "{", "\u00f6": "|", "\u00fc": "}", "\u00df": "~",
+                   "\u00c4": "[", "\u00d6": "\\", "\u00dc": "]", "\u00a7": "@"}}
+CHARSET = {}                    # (the document's: build)
+
+
+def encode(text):
+    """TEXT in the document's character set: the national letters to their
+    slots; with one set, the ASCII characters of those slots are refused."""
+    out = []
+    for ch in text:
+        if CHARSET and ch in CHARSET.values():
+            die("%r has another meaning in this character set (in %r)" % (ch, text[:40]))
+        out.append(CHARSET.get(ch, ch))
+    return "".join(out)
+
+
 SIZES = (9, 10, 12, 14, 18, 24)
 ALIGN = {"left": 0, "center": 1, "centre": 1, "right": 2, "justify": 3}
 SPACING = {1: 0, 1.5: 1, 2: 2}
@@ -129,6 +152,7 @@ def runs(text, fid, size):
     out = bytearray(card(fid, size, 0))
     style = 0
     for part in re.split(r"(\*\*|__|\^\^|\*)", text):
+        part = part if part in STYLE else encode(part)
         if part in STYLE:
             style ^= STYLE[part]
             out += card(fid, size, style)
@@ -259,6 +283,10 @@ def build(desc_path):
     with open(desc_path, "rb") as f:
         d = tomllib.load(f)
     doc = d.get("document", {})
+    global CHARSET
+    if doc.get("charset") and doc["charset"] not in CHARSETS:
+        die("charset: %s" % ", ".join(sorted(CHARSETS)))
+    CHARSET = CHARSETS.get(doc.get("charset"), {})
     doc.setdefault("font", "GU Sans")
     doc.setdefault("size", 12)
     width = int(doc.get("width", 480))
@@ -377,14 +405,15 @@ def main(argv):
     if len(args) != 2:
         sys.exit(__doc__.split("\n\n")[1])
     doc, pages, head, foot, pics, fts = build(args[0])
-    name = doc.get("name", os.path.splitext(os.path.basename(args[0]))[0])[:16]
+    name = encode(doc.get("name", os.path.splitext(os.path.basename(args[0]))[0]))[:16]
     gwtool.save_new(args[1], name, pages, head, foot, pics,
-                    doc.get("info", "Made by GeoUltra's gwgen.")[:95])
+                    encode(doc.get("info", "Made by GeoUltra's gwgen."))[:95])
     ps = next((a[5:] for a in argv if a.startswith("--ps=")), None)
     if ps:
         missing = gwps.write(ps, pages, head, foot, pics, fts,
                              paper="letter" if "--letter" in argv else "a4",
-                             page_height=gwtool.PAGE_HEIGHT, title=name, real=True,
+                             page_height=gwtool.PAGE_HEIGHT, real=True,
+                             title=doc.get("name", name)[:16],    # (the PDF's: the real letters)
                              version=b"V2.1" if int(doc.get("width", 480)) == 640 else b"V2.0",
                              head_h=head.count(b"\r") * LINE_H if head else 0,
                              foot_h=foot.count(b"\r") * LINE_H if foot else 0)

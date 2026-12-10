@@ -371,6 +371,7 @@ PostScript (as `gwtool ps`), to check it or to make a PDF.
 ```
 [document]
 name = "Letter"            # 16 characters at most
+charset = "de"             # optional: German (see below)
 width = 480                # 480 (6 inches) or 640 (8 inches)
 font = "GU Serif"          # the default font and size of the blocks
 size = 12
@@ -416,7 +417,11 @@ prints the pixels; a crop of a C64 screen on card boundaries with
 `scale = 1` keeps its exact pixels.
 
 `\t` in a text is a TAB, `\n` a new line with the same ruler. Text is
-ASCII. gwgen lays every page out as geoWrite does, with the GU fonts
+ASCII. With `charset = "de"`, the text (and the name and info) is
+German: ä ö ü ß Ä Ö Ü § are stored where German GEOS stores them (in the
+places of `{ | } ~ [ \ ] @`, which the text then cannot use; gwgen
+says so), for the GE fonts (GU Serif GE, GU Sans GE, GU Mono GE) and
+German GEOS programs. `--ps` prints them as the German letters. gwgen lays every page out as geoWrite does, with the GU fonts
 (`make fonts`), and starts a new page when the next block would not
 fit, so the document opens in geoWrite as it was laid out.
 
@@ -531,7 +536,7 @@ CVT file's name. Files not found are reported, and the build goes on
 
 # mkgeosfont: GEOS fonts from outline fonts
 
-    tools/mkgeosfont.py FONT.otf ID NAME SIZES OUT.cvt [--info TEXT] [--fix FILE] [--pcf PATTERN]
+    tools/mkgeosfont.py FONT.otf ID NAME SIZES OUT.cvt [--info TEXT] [--fix FILE] [--pcf PATTERN] [--charset de]
 
 Renders an OpenType or TrueType font into a GEOS font file (a CVT), as
 GeoUltra's own GU fonts are made. Check the font's licence before you
@@ -550,6 +555,8 @@ share the result.
   drawing the glyph's rows (`#` ink, `.` paper).
 - `--pcf PATTERN`: take the shapes from a bitmap font (PCF) per size
   (`%d` the size), the widths from the outline font.
+- `--charset de`: a German font: ä ö ü ß Ä Ö Ü § in the places of
+  `{ | } ~ [ \ ] @`, as German GEOS's fonts (the GE fonts are made so).
 
 Example:
 

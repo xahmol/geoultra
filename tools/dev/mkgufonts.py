@@ -53,6 +53,13 @@ FAMILIES = [
 # 9-point GEOS font (6 rows: Helvetica, New Century Schoolbook; Times and
 # Courier at 8 are a row smaller; Courier takes them anyway: its 8 has
 # exactly the 9-point cell width, 5 pixels; Times is drawn by hand).
+# German variants (#32; the user, 2026-12-09): ä ö ü ß Ä Ö Ü § in the DIN
+# 66003 places as German GEOS's fonts, their own IDs (base + 400: as
+# Berkeley's national fonts, Roma_GE, an ID of their own), for German
+# documents; Serif, Sans and Mono for now.
+GE = ("GU Serif", "GU Sans", "GU Mono")
+GE_OFFSET = 400
+
 PCF_MAP = {"GU Sans": "9=8", "GU School": "9=8", "GU Mono": "9=8"}
 
 
@@ -61,17 +68,23 @@ def main():
         sys.exit(__doc__.strip().split("\n")[2].strip())
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    for name, fid, otf, pcf, pcf_sizes, fix, follows in FAMILIES:
+    families = [f + ("",) for f in FAMILIES] + [
+        (f[0] + " GE", f[1] + GE_OFFSET) + f[2:] + ("de",) for f in FAMILIES if f[0] in GE]
+    for name, fid, otf, pcf, pcf_sizes, fix, follows, charset in families:
         sizes = SIZES if otf else pcf_sizes
         target = os.path.join(out, name.lower().replace(" ", "") + ".cvt")
         info = "GeoUltra's font after %s; widths as %s. Licences: README." % (follows, follows.split(" (")[0])
+        if charset:
+            info = "GeoUltra's font after %s, German letters as German GEOS. Licences: README." % follows.split(" (")[0]
         args = [sys.executable, os.path.join(ROOT, "tools", "mkgeosfont.py"),
                 os.path.join(SRC, "texgyre", otf + ".otf") if otf else "-",
                 str(fid), name, sizes, target, "--info", info[:95]]
         if pcf:
             args += ["--pcf", os.path.join(SRC, "adobe75", pcf + "%02d.pcf.gz"), "--pcf-sizes", pcf_sizes]
-            if name in PCF_MAP:
-                args += ["--pcf-map", PCF_MAP[name]]
+            if name.replace(" GE", "") in PCF_MAP:
+                args += ["--pcf-map", PCF_MAP[name.replace(" GE", "")]]
+        if charset:
+            args += ["--charset", charset]
         fixfile = os.path.join(ROOT, "tools", "fonts", fix + "_fix.py")
         if os.path.exists(fixfile):
             args += ["--fix", fixfile]

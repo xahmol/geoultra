@@ -1,0 +1,31 @@
+# Ein kurzer Beispielbrief für die deutsche Beispieldiskette (tools/gwgen.py,
+# charset "de": ä ö ü ß Ä Ö Ü § in den DIN-66003-Plätzen, wie im deutschen
+# GEOS). Translated from samples/letter.toml with AI (Claude); reviewed by
+# the author.
+[document]
+name = "Brief"
+font = "GU Serif GE"
+size = 12
+charset = "de"
+info = "Ein Beispielbrief in GU Serif GE, einer Schrift von GeoUltra."
+
+[[block]]
+text = "Club Commodore\nMarktstraße 64\nKöln"
+align = "right"
+after = 2
+
+[[block]]
+text = "Liebe Mitglieder,"
+after = 1
+
+[[block]]
+text = "dieser Brief wurde mit **geoWrite** auf einem Commodore 64 mit Ultimate geschrieben, in *GU Serif GE*, einer der Schriften von GeoUltra, mit Umlauten und ß wie im deutschen GEOS: ä, ö, ü, ß. GeoUltra druckt ihn über die Druckeremulation des Ultimate, als PDF oder als PostScript mit scharfen Buchstaben in jeder Größe."
+align = "justify"
+after = 1
+
+[[block]]
+text = "Bis zum nächsten Treffen"
+after = 2
+
+[[block]]
+text = "Der Vorstand"
