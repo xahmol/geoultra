@@ -16,6 +16,7 @@
 
         .import listL, listTop, bottom, rows, cur, row, RowEntry
         .import IsSelected, entryInfo, entryName, IconFor, Icons, TextWidth
+        .import EntryR0, EntryBack
         .import FileEngine, text, IsDotDot, stripL
         .import Paint, px0, px1, py0, py1, pcol, cIconT, cDesk, tByType, deskPrefs
         .export IconLayout, DrawCell, CellAt, IconsForget, step, bigOk
@@ -361,10 +362,8 @@ GetIcon:
         beq @read
         jsr Regs
         jmp FetchRAM
-@read:  lda #<entryName         ; its header (FE_STAT, by its name in the
-        sta r0L                 ; current folder)
-        lda #>entryName
-        sta r0H
+@read:  jsr EntryR0             ; its header (FE_STAT, by its name in the
+                                ; current folder; #26: a "/" in it)
         lda #<info
         sta r1L
         lda #>info
@@ -374,6 +373,7 @@ GetIcon:
         sta r2H
         lda #FE_STAT
         jsr FileEngine
+        jsr EntryBack           ; (its name drawn as it is; X kept)
         txa
         bne @small
         lda fileHeader + H_ICON

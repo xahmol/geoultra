@@ -118,7 +118,10 @@ ConPuts:
 
 ; ConPut: character A at the cursor (CR: a new line); the cursor on, a
 ; new line at the right edge. Destroys A, X, Y.
-ConPut: bit sinkOn              ; output to a file (redir.s)?
+ConPut: cmp #NAME_SLASH          ; (a "/" of a name, #26: shown and
+        bne :+                  ; written as "/")
+        lda #'/'
+:       bit sinkOn              ; output to a file (redir.s)?
         bpl @screen
         ldx sinkPause
         bne @screen

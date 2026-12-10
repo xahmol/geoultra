@@ -189,7 +189,7 @@ def main():
         v.mem_set(k["cur"], bytes([3, 0]))                  # a, b, c, d
         call(k["Validate"], s=10)
         check("/, drive D's entry: its error", lines(),
-              ["notes", "the file is bad", "a link to 99/0, outside the disk",
+              ["notes", "the file is bad", "a link to 99/0, off the disk",
                "the block before it: %d/%d" % notes, "the disk is left as it was"])
         g.png("desktop-d52-error")
         ok()

@@ -208,12 +208,18 @@ OvWalk: lda #0
 ; feShort: itself (at most FE_NAME_MAX characters), else the file with
 ; that long name (module 48; none: feShort 0, X = FILE_NOT_FOUND). X = 0,
 ; FILE_NOT_FOUND or FE_BAD_PATH (more than FE_LONG_MAX characters).
+; NAME_SLASH in a part is a "/" of the name itself (GEOS allows it; the
+; desktop and gush write it so in paths, issue #26).
 Part:   ldx fePos
         ldy #0
 @copy:  lda fePath,x
         sta feName,y
         beq @len
-        inx
+        cmp #NAME_SLASH
+        bne :+
+        lda #'/'
+        sta feName,y
+:       inx
         iny
         cpy #FE_LONG_MAX + 1
         bne @copy
@@ -255,16 +261,15 @@ Top:    ldy #1
         tax
         lda driveType,x
         beq @nodev
-        txa
-        clc
+        txa                     ; (C clear: bcs above)
         adc #8
         sta feDrive
         lda #FE_P_GEOS
         sta feKind
         sta feTouched
-        lda #1                  ; its root (folders.s: 1/1, also for a
-        sta folderT,x           ; 1581); restored at the engine's end
-        sta folderS,x
+        sta folderT,x           ; its root, 1/1 (FE_P_GEOS is 1; folders.s:
+        sta folderS,x           ; also for a 1581); restored at the end
+        .assert FE_P_GEOS = 1, error, "Top: the root's 1/1 from FE_P_GEOS"
         lda feDrive
         jsr SetDevice
         jsr OpenDisk
@@ -286,13 +291,10 @@ Top:    ldy #1
         sta feTouched
         clc
         rts
-@eNo:   sec
-        rts
 @nodev: ldx #DEV_NOT_FOUND
-        sec
-        rts
+        .byte $2C               ; (bit abs: skips the next ldx)
 @nf:    ldx #FILE_NOT_FOUND
-        sec
+@eNo:   sec
         rts
 
 ; Ultimate: is the top part one of the Ultimate's (Tops)? Then C set

@@ -106,6 +106,9 @@ Parse:  lda #0
         lda lineBuf,x
         beq @end
         inc inPos
+        cmp #'/'                ; \/: a "/" of a name (GEOS allows it;
+        bne @put                ; the file engine's NAME_SLASH, #26)
+        lda #NAME_SLASH
 @put:   jsr Out
         bcs @full
         jmp @char
@@ -340,7 +343,10 @@ Expand: ldx argc                ; the pattern to patBuf
 @name:  ldy #0
 @nm:    lda nameBuf,y
         sty pos
-        jsr Out
+        cmp #'/'                ; (a "/" of the name: NAME_SLASH, #26)
+        bne :+
+        lda #NAME_SLASH
+:       jsr Out
         bcs @overflow
         ldy pos
         iny

@@ -22,6 +22,7 @@
         .import panes, active, PaneAt, dropReq, Fetch, entryInfo, IconFor, Icons
         .import Cards, TB_DELETE, tbMode
         .import dropPath, entryName, path, sideW, sideCount, sideTops, sideLetters, Setup, Slot
+        .import EscCh
         .import counts
         .import RowY, RowBox, ry, row, viewMode, ListRCard, IsImage
         .export Ov_ListPress, Ov_ListKey, Ov_ListEnd, Ov_SelAll, Ov_PaneLetters
@@ -1453,6 +1454,7 @@ EntryPath:
         iny
 :       ldx #0
 @n:     lda entryName,x
+        jsr EscCh               ; (a "/" of the name: #26)
         sta dropPath,y
         beq @end
         inx

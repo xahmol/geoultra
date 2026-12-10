@@ -631,6 +631,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g22.py
 	$(PYTHON) tests/gush/g23.py
 	$(PYTHON) tests/gush/g24.py
+	$(PYTHON) tests/gush/g25.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.
@@ -814,6 +815,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d51.py
 	$(PYTHON) tests/desktop/d52.py
 	$(PYTHON) tests/desktop/d53.py
+	$(PYTHON) tests/desktop/d54.py
 	$(PYTHON) tests/spool/sp1.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py

@@ -54,6 +54,8 @@ FE_VALIDATE     = 39            ; a disk checked, its BAM made anew (engine.inc,
 
 ; Redirection markers: Parse makes an unquoted >, >> or < a word of one
 ; of these bytes (redir.s)
+NAME_SLASH      = $1F           ; a "/" of a name in a path (engine.inc; #26):
+                                ; typed as \/, made by globbing and completion
 REDIR_OUT       = 1
 REDIR_ADD       = 2
 REDIR_IN        = 3

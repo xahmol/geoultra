@@ -55,6 +55,7 @@ each one stands.
 - Validate: a disk checked and its BAM written anew, with Super Validate's reports (by Paul B. Murdaugh, with his permission) when something is wrong; in the desktop (geos > GeoUltra > validate disk, and the context menu) and in gush (`validate /c`) ([#11](https://github.com/xahmol/geoultra/issues/11))
 - `ifconfig` in gush lists every network interface the Ultimate has (net0, net1, ...: wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), with "link down" or "disabled" where it has no address ([#6](https://github.com/xahmol/geoultra/issues/6))
 - `gufetch` in gush: the system at a glance (version, machine, speed, REU, drives, tasks, print queue, theme, network, date and time), `gufetch -s` for scripts
+- Names with "/" in them (allowed by GEOS, such as a Photo Album named MONTH/YEAR) are copied, opened, renamed and deleted like any other, on the desktop and in gush (typed there as `\/`) ([#26](https://github.com/xahmol/geoultra/issues/26))
 
 ## In progress
 
@@ -69,7 +70,6 @@ programs ([#32](https://github.com/xahmol/geoultra/issues/32)), so testers
 can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
-- Names with "/" in them (allowed by GEOS) copied and opened like any other ([#26](https://github.com/xahmol/geoultra/issues/26))
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass, the backup copy)
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself ([#22](https://github.com/xahmol/geoultra/issues/22))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device

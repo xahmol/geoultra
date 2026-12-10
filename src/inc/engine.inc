@@ -122,6 +122,8 @@ FF_GEOS         = $02
 FF_CUT          = $04           ; an Ultimate name cut to FE_LONG_MAX
 
 FRST_ENTRY      = 2             ; a directory block's first entry (type byte)
+NAME_SLASH      = $1F           ; in a path: a "/" inside a name (issue #26;
+                                ; enginepath.s Part; desktop.inc, gush.inc)
 FE_PATH_MAX     = 255           ; bytes of a path, without its zero
 FE_NAME_MAX     = 16            ; a name in a GEOS directory entry
 FE_LONG_MAX     = 60            ; a long name (feName, feTmp: + its zero)

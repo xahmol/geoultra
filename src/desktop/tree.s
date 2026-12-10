@@ -24,6 +24,7 @@
         .importzp PROG_NAME_END
         .import deskPrefs
         .import progN, progTotal, entryName, entryInfo, path, text
+        .import EscCh, EntryR0
         .export TreeStart, PasteItem, DeleteItem
 
 full = text                     ; (actions.s, Source: the item's path)
@@ -174,10 +175,7 @@ DeleteItem:
         cmp #K_UDIR
         beq @folder
         jsr Counted             ; "Deleting 5: name"
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (#26: a "/" in the name)
         lda #FE_DELETE
         jsr FileEngine
         txa
@@ -185,10 +183,7 @@ DeleteItem:
         clc
         rts
 @folder:
-        lda #<entryName         ; empty: in one step
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; empty: in one step (#26: a "/")
         lda #FE_RMDIR
         jsr FileEngine
         txa
@@ -546,6 +541,7 @@ NameToSrc:
         sta tSrc,x
         inx
 @name:  lda entryName,y
+        jsr EscCh               ; (a "/" of the name: #26)
         sta tSrc,x
         beq @done
         inx
@@ -566,6 +562,7 @@ NameToDst:
         sta tDst,x
         inx
 @name:  lda entryName,y
+        jsr EscCh               ; (a "/" of the name: #26)
         sta tDst,x
         beq @done
         inx

@@ -99,6 +99,15 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 - On GEOS drives, folder components are native folders or 1581
   sub-directory partitions (entered with folders.s's own routines); the
   last component is a file name, at most 16 characters.
+- **A "/" inside a name** (GEOS allows it: Bruce Thomas's Photo Album
+  "MONTH/YEAR", issue #26; 2026-12-10): in a path it is the byte
+  `NAME_SLASH` (`$1F`, engine.inc), which no GEOS name holds; the walk
+  takes it as part of the name and turns it back into "/" for the
+  lookup (enginepath.s `Part`). The desktop writes it when it builds a
+  path from a name (list.s `EntryR0`, `EscCh`), gush when `\/` is typed,
+  and in names from patterns and completion. Onto the Ultimate the "/"
+  goes as `%2F` (FAT cannot hold it; enginexfer.s `Escaped`) and comes
+  back as "/".
 - Relative paths are taken from the engine's current directory (`FE_CD`,
   `FE_PWD`), kept in the REU; one for now (gush and the desktop do not
   run at the same time), one per task when task switching comes.
@@ -155,7 +164,7 @@ C callers (geos-oscar64) get a thin wrapper per function later.
 | 7 | `FE_DELETE` | r0 = path | |
 | 8 | `FE_MKDIR` | r0 = path, r2L = tracks (1581; 0: default) | |
 | 9 | `FE_RMDIR` | r0 = path of an empty folder | |
-| 10 | `FE_RENAME` | r0 = path, r1 = new name | |
+| 10 | `FE_RENAME` | r0 = path, r1 = new name | (on a GEOS drive the new name may hold "/", as GEOS allows: issue #26, 2026-12-10) |
 | 11 | `FE_CD` | r0 = path | |
 | 12 | `FE_PWD` | r0 = buffer (256 bytes) | |
 | 13 | `FE_OPEN` | r0 = path, r2L = mode (read, write, append) | A = handle |

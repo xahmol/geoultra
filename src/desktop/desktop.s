@@ -1604,7 +1604,7 @@ themeItems:     .res THEMES_MAX * THEME_ITEM
         .segment "OV9"
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic
         .export Ov_RunPrg
-        .import shortName, InImage, entryInfo, entryName
+        .import shortName, InImage, entryInfo, entryName, EntryR0
 
 ; Ov_GeosMenu (overlay 9: the core is full): "GeoUltra" and the desk accessories (FindFTypes; drive
 ; E's added by the kernal) into geosMenu. r0 = it.
@@ -1787,10 +1787,7 @@ Ov_RunPrg:
         ldx #>PrgDlg
         jsr SysAsk
         bne @end
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (#26: a "/" in the name)
         lda #<shortName
         sta r1L
         lda #>shortName

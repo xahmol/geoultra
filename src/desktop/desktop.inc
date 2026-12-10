@@ -32,6 +32,7 @@ GetNextChar     = $C2A7
 SwapRAM         = $C2CE
 
 ; The file engine (docs/design/FILE_ENGINE.md): functions, flags, info block, kinds
+NAME_SLASH      = $1F           ; in a path: a "/" of a name (engine.inc; #26)
 FE_CD           = 11
 FE_CLOSE        = 4
 FE_COPY         = 5

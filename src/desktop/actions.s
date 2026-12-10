@@ -17,7 +17,7 @@
 
         .import FileEngine, ListRead, ListDraw, Fetch, IsSelected
         .import deskPrefs
-        .import entryName, cur, count, path, IsDotDot
+        .import entryName, cur, count, path, IsDotDot, EntryR0
         .import Busy, Idle, Reread
         .import TreeStart, PasteItem, DeleteItem   ; (tree.s, the same overlay)
         .import text            ; (side.s's INI text holds `full` while one
@@ -385,10 +385,7 @@ Rename: lda count
         ldx #>RenameText
         jsr AskName
         bne @end
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (a "/" in it: #26)
         lda #<input
         sta r1L
         lda #>input
