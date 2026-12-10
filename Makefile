@@ -75,7 +75,7 @@ checkcfg: check-deploy
 # GeoUltra's own GEOS files, assembled at $0400 and packed as CVT by
 # tools/dev/geosapp.py (a copy of geos-oscar64 0.1.2's: it pads desk
 # accessories to whole blocks), written to a D64 with VICE's c1541.
-SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/desktop/desktop.cvt \
+SYSFILES = build/tools/gufolder.cvt build/gush/gush.cvt build/cmds/wc.cvt build/cmds/gufetch.cvt build/desktop/desktop.cvt \
            build/settings/settings.cvt build/tools/splash.cvt build/fonts/.done \
            build/printer/epson.cvt build/printer/mps.cvt \
            build/printer/pdfa4.cvt build/printer/pdfa4data.cvt \
@@ -630,6 +630,7 @@ test-gush: all build/gush/docpeek.cvt
 	$(PYTHON) tests/gush/g21.py
 	$(PYTHON) tests/gush/g22.py
 	$(PYTHON) tests/gush/g23.py
+	$(PYTHON) tests/gush/g24.py
 
 # gush on the U64 (tests/gush/gu64.py): the Ultimate's file system, a desk
 # accessory; gush written onto drive A's test copy first.

@@ -115,6 +115,19 @@ info = "What it does."
 Put the CVT on the stick in `GEOULTRA/bin` (by FTP, or with gush's `cp`
 from a GEOS drive), or the GEOS file on a GEOS drive.
 
+## The commands in /e/bin
+
+- `wc` (`src/cmds/wc.s`): the example below.
+- `gufetch` (`src/cmds/gufetch.s`, 2026-12-10): the system at a glance,
+  `-s` without the logo. Its sources: the kernal's information block
+  (`$C0E2` version, `$C0F5` patch and build stamp), `FE_UCI` (the
+  control target's hardware information `$28`, the network target's
+  address `$05`), `FE_TURBO`, `ramExpSize`, `FE_MOUNTINFO` and `FE_DF`
+  for drives a-e, `FE_TASK`, `FE_SPOOL`, and SETTINGS.INI read with
+  `FE_HOME`, `FE_OPEN` and `FE_READ` (`[desktop] theme=`, `[time]
+  ntp=`). Each line stays within 38 columns, so it fits beside the
+  14-column logo on gush's 53 columns. VICE test: tests/gush/g24.py.
+
 ## Example: wc
 
 `src/cmds/wc.s` counts lines, words and bytes of the files named, or of
