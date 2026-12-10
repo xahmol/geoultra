@@ -598,7 +598,12 @@ Drives A to D hold disk images from the Ultimate. While mounted, an
 image is kept whole in the REU, and changes are written back to the
 image file a few seconds after a program writes (and before a program
 or GeoUltra ends). Before the first write after mounting, GeoUltra
-keeps a copy of the image in `GEOULTRA/BACKUP/`.
+keeps a copy of the image in `GEOULTRA/BACKUP/`. The mouse pointer is
+an hourglass while an image is written back and while the session is
+saved: that copy takes about 10 seconds for an 8 MB image, so a program
+may seem not to react for a moment after its first save. For large
+images you can switch the copy off with `backup=off` in `SETTINGS.INI`
+(see "Files on the stick"); then keep your own copies.
 
 Drive E is GeoUltra's system drive inside the cartridge: the desktop,
 Settings, gush, GU PostScript, GU Folder, the GU fonts and printer
@@ -1260,6 +1265,7 @@ start=gush           (gush instead of the desktop)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see "Limits"; on without it)
+backup=off           (no backup copy in BACKUP/ before an image's first write; on without it)
 diskfonts=hide       (programs' font lists: only the system fonts)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 legacy=1024          (the REU older applications see per task, KB: 512-4096; default 512)

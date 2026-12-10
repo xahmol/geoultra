@@ -64,7 +64,7 @@ history moved to its own files on 2026-12-09:
 | `ramExpSize` | Configurable: by default a small legacy size (bank 0 plus a sandbox old applications may use freely; the rest is invisible to them), a desktop setting reports 255 banks. Default legacy size 512 KB (8 banks: bank 0 plus a 7-bank sandbox) |
 | Extended API | A second, GEOS-style jump table (one entry per routine, r-registers in and out) at a fixed published address, found through a `GU` signature in the info area |
 | Turbo | Maximum speed, with a per-application list (by permanent name string) of programs that need 1 MHz, and 1 MHz automatically around IEC transfers |
-| Image protection | Before the first write-back after a mount, the image is copied once into `GEOULTRA/BACKUP/` under its own name (the firmware's copy command takes a destination folder and keeps the name, so `<name>.bak` beside the image is not possible with it; an older copy of that name is replaced); after that changed runs are written in place. Central folder confirmed by the user (2026-10-29) |
+| Image protection | Before the first write-back after a mount, the image is copied once into `GEOULTRA/BACKUP/` under its own name (the firmware's copy command takes a destination folder and keeps the name, so `<name>.bak` beside the image is not possible with it; an older copy of that name is replaced); after that changed runs are written in place. Central folder confirmed by the user (2026-10-29). SETTINGS.INI `backup=off` switches the copy off (#17, the user's decision of 2026-12-06: on by default; a Settings switch with the Compatibility page); the pointer is an hourglass while an image is written back or the session saved (busy.s) |
 | Write-back | Automatic: changed runs a few seconds after the last write (from MainLoop, never inside a disk call), and on unmount, `EnterDeskTop`, `ToBasic` and reset recovery |
 | Home folder | `GEOULTRA` folder for settings, mount list, backups and task state, searched on `/Usb0`, `/Usb1`, `/SD` in that order (first found wins; created on the first device present) |
 | Mount dialogue | A file browser on the Ultimate's file system mounts, unmounts (with write-back) and creates images in drives A-D; from the desktop, as the geoMount desk accessory and by hot key; a mount acts as a disk change. [Details](DECISIONS_DETAIL.md#mount-dialogue). |
@@ -224,6 +224,40 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   CTRL + a letter $01-$1A, the nine C= replacements (`{ } | _ \ ~ ``)
   (src/kernal/keyboard.s, ARCHITECTURE.md "Keyboard"); and the system
   font's character 128, the C= sign of Berkeley's menu shortcuts (#29).
+
+## Validate (issue #11; planned 2026-12-10)
+
+Paul B. Murdaugh, the author of Super Validate (ReRUN, March/April 1992),
+agreed on 2026-12-10 that GeoUltra's Validate follows his program's
+design and error reports, with credit in the manual, the README and the
+source (the user's mail; a public note on #11). Own code; his program is
+not shipped (the user: no separate download for now). The plan, from
+his documentation (behaviour only):
+
+- **Where:** a file engine function (`FE_VALIDATE`, r0 = a drive path
+  `/a`-`/d` or a mounted image's), so the desktop (the disk menu, a
+  mounted image's context menu) and gush (`validate /a`) share it; in
+  overlay modules of their own.
+- **What:** a new BAM built in a scratch copy: the directory header and
+  its BAM blocks, the directory chain, the border block (the GEOS
+  header's `$AB`), and per file the header block (GEOS files), the
+  sequential chain or the VLIR index and each record's chain; on native
+  drives each folder (its header, chain and files) in turn, on a 1581
+  its partitions as the drive shows them. Every link checked: a track and
+  sector inside the disk, no block taken twice, a chain that ends.
+- **Stops at the first error**, with Super Validate's reports: the disk
+  cannot be opened; the border page is bad; a directory page cannot be
+  read; a file's header block, its VLIR index or a VLIR record is bad;
+  a sequential file is corrupt; a block used twice (the BAM). The report
+  names the file, the error, the track and sector, and the previous one
+  (where the chain can be cut, as his documentation describes).
+- **Only when all is well** the new BAM is written (the drive's own BAM
+  routines, so 1541, 1571, 1581 and native alike) and the report says
+  how many files and blocks were checked and how many blocks were freed.
+- **Tests:** in VICE, D64/D81/DNP images with each kind of damage made by
+  a script (a cross-linked chain, a bad border block, a broken VLIR
+  record, a chain beyond the last track), each report checked, and a
+  clean disk whose BAM had leaked blocks freed.
 
 ## Still open
 

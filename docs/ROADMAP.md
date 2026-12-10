@@ -50,6 +50,7 @@ each one stands.
 - The release archive is named `geoultra-<version>-crt.zip`, so it no longer clashes with GitHub's source archive ([#31](https://github.com/xahmol/geoultra/issues/31))
 - Two small screen leftovers: no more line pieces under Settings' Start page after the REU page, and no blue lines in the desktop's path line and status bar ([#35](https://github.com/xahmol/geoultra/issues/35))
 - GU PostScript and `gwtool ps` replace DATE, TIME and PAGE in the header and footer with the date, the time and the page number, as geoWrite does when it prints (German geoWrite's DATUM, ZEIT and SEITE with Programs: German) ([#39](https://github.com/xahmol/geoultra/issues/39))
+- An hourglass from the system itself while it writes disk images back (with their first backup copy) and saves the session; `backup=off` in SETTINGS.INI switches the backup copy off for large images (on by default; a switch in Settings comes with its Compatibility page) ([#17](https://github.com/xahmol/geoultra/issues/17))
 - PC tools: `geosdisk.py` reads G64 images of originals completely (69 of the 70 G64 images here; the 70th is a known damaged copy): the bytes after a sector's checksum and other data marks no longer lose sectors ([#36](https://github.com/xahmol/geoultra/issues/36))
 
 ## In progress
@@ -65,7 +66,6 @@ programs ([#32](https://github.com/xahmol/geoultra/issues/32)), so testers
 can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
-- An hourglass from the system itself while it writes disk images back, makes their backup copy or hibernates, and a setting to switch the backup copy off ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Names with "/" in them (allowed by GEOS) copied and opened like any other ([#26](https://github.com/xahmol/geoultra/issues/26))
 - Themes with a palette: a switch to another task (C= + RUN/STOP or the task list) in the Ultimate's own palette too ([#19](https://github.com/xahmol/geoultra/issues/19))
 - `gufetch`: a gush command showing the system, memory, drives, session and network at a glance
@@ -96,7 +96,6 @@ After 1.0:
 
 - BlackJack from DeskPack Plus: no cards drawn ([#9](https://github.com/xahmol/geoultra/issues/9))
 - Programs patched for MegaPatch 3 that use its kernal extensions ([#13](https://github.com/xahmol/geoultra/issues/13))
-- geoWrite's close seeming not to respond after a document was closed: the system is busy making the disk image's backup copy (about 10 seconds for an 8 MB image), without an hourglass; see the plan above ([#17](https://github.com/xahmol/geoultra/issues/17))
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: two VICE tests miss a key now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38))
 

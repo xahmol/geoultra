@@ -29,6 +29,7 @@ hibBank         = ramBank + 1   ; RamSetup's bank: 19 + the current task
         .import guClockFresh, guPrnFast    ; (info.s, $C0FB, $C0FC)
         .import fontsOn
         .import WbTick, wbPending
+        .import KGlass
         .import OvlCall, uciPresent, WriteBackNow, TodMode, WbCheck, turboNow
         .import Begin, Put, Simple, cmdLen, dmaCmd, DmaGo
         .import imgFlags, spoolBase, spoolExtra, SysRAMOp
@@ -214,7 +215,8 @@ Suspend:
         lda uciPresent
         bne @go
         rts
-@go:    jsr WriteBackNow        ; the drives' changes go to their images
+@go:    jsr KGlass              ; (busy.s: the hourglass while it saves, #17)
+        jsr WriteBackNow        ; the drives' changes go to their images
         jsr Parts               ; (after the nested calls: this module's
                                 ; bytes hold the parts from here on)
         lda CPU_PORT

@@ -81,7 +81,13 @@ the German page. For the user, as only a person can judge them:
     SEITE, DATUM and ZEIT ("10. Dezember 2026", 24-hour time; the C64's
     German path is not covered in VICE). Compare with what geoWrite
     prints on GU Epson for the same document.
-18. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
+18. **The system's hourglass** (#17): open a document in geoWrite on a
+    large mounted image (the 8 MB apps DNP after a fresh mount), close it:
+    the pointer is an hourglass while the image's backup copy is made
+    (about 10 s), then the program's pointer again; the same when
+    hibernation saves the session. Then `backup=off` in SETTINGS.INI and
+    a fresh start: no copy in GEOULTRA/BACKUP/, the close almost at once.
+19. **The Gazette's Y2K disk** on the apps image (`Utilities/Y2K
     Gazette12-26`; `make deploy-apps` first, which replaces the test
     folder's copy): it lists and its documents open.
 

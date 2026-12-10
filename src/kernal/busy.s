@@ -1,0 +1,45 @@
+; The system busy (#17): while the write-back writes a changed drive into
+; its image (writeback.s, module 1), with its first backup copy (about 10
+; s for an 8 MB image), and while the session is saved (hibernate.s),
+; the mouse pointer is an hourglass: KGlass puts it into sprite 0's
+; picture. The kernal's MainLoop copies the program's pointer (msePicPtr)
+; there every frame (irq.s PtrPic), so it comes back by itself when the
+; work is done and MainLoop runs again. Resident in DRVEXT (after the
+; disk driver, before KEXT). Own code.
+
+        .include "geos.inc"
+        .include "drvflags.inc"
+
+        .export KGlass, DrivePrep, backupOff
+        .import drvFlags
+
+        .segment "DRVEXT"
+
+; DrivePrep (writeback.s, before a changed drive X is written): the
+; hourglass; with SETTINGS.INI [system] backup=off, the drive counts as
+; backed up (F_BACKUP), so no backup copy is made. Keeps X, Y.
+DrivePrep:
+        lda drvFlags,x
+        ora backupOff
+        sta drvFlags,x
+        ; fall through
+
+; KGlass: the hourglass in sprite 0's picture. Keeps X, Y.
+KGlass: txa
+        pha
+        ldx #62
+@copy:  lda #0                  ; (below the hourglass: empty)
+        cpx #HOURGLASS_LEN
+        bcs :+
+        lda Hourglass,x
+:       sta SPRITE_PICS,x
+        dex
+        bpl @copy
+        pla
+        tax
+        rts
+
+backupOff:      .byte 0         ; F_BACKUP: backup=off (mount.s)
+
+Hourglass:
+        .include "hourglass.inc"

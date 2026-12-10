@@ -20,7 +20,7 @@
 
         .export WriteBackNow, Begin, Put, Simple, cmdLen, dmaCmd, DmaGo, status
         .import OvlCall, uciPresent, wbPending, wbDelay, drvTracks, drvFlags, hibState, HibSuspend
-        .import hibIdle
+        .import hibIdle, DrivePrep
         .export FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571, natLoaded
 
 path            = $9F70         ; the slot's scratch area (overlay.s; the
@@ -133,6 +133,7 @@ WriteBack:
         lda drvFlags,x
         and #F_DIRTY
         beq @next
+        jsr DrivePrep           ; (busy.s: the hourglass, backup=off)
         jsr Drive
 @next:  ldx slot
         inx

@@ -30,7 +30,7 @@
         .export startGush, turboOff, turboStep
         .import turboWant, turboNow, OvlCall
 .ifdef BYPASS
-        .import bypassOn, y2kOff, nationality
+        .import bypassOn, y2kOff, nationality, backupOff
 .endif
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
@@ -564,6 +564,15 @@ ReadSettings:
         sta y2kOff
         jmp @skip
 @serial5:
+        cmp #'B'                ; "ACKUP=OFF": no backup copy before an
+        bne @serial7            ; image's first write-back (busy.s, #17;
+        ldx #backupKey - keys   ; on without the key)
+        jsr Match
+        bne @skip0
+        lda #F_BACKUP
+        sta backupOff
+        jmp @skip
+@serial7:
         cmp #'C'                ; "HARSET=DE": the German character set for
         bne @serial6            ; programs (#32): nationality = 1 as German
         ldx #charKey - keys     ; GEOS sets it; the font and keyboard follow
@@ -585,7 +594,9 @@ ReadSettings:
         jsr KeyBack
         ldx #startKey - keys    ; "TART=GUSH": gush instead of the desktop
         jsr Match
-        bne @skip0
+        beq :+
+        jmp @skip0              ; (too far for a branch)
+:
         lda #$80
         sta startGush
         jmp @skip
@@ -644,6 +655,7 @@ turboKey:       .byte "URBO=", 0
 slowKey:        .byte "LOW=", 0
 startKey:       .byte "TART=GUSH", 0
 charKey:        .byte "HARSET=DE", 0
+backupKey:      .byte "ACKUP=OFF", 0
 .ifdef BYPASS
 protKey:        .byte "ROTECTION=BYPASS", 0
 ptrKey:         .byte "OINTER=", 0

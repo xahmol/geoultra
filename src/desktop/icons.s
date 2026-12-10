@@ -153,13 +153,9 @@ Show:   sta msePicPtr+1
         tay
         rts
 
-; The busy pointer: an hourglass, 11 x 14 pixels (own drawing), rows of
-; three bytes; the rest of the sprite empty.
+; The busy pointer (inc/hourglass.inc, the kernal's too).
 Hourglass:
-        .byte $FF, $E0, $00, $80, $20, $00, $40, $40, $00, $3F, $80, $00
-        .byte $1F, $00, $00, $0E, $00, $00, $04, $00, $00, $04, $00, $00
-        .byte $0A, $00, $00, $11, $00, $00, $24, $80, $00, $4E, $40, $00
-        .byte $BF, $A0, $00, $FF, $E0, $00
+        .include "hourglass.inc"
 SPRITE_LEN      = 63
         .res SPRITE_LEN - (* - Hourglass), 0    ; (a whole picture: msePicPtr)
 
