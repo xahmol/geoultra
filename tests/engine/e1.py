@@ -90,8 +90,9 @@ def main():
         check("FE_RENAME", (fe(FE_RENAME, s0="/b/ROOTFILE", s1="TOPFILE")[0], stat("/b/TOPFILE")[:2]),
               (0, (0, K_CBM)))
         check("FE_RENAME onto an existing name refused", fe(FE_RENAME, s0="/b/TOPFILE", s1="SUB1")[0], FILE_EXISTS)
-        check("FE_RENAME with a / refused", fe(FE_RENAME, s0="/b/TOPFILE", s1="A/B")[0], BAD_PATH)
-        fe(FE_RENAME, s0="/b/TOPFILE", s1="ROOTFILE")
+        check("FE_RENAME to a name with a / (GEOS allows it, #26), found by its path",
+              (fe(FE_RENAME, s0="/b/TOPFILE", s1="A/B")[0], stat("/b/A\x1fB")[:2]), (0, (0, K_CBM)))
+        fe(FE_RENAME, s0="/b/A\x1fB", s1="ROOTFILE")    # (in a path its "/" is NAME_SLASH)
         check("FE_RENAME in a partition", fe(FE_RENAME, s0="/b/SUB1/SUB2/DEEP", s1="NEWER")[0], 0)
         fe(FE_RENAME, s0="/b/SUB1/SUB2/NEWER", s1="DEEP")
         check("FE_DELETE a folder refused", fe(FE_DELETE, s0="/b/SUB1")[0], IS_FOLDER)
