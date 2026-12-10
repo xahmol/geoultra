@@ -24,7 +24,7 @@ background analysis.
 </li>
 <li><a href="#localisation-the-users-decisions-2026-12-09">Localisation (the user&#x27;s decisions, 2026-12-09)</a>
 </li>
-<li><a href="#validate-issue-11-planned-2026-12-10">Validate (issue #11; planned 2026-12-10)</a>
+<li><a href="#validate-issue-11-done-2026-12-10">Validate (issue #11; done 2026-12-10)</a>
 </li>
 <li><a href="#still-open">Still open</a>
 </li>

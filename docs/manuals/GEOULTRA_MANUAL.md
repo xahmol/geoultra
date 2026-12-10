@@ -25,6 +25,7 @@ subtitle: Version 0.9.1 (Beta 2), Ultimate 64 family
 <li><a href="#two-panes">Two panes</a></li>
 <li><a href="#drag-and-drop">Drag and drop</a></li>
 <li><a href="#files-and-folders">Files and folders</a></li>
+<li><a href="#checking-a-disk">Checking a disk</a></li>
 <li><a href="#the-menus">The menus</a></li>
 <li><a href="#the-toolbar">The toolbar</a></li>
 <li><a href="#clipboard">Clipboard</a></li>
@@ -71,6 +72,7 @@ subtitle: Version 0.9.1 (Beta 2), Ultimate 64 family
 <li><a href="#command-lines">Command lines</a></li>
 <li><a href="#control-flow-and-scripts">Control flow and scripts</a></li>
 <li><a href="#commands">Commands</a></li>
+<li><a href="#validate-checking-a-disk">validate: checking a disk</a></li>
 </ul></li>
 <li><a href="#files-on-the-stick">Files on the stick</a>
 </li>
