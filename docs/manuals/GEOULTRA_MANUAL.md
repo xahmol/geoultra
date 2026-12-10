@@ -1240,7 +1240,7 @@ their number; `exit N` ends it with status N.
 | `date [YYYY-MM-DD HH:MM[:SS]]` | show or set the clock |
 | `ntp [server]` | set the clock from a time server |
 | `reboot` | write the drives back and restart GeoUltra |
-| `ifconfig` | the Ultimate's network address |
+| `ifconfig` | the Ultimate's network interfaces (net0, net1, ... as the Ultimate names them): address, netmask, gateway and MAC address, or "link down" or "disabled" |
 | `wget [-O name] http://host[:port]/path` | download a file over HTTP (no HTTPS) |
 | `echo`, `clear`, `help [command]`, `exit [N]` | |
 | `set`, `unset`, `source`, `test`, `[`, `read`, `true`, `false` | variables, scripts, conditions |
@@ -1253,6 +1253,16 @@ accessory runs and returns to gush; an external command (a GEOS file
 of class `gush cmd`) runs inside gush; a text file runs as a script.
 Your own external commands go into `GEOULTRA/bin`
 (docs/reference/GUSH_COMMANDS.md explains how to write them).
+
+Two external commands come with GeoUltra in `/e/bin`: `wc [files]`
+(lines, words and bytes) and `gufetch`, the system at a glance: a small
+GU logo beside GeoUltra's version and build, the machine (the
+Ultimate's name for it), the speed, the REU, drives a-e with their
+images and free blocks, the tasks, the print queue, the desktop's
+theme, the network address, the date and time and the NTP server.
+`gufetch -s` gives the same lines without the logo, for scripts and
+files (`gufetch -s > info.txt`). The Ultimate's firmware version is not
+shown: the C64 cannot ask the Ultimate for it.
 
 ## validate: checking a disk
 

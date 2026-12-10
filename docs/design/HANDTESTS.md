@@ -104,6 +104,13 @@ the German page. For the user, as only a person can judge them:
     the context menu's validate disk on a drive in "/": the dialog's
     lines readable (nothing cut off), the hourglass while it works on
     the apps DNP; GeoUltra info and its splash button still work.
+21. **ifconfig** (#6): on the U64 with WiFi off, net0 with its address
+    and the WiFi interface (if the U64 counts it) as "disabled"; with
+    the network cable out, "link down". WiFi on (an Elite II or a II+L):
+    both interfaces with their addresses; a tester's help if needed.
+22. **gufetch** in gush: the logo and the lines on the U64 (machine
+    "Ultimate 64-II", the speed of your turbo step, your images on a-d,
+    the theme you chose, the address); `gufetch -s > /b/x.txt` and `cat`.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

@@ -67,7 +67,11 @@ file` works); all four groups of lines (system: version, build, machine,
 firmware, speed; memory and drives: REU size and use, drives A-E with
 their images and free space; session: tasks, print queue, uptime since
 the cold start, theme; network and time: IP address, date and time, NTP
-server); always the same screen, `-s` a short text-only form for scripts.
+server); always the same screen, `-s` a short text-only form for scripts. **Done 2026-12-10** (src/cmds/gufetch.s, tests/gush/g24.py): without
+the firmware version (the Command Interface has no command for it) and
+without the uptime (no room left in the kernal's resident part for a
+frame counter: KEXT, the high and the low kernal area have 1, 5 and 2
+bytes free); `-s` gives the same lines without the logo.
 **Own colour geoPaint samples** (the user, 2026-12-02: both, the poster
 first): third-party pictures (Bruce's juggler) may be shown, not
 shipped, so GeoUltra gets its own, made in Python on the PC as 640 x 720

@@ -548,7 +548,11 @@ stick). **3.9 (2026-11-06)**: network commands (net.s,
 overlay 4) through a new engine function `FE_UCI` (a command sent to the
 Ultimate as given, its reply's data back; module 80, enginenet.s; the
 exchange is the one every Ultimate call uses). `ifconfig`: address,
-netmask, gateway, MAC. `wget [-O name] http://host[:port]/path`:
+netmask, gateway, MAC; since issue #6 (2026-12-10) for every interface
+the Ultimate counts (its network target's command `$02`), named net0,
+net1, ... as in the Ultimate's own menu, "link down" for an address of
+0.0.0.0 (the MAC still shown) and "disabled" for status 83 (INTERFACE
+NOT AVAILABLE). `wget [-O name] http://host[:port]/path`:
 HTTP/1.0 (`Connection: close`), the Ultimate resolving the host's name;
 the status line must say 200 (else it is shown and the line fails), the
 headers skipped, the body into the current folder under the path's last
