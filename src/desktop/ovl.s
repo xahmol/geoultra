@@ -2,9 +2,11 @@
 ; desktop is a VLIR file: record 0 the core at $0400-$4FFF, records 1
 ; to 9 overlays at TRANS ($5000-$5FFF): 1 the theme files
 ; (themefile.s), 2 the actions with the recursion into folders
-; (actions.s, tree.s), 3 mounting (mount.s) and the clipboard (clip.s), 4 the INI files
+; (actions.s, tree.s), 3 mounting (mount.s), the clipboard (clip.s), the version note and
+; About (note.s, about.s), 4 the INI files
 ; (inifile.s), 5 the toolbar's drawing and the clock (tooldraw.s), 6
-; sorting the list (sort.s), 7 the context menu and Info (ctxmenu.s), 8
+; sorting the list (sort.s), 7 the context menu, Info and validate disk
+; (ctxmenu.s), 8
 ; the list's mouse and key handling (listin.s), 9 the system fonts'
 ; install, uninstall and import (fontact.s)
 ; (sort.s). The loader and OvlGo are ovlcore.inc (shared with gush);
@@ -53,6 +55,7 @@ OvlFail:
         Stub ClipSave, 3
         Stub ClipClear, 3
         Stub StartNote, 3       ; (note.s: after an upgrade, once)
+        Stub About, 3           ; (about.s: geos > GeoUltra info)
         Stub LoadAll, 4         ; overlay 4: inifile.s
         Stub Save, 4
         Stub ThemeSave, 4
@@ -78,7 +81,7 @@ OvlFail:
         Stub AfterMount, 6
         Stub Popup, 7           ; overlay 7: ctxmenu.s
         Stub Info, 7
-        Stub About, 7           ; (geos > GeoUltra info)
+        Stub Validate, 7        ; (validate disk: the menu, the context menu)
         Stub GeosMenu, 9        ; (the geos menu, view > theme, geos >
         Stub ThemeMenu, 9       ; GeoUltra's actions: desktop.s)
         Stub MHibernate, 9

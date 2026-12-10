@@ -58,6 +58,7 @@ FE_SELECT       = 21
 FE_RUNDOC       = 35            ; an application on E started with a document
 FE_SERIALS      = 36            ; [serials]; r1 = 0: a refused class (serials.s)
 FE_STAT         = 1
+FE_VALIDATE     = 39            ; (engine.inc: a disk checked, its BAM anew)
 FE_UMOUNT       = 18
 FE_WRITE        = 15
 FI_GTYPE        = 3
@@ -156,11 +157,12 @@ ITYPE_NONE      = $FF           ; (themedef.inc: not set)
 BIG_BANK        = 6             ; the icon view's generic icons in the REU
 BIG_PAGE        = $FE           ; (tooldraw.s puts them, iconview.s reads;
                                 ; after the icon cache, iconview.s)
-CTX_N           = 12            ; the context menu's items (ctxmenu.s):
+CTX_N           = 13            ; the context menu's items (ctxmenu.s):
                                 ; open, open in new task, copy, cut,
                                 ; paste, rename, delete,
                                 ; info, favourite, new folder, copy and move
-                                ; to the other pane (list.s CtxDo)
+                                ; to the other pane, validate disk (list.s
+                                ; CtxDo)
 PANE_W          = 160           ; a pane: x 0-159 or 160-319 (panes.s,
                                 ; listin.s's letters)
 PANE_BANK       = 5             ; the other pane's state (list.s SwapPane):

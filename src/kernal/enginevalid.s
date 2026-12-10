@@ -58,8 +58,9 @@ OvValidate:
         sta r0H
         jsr Resolve
         txa
-        bne @ret
-        ldx #FE_NOT_SUPPORTED
+        beq :+
+        jmp SysPath             ; (/e or /f without a slot to show it in)
+:       ldx #FE_NOT_SUPPORTED
         lda feKind
         cmp #FE_P_GEOS
         bne @ret
@@ -113,6 +114,23 @@ OvValidate:
 @ret:   rts
 
 TrackTab:       .byte 0, 35, 70, 80, 1  ; per type (native: drvTracks)
+
+; SysPath: after a failed Resolve (error X), WR_PR_ON when the path is
+; drive E or the system fonts ("/e", "/f", or below them): with drives
+; A-D all in use they have no slot to be shown in, and they are
+; read-only either way. Else X as it was.
+SysPath:
+        lda fePath+1
+        cmp #'e'
+        beq :+
+        cmp #'f'
+        bne @r
+:       lda fePath+2
+        beq @ro
+        cmp #'/'
+        bne @r
+@ro:    ldx #WR_PR_ON
+@r:     rts
 
 ; FindBank: vBank = a bank no drive uses, nor the copy of an image gone
 ; into (kept between calls, sysdrive.s imgFlags). C set: X = INSUFF_SPACE.

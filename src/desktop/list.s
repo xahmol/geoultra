@@ -32,12 +32,12 @@
 PANE_DIV        = 159           ; two panes: the line between them
         .export Frame, Place, SortNow, sortPending, RightPress, SwapPane
         .export PaneInit, FreeRead
-        .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select, Follow
+        .export EntryUnder, pick, last, Modifiers, mods, ClearSel, Select
         .export DrawRow, Status
         .export TaskOrMount, ListRCard
         .export ThumbRows, SortArrow
         .import sortMode, boldOn
-        .import Popup, Info, Copy, Cut, Paste, Rename, Delete, NewFolder, FavAdd, FontAct, MakePS
+        .import Popup, Info, Validate, Copy, Cut, Paste, Rename, Delete, NewFolder, FavAdd, FontAct, MakePS
         .import CopyOther, MoveOther
         .import SortList
         .import topY, titleEnd
@@ -2008,7 +2008,7 @@ RightPress:
         pha
 @end:   rts
 CtxDo:  .word Open-1, TaskOrMount-1, Copy-1, Cut-1, Paste-1, Rename-1, Delete-1, Info-1
-        .word FavAdd-1, NewFolder-1, CopyOther-1, MoveOther-1
+        .word FavAdd-1, NewFolder-1, CopyOther-1, MoveOther-1, Validate-1
         .assert (* - CtxDo) / 2 = CTX_N, error, "an action per item"
 
 ; ImgIcon (DrawRow, the entry fetched): on a disk image's line on the
@@ -2201,44 +2201,6 @@ PaneInit:
         lda #ENTRY_BANK2
         sta entryBank
         jmp SwapPane            ; (ours back)
-
-; Follow: top moved so the cursor is on the screen.
-Follow: lda cur+1               ; cur < top: top = cur
-        cmp top+1
-        bne :+
-        lda cur
-        cmp top
-:       bcs @below
-        lda cur
-        sta top
-        lda cur+1
-        sta top+1
-        rts
-@below: lda top                 ; cur >= top + rows: top = cur - rows + 1
-        clc
-        adc rows
-        tax
-        lda top+1
-        adc #0
-        cmp cur+1
-        bne :+
-        cpx cur
-:       beq @move
-        bcs @end
-@move:  lda cur                 ; (+ step: the cursor's row of cells the
-        sec                     ; last, once AlignTop rounds down)
-        sbc rows
-        sta top
-        lda cur+1
-        sbc #0
-        sta top+1
-        lda top
-        clc
-        adc step
-        sta top
-        bcc @end
-        inc top+1
-@end:   rts
 
 
         .segment "DATA"

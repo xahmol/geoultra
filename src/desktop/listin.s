@@ -16,7 +16,7 @@
         .import DrawRow, Status, RowY, RowBox, ry, RowEntry, Fetch, IsSelected, ListRCard
         .import cDesk, cIconP, tIcons, iconCard, listL, stripL, viewMode, rows, row
         .import Paint, px0, px1, py0, py1, pcol
-        .import ListDraw, count, ThumbRows, top, path, Follow, Up, Into, step
+        .import ListDraw, count, ThumbRows, top, path, Up, Into, step
         .import rows, listL, listTop, pathY, bottom, topY, stY0, stY1, tScroll
         .import openReq, text, rowH, IsSelected, stripL, sel
         .import panes, active, PaneAt, dropReq, Fetch, entryInfo, IconFor, Icons
@@ -1986,3 +1986,43 @@ RowRedraw:
 ROW_LOOKS       = 25            ; (more rows than fit on the screen)
 rowLook:        .res ROW_LOOKS  ; SelSnap: each shown row's look
 look:           .byte 0
+
+; Follow: top moved so the cursor is on the screen (the core's until
+; 2026-12-10; only this overlay calls it).
+Follow: lda cur+1               ; cur < top: top = cur
+        cmp top+1
+        bne :+
+        lda cur
+        cmp top
+:       bcs @below
+        lda cur
+        sta top
+        lda cur+1
+        sta top+1
+        rts
+@below: lda top                 ; cur >= top + rows: top = cur - rows + 1
+        clc
+        adc rows
+        tax
+        lda top+1
+        adc #0
+        cmp cur+1
+        bne :+
+        cpx cur
+:       beq @move
+        bcs @end
+@move:  lda cur                 ; (+ step: the cursor's row of cells the
+        sec                     ; last, once AlignTop rounds down)
+        sbc rows
+        sta top
+        lda cur+1
+        sbc #0
+        sta top+1
+        lda top
+        clc
+        adc step
+        sta top
+        bcc @end
+        inc top+1
+@end:   rts
+

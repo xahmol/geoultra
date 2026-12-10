@@ -470,7 +470,8 @@ Folders are copied, moved and deleted with everything in them. A long
 copy shows its progress on the status line; RUN/STOP stops it.
 
 **The right mouse button** opens a context menu at the pointer with
-open, copy, cut, paste, rename, delete, info, favourite and new folder.
+open, copy, cut, paste, rename, delete, info, favourite, new folder,
+copy and move to the other pane, and validate disk.
 Over an entry that is not selected yet, it selects that entry first. A
 click outside the menu, RUN/STOP, ESC or the right button again closes
 it. (On a 1351 the right button is the one GEOS programs do not use;
@@ -478,6 +479,19 @@ the Ultimate 64's USB mouse works as one.) Some entries get an item of
 their own as the menu's first or second item: **mount** on a disk
 image, **use as printer** on a printer driver, **make PostScript** on a
 geoWrite document, **install as system font** on a font.
+
+## Checking a disk
+
+**geos > GeoUltra > validate disk** checks the disk of the drive whose
+folder is shown; **validate disk** in the context menu does the same,
+or, in the list of all drives, checks the drive under the pointer.
+Every block the disk uses is followed (the same check as gush's
+`validate`, credited there); the pointer is an hourglass meanwhile. A
+dialog then shows the files and blocks found and how many blocks the
+BAM, written anew, freed or took; or, when something is wrong, the
+file, the part that is bad, what is wrong with which block and the
+block before it, and the disk is left as it was. Drive E and the
+Ultimate's own folders cannot be checked.
 
 ## The menus
 
@@ -498,6 +512,7 @@ A-D).
 | GeoUltra info | the version and its build date; "splash" shows the start picture |
 | settings | GeoUltra Settings (see "Settings") |
 | gush (C=G) | the shell (see "gush, the shell") |
+| validate disk | checks the disk of the folder shown and writes its BAM anew (see "Checking a disk") |
 | print queue | the print queue's window (see "The print queue") |
 | hibernate now | drives written back, the session saved: "You can switch off now"; OK carries on |
 | reboot | GeoUltra starts again and comes back where you were |
@@ -1268,8 +1283,8 @@ it, where the chain can be cut (with a block editor) to repair it:
 The checks and reports follow **Super Validate 64/128** by Paul B.
 Murdaugh (ReRUN, 1992), with his kind permission; GeoUltra's code is
 its own. A 1571's second BAM track (53) is left as it is, and a 1581's
-partitions are counted as a whole, not checked inside. Validate from the
-desktop's menus is planned.
+partitions are counted as a whole, not checked inside. On the desktop:
+see "Checking a disk".
 
 # Files on the stick
 

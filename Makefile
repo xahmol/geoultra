@@ -811,6 +811,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d49.py
 	$(PYTHON) tests/desktop/d50.py
 	$(PYTHON) tests/desktop/d51.py
+	$(PYTHON) tests/desktop/d52.py
 	$(PYTHON) tests/spool/sp1.py
 	$(PYTHON) tests/spool/sp2.py
 	$(PYTHON) tests/spool/sp3.py

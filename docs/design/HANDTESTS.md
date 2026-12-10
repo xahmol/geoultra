@@ -96,7 +96,11 @@ the German page. For the user, as only a person can judge them:
     (a disk written by other programs may free a few lost blocks); after
     a reboot (the images written back) the same again, and `df` agrees.
     `validate /e` is refused (read-only). A disk you know is damaged, if
-    you have one: the three lines, and the disk unchanged.
+    you have one: the three lines, and the disk unchanged. On the
+    desktop: geos > GeoUltra > validate disk in a drive's folder, and
+    the context menu's validate disk on a drive in "/": the dialog's
+    lines readable (nothing cut off), the hourglass while it works on
+    the apps DNP; GeoUltra info and its splash button still work.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

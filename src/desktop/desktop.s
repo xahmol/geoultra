@@ -39,6 +39,7 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .import sideW, ejectCard, sideTx, rowH, bottom
         .export FileEngine, Redraw, SideRedraw, SideHeading, SideItem, SideGap
         .export SideArrows, View, Gush, Settings, Leave
+        .import Validate
         .import PanesKeep
         .export itemText, itemName, itemIcon, itemEject
 
@@ -1264,9 +1265,10 @@ geosItems:
         .word sysMenu
         .res DA_MAX * 5         ; (the accessories, GeosMenu)
 
-; geos > GeoUltra: info, settings, gush, the print queue, hibernate now,
+; geos > GeoUltra: info, settings, gush, validate disk (ctxmenu.s, issue
+; #11), the print queue, hibernate now,
 ; reboot (the session kept), reboot fresh, BASIC.
-SYS_N           = 8
+SYS_N           = 9
 sysMenu:
         .byte MENU_BOTTOM, MENU_BOTTOM + SYS_N * 14
         .word GEOS_R - 4, SYS_R
@@ -1280,6 +1282,9 @@ sysMenu:
         .word GushItem
         .byte MENU_ACTION
         .word Gush
+        .word ValidItem
+        .byte MENU_ACTION
+        .word Validate
         .word QueueItem         ; (the print spooler, spool.s)
         .byte MENU_ACTION
         .word MQueue
@@ -1510,6 +1515,7 @@ RebootItem:     .byte "reboot", 0
 FreshItem:      .byte "reboot fresh", 0
 BasicItem:      .byte "BASIC", 0
 GushItem:       .byte "gush", GOTOX, 0, 0, CBM_LOGO, BOLDON, "G", PLAINTEXT, 0
+ValidItem:      .byte "validate disk", 0
 SettingsItem:   .byte "settings", 0
 QueueItem:      .byte "print queue", 0
 InfoItem:       .byte "info", GOTOX, 0, 0, CBM_LOGO, BOLDON, "I", PLAINTEXT, 0

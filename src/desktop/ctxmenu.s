@@ -1,9 +1,9 @@
-; GeoUltra Desktop: the context menu and Info (overlay 7, ovl.s;
+; GeoUltra Desktop: the context menu, Info and validate disk (overlay 7, ovl.s;
 ; docs/design/DESKTOP.md, "Toolbar and right-click": the user's decisions of
 ; 2026-11-11). The right mouse button (guMouse2, the 1351 driver) opens
 ; a menu at the pointer: open, open in new task, copy, cut, paste,
 ; rename, delete, info,
-; favourite, new folder. Popup draws it (in the menu bar's colours, a
+; favourite, new folder, copy and move to the other pane, validate disk. Popup draws it (in the menu bar's colours, a
 ; frame round it), follows the pointer (the item under it inverted) and
 ; returns the item clicked; the core does it (most actions are overlay
 ; 2's: an overlay calls no other). Info shows an entry's name, kind,
@@ -14,30 +14,36 @@
         .include "desktop.inc"
 
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
-        .import cur, count, Fetch, IsDotDot, Back, IsImage, path
-        .import RunE, appName, docShort, docDrive
-        .export Ov_Popup, Ov_Info, Ov_About, Ov_MakePS
+        .import cur, count, Fetch, IsDotDot, IsImage, path
+        .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
+        .export Ov_Popup, Ov_Info, Ov_MakePS, Ov_Validate
 Ov_Popup = Popup
 Ov_Info = Info
-Ov_About = About
 
-ITEMS_N         = 12            ; (CTX_* in desktop.inc: their order)
+ITEMS_N         = 13            ; (CTX_* in desktop.inc: their order)
 ITEM_H          = 14            ; as GEOS's menus
 BOX_W           = 112           ; ("install as system font", 2026-11-19)
 BOX_H           = ITEMS_N * ITEM_H + 2
 TEXT_DX         = 6             ; an item's text: from the box's left edge
 TEXT_DY         = 10            ; its baseline below the item's top
 KEY_ESC         = 27
-guVersion       = $C0E2         ; GeoUltra's info block (kernal info.s):
-guBuild         = $C0F5         ; major, minor; patch, then the build's
-                                ; year (from 2000), month, day, hour,
-                                ; minute
-ANS_SPLASH      = 21            ; About: the splash button
-LINE_B          = 32            ; About: the version line's room
-ABOUT_Y         = 14            ; About: the first line's baseline
-ABOUT_DY        = 11
 NONE            = $FF
 LINE_LEN        = 40            ; an Info line, at most
+VR_WHAT         = 0             ; FE_VALIDATE's report (engine.inc)
+VR_WHY          = 1
+VR_T            = 2
+VR_PT           = 4
+VR_REC          = 6
+VR_PAGE         = 7
+VR_NAME         = 8
+VR_FILES        = 25
+VR_BLOCKS       = 27
+VR_FREED        = 29
+VR_ALLOC        = 31
+VR_LEN          = 33
+VE_OPEN         = 1
+VE_DIRPAGE      = 3
+VE_RECORD       = 6
 NAME_SHOWN      = 26            ; Info's name: its first characters (bold,
                                 ; within the dialog's 176 pixels)
 
@@ -752,247 +758,345 @@ Decimal:
         bne @c
 @end:   rts
 
-; About (geos > GeoUltra info): the name, the version with the build's
-; time stamp (vMAJOR.MINOR.PATCH-YYYYMMDD-HHMM, from the kernal's info
-; block, as the Makefile set it), the release ("Beta 1") and the copyright;
-; OK and "splash" (the boot splash from drive E, ShowSplash). The user,
-; 2026-11-13.
-About:  jsr GotoFirstMenu
-        ldy #0
-        lda #'v'
-        jsr Put
-        lda guVersion
-        jsr PutNum8
-        lda #'.'
-        jsr Put
-        lda guVersion+1
-        jsr PutNum8
-        lda #'.'
-        jsr Put
-        lda guBuild             ; (the patch)
-        jsr PutNum8
-        lda #'-'
-        jsr Put
-        lda #'2'
-        jsr Put
-        lda #'0'
-        jsr Put
-        ldx #1                  ; year, month, day: two digits each
-@date:  stx tmpX2
-        lda guBuild,x
-        jsr Put2
-        ldx tmpX2
-        inx
-        cpx #4
-        bcc @date
-        lda #'-'
-        jsr Put
-@time:  stx tmpX2               ; hour, minute
-        lda guBuild,x
-        jsr Put2
-        ldx tmpX2
-        inx
-        cpx #6
-        bcc @time
+; --- Validate disk (issue #11) -------------------------------------------
+
+; Ov_Validate (geos > GeoUltra > validate disk; the context menu): the
+; disk of the drive under the cursor (an entry of "/"), else of the
+; current folder's drive, checked by FE_VALIDATE (src/kernal/enginevalid.s)
+; with the hourglass; the report in Info's dialog: all well, the files
+; and blocks and what the BAM written anew freed and took; an error, the
+; file, the part, what is wrong with which block and the block before it
+; (Super Validate 64/128's reports, by Paul B. Murdaugh, with his
+; permission). The list read again after a BAM was written (Refresh,
+; resident; the last call, as overlay code may not return into it).
+Ov_Validate:
+        jsr GotoFirstMenu
+        lda #<path
+        sta r0L
+        lda #>path
+        sta r0H
+        lda count
+        ora count+1
+        beq @go
+        lda cur
+        ldx cur+1
+        jsr Fetch
+        lda entryInfo + FI_KIND
+        cmp #K_DRIVE            ; a drive of "/": "/" and its letter
+        bne @go
+        lda #'/'
+        sta vPath
+        lda entryName
+        sta vPath+1
         lda #0
-        jsr Put
-        lda #<aboutDlg
+        sta vPath+2
+        lda #<vPath
         sta r0L
-        lda #>aboutDlg
+        lda #>vPath
         sta r0H
-        jsr Dialog
-        lda sysDBData
-        cmp #ANS_SPLASH
-        beq ShowSplash
-        rts
-
-; SplashBtn (DBUSRICON): the dialog ended with ANS_SPLASH.
-SplashBtn:
-        lda #ANS_SPLASH
-        sta sysDBData
-        jmp RstrFrmDialogue
-
-; ShowSplash: drive E's "GU Splash" (8000 bytes of bitmap, 1000 of colours,
-; src/tools/splash.toml) straight onto the screen until a key or a
-; click, then the desktop drawn again. A file that cannot be read: the
-; desktop again at once.
-ShowSplash:
-        lda #<SplashPath
-        sta r0L
-        lda #>SplashPath
-        sta r0H
-        lda #FO_READ
-        sta r2L
-        lda #FE_OPEN
+@go:    lda #<vRep
+        sta r1L
+        lda #>vRep
+        sta r1H
+        jsr Busy
+        lda #FE_VALIDATE
         jsr FileEngine
-        sta handle              ; (A: the handle; txa would lose it)
-        txa
-        bne @back
-        lda #<SCREEN_BASE
-        ldx #>SCREEN_BASE
-        ldy #<8000
-        jsr ReadTo
-        bne @close
-        lda #<COLOR_MATRIX
-        ldx #>COLOR_MATRIX
-        ldy #<1000
-        jsr ReadTo
-@close: lda #FE_CLOSE           ; (its own error: nothing more to do)
-        ldy handle
-        jsr FileEngine
-        jsr Unpress             ; (the press on the button: not the end)
-@wait:  jsr GetNextChar
-        bne @back
-        lda pressFlag
-        and #MOUSE_BIT
-        beq @wait
-        jsr Unpress
-        lda mouseData
-        bmi @wait               ; (a release: on)
-@back:  jmp Back
-
-; ReadTo: FE_READ of the splash file into A/X, Y = the length's low byte
-; (8000 or 1000: the high byte from the low one). Z set when it went well.
-ReadTo: sta r1L
-        stx r1H
-        sty r2L
-        lda #>8000
-        cpy #<8000
+        jsr Idle                ; (keeps X: the error)
+        stx vErr
+        jsr Clear5
+        lda vErr
+        bne @fail
+        lda vRep + VR_WHAT
+        beq @ok
+        jmp VBad
+@fail:  jsr Title
+        lda #1
+        jsr Line
+        ldx #3                  ; the error's words (the last: any other)
+        lda vErr
+:       cmp ErrOf,x
         beq :+
-        lda #>1000
-:       sta r2H
-        lda #FE_READ
-        ldy handle
-        jsr FileEngine
-        txa
-        rts
-
-; Unpress: the mouse bit of pressFlag cleared (safe against the IRQ).
-Unpress:
-        php
-        sei
-        lda pressFlag
-        and #$FF - MOUSE_BIT
-        sta pressFlag
-        plp
-        rts
-
-; Put: A into about at Y; Y on.
-Put:    sta about,y
-        iny
-        rts
-
-; PutStr: the zero-ended text at A/X into about at Y; Y on.
-PutStr: sta r0L
-        stx r0H
-        sty tmpY2
-        ldy #0
-@c:     lda (r0),y
-        beq @end
-        sty tmpX
-        ldy tmpY2
-        sta about,y
-        inc tmpY2
-        ldy tmpX
-        iny
-        bne @c
-@end:   ldy tmpY2
-        rts
-
-; Put2: A (0-99) with two digits; PutNum8: A; PutNum: A/X in decimal.
-Put2:   cmp #10
-        bcs PutNum8
+        dex
+        bne :-
+:       lda ErrLo,x
         pha
-        lda #'0'
-        jsr Put
+        lda ErrHi,x
+        tax
         pla
-PutNum8:
+        jsr VCat
+        jmp Show
+@ok:    jsr Title
+        lda #1                  ; "3 files, 107 blocks in use"
+        jsr Line
+        ldx #VR_FILES
+        lda #<TFile
+        ldy #>TFile
+        jsr Count
+        lda #<TCOMMA
+        ldx #>TCOMMA
+        jsr VCat
+        ldx #VR_BLOCKS
+        jsr Blocks
+        lda #<TINUSE
+        ldx #>TINUSE
+        jsr VCat
+        lda #2
+        jsr Line
+        lda #<TANEW
+        ldx #>TANEW
+        jsr VCat
+        lda #3                  ; "1 block freed, 0 taken"
+        jsr Line
+        ldx #VR_FREED
+        jsr Blocks
+        lda #<TFREED
+        ldx #>TFREED
+        jsr VCat
+        ldx #VR_ALLOC
+        jsr Word
+        lda #<TTAKEN
+        ldx #>TTAKEN
+        jsr VCat
+        jsr Show
+        jmp Refresh
+
+; VBad: an error's report (the disk left as it was).
+VBad:   cmp #VE_OPEN
+        bne :+
+        jsr Title
+        lda #1
+        jsr Line
+        lda #<TOPEN
+        ldx #>TOPEN
+        jsr VCat
+        jmp @left
+:       lda vRep + VR_NAME      ; line 1: the file's name in bold, else the title
+        bne :+
+        jsr Title
+        jmp @what
+:       lda #0
+        jsr Line
+        lda #BOLDON
+        jsr VCh
+        lda #<(vRep + VR_NAME)
+        ldx #>(vRep + VR_NAME)
+        jsr VCat
+@what:  lda #1                  ; line 2: the part
+        jsr Line
+        ldx vRep + VR_WHAT
+        lda WhatLo-2,x
+        pha
+        lda WhatHi-2,x
+        tax
+        pla
+        jsr VCat
+        lda vRep + VR_WHAT
+        cmp #VE_DIRPAGE
+        bne :+
+        lda vRep + VR_PAGE
         ldx #0
-PutNum: jsr Digits              ; (keeps Y)
+        jsr VNum
+:       lda vRep + VR_WHAT
+        cmp #VE_RECORD
+        bne :+
+        lda vRep + VR_REC
+        ldx #0
+        jsr VNum
+:       lda #<TISBAD
+        ldx #>TISBAD
+        jsr VCat
+        lda #2                  ; line 3: what is wrong with which block
+        jsr Line
+        ldx vRep + VR_WHY
+        lda WhyLo-1,x
+        pha
+        lda WhyHi-1,x
+        tax
+        pla
+        jsr VCat
+        ldx #VR_T
+        jsr VBlock
+        ldx vRep + VR_WHY
+        lda Why2Lo-1,x
+        pha
+        lda Why2Hi-1,x
+        tax
+        pla
+        jsr VCat
+        lda #3                  ; line 4: the block before it
+        jsr Line
+        lda vRep + VR_PT
+        beq :+
+        lda #<TBEFORE
+        ldx #>TBEFORE
+        jsr VCat
+        ldx #VR_PT
+        jsr VBlock
+        jmp @left
+:       lda #<TNONE
+        ldx #>TNONE
+        jsr VCat
+@left:  lda #4                  ; line 5
+        jsr Line
+        lda #<TLEFT
+        ldx #>TLEFT
+        jsr VCat
+        ; fall through
+; Show: Info's dialog with the five lines.
+Show:   lda #<infoDlg
+        sta r0L
+        lda #>infoDlg
+        sta r0H
+        jmp Dialog
+
+; Clear5: the five lines empty. Destroys A.
+Clear5: lda #0
+        sta line1
+        sta line2
+        sta line3
+        sta line4
+        sta line5
+        rts
+
+; Title: line 1 = "validate disk" in bold.
+Title:  lda #0
+        jsr Line
+        lda #BOLDON
+        jsr VCh
+        lda #<T11
+        ldx #>T11
+        jmp VCat
+
+; Line: r14 = line A's start (0-4), vAt = 0.
+Line:   tax
+        lda LineLo,x
+        sta r14L
+        lda LineHi,x
+        sta r14H
+        lda #0
+        sta vAt
+        rts
+
+; VCh: A added to the line (and its end). VCat: the text at A/X.
+; Destroy A, X, Y.
+VCh:    ldy vAt
+        sta (r14),y
+        iny
+        sty vAt
+        lda #0
+        sta (r14),y
+        rts
+VCat:   sta r0L
+        stx r0H
+        lda #0
+        sta vI
+@ch:    ldy vI
+        lda (r0),y
+        beq @end
+        jsr VCh
+        inc vI
+        bne @ch
+@end:   rts
+
+; VNum: A/X in decimal added. Word: the report's word at X.
+VNum:   jsr Digits
         ldx #0
 @c:     lda digits,x
         beq @end
-        jsr Put
+        stx vI
+        jsr VCh
+        ldx vI
         inx
         bne @c
 @end:   rts
-
-aboutDlg:
-        .byte DEF_DB_POS | 1
-        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y
-        .word NameText
-        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + ABOUT_DY
-        .word about
-        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 2 * ABOUT_DY
-        .word DevText
-        .byte DBTXTSTR, TXT_LN_X, ABOUT_Y + 4 * ABOUT_DY
-        .word ByText
-        .byte OK, DBI_X_0, DBI_Y_2
-        .byte DBUSRICON, DBI_X_2, DBI_Y_2
-        .word splashRec
-        .byte 0
-splashRec:
-        .word SplashIcon
-        .byte 0, 0, 6, 16
-        .word SplashBtn
-
-NameText:       .byte BOLDON, "GeoUltra", PLAINTEXT, 0
-DevText:        .byte "Beta 2", 0     ; (the release: "Beta 2", none at 1.0)
-ByText:         .byte "(C) 2026 Xander Mol, idreamtin8bits", 0
-SplashPath:     .byte "/e/GU Splash", 0
-
-        .include "splashicon.inc"
-
-; Digits: digits = A/X in decimal, zero-ended, no leading zeros.
-; Keeps Y.
-Digits: sta numL
-        stx numH
-        sty tmpY
-        ldy #0                  ; each power of ten
-        sty lead
-        ldx #0
-@pow:   lda #'0'
-        sta digit
-@sub:   lda numL
-        sec
-        sbc PowLo,x
+Word:   lda vRep,x
         pha
-        lda numH
-        sbc PowHi,x
-        bcc @next
-        sta numH
+        lda vRep + 1,x
+        tax
         pla
-        sta numL
-        inc digit
-        bne @sub
-@next:  pla
-        lda digit
-        cmp #'0'
-        bne @put
-        ldy lead                ; (no leading zeros; the last one stays)
-        beq @skip
-@put:   ldy lead
-        sta digits,y
-        inc lead
-@skip:  inx
-        cpx #4
-        bcc @pow
-        lda numL                ; the ones
-        ora #'0'
-        ldy lead
-        sta digits,y
-        iny
-        lda #0
-        sta digits,y
-        ldy tmpY
-        rts
-PowLo:  .byte <10000, <1000, <100, <10
-PowHi:  .byte >10000, >1000, >100, >10
+        jmp VNum
+
+; Count: the report's word at X and the noun A/Y, plural unless it is 1.
+; Blocks: the noun "block". VBlock: the report's T/S at X.
+Blocks: lda #<TBlock
+        ldy #>TBlock
+Count:  sta vNoun
+        sty vNoun+1
+        stx vI2
+        jsr Word
+        lda vNoun
+        ldx vNoun+1
+        jsr VCat
+        ldx vI2
+        lda vRep + 1,x
+        bne :+
+        lda vRep,x
+        cmp #1
+        beq @one
+:       lda #'s'
+        jmp VCh
+@one:   rts
+VBlock: stx vI2
+        lda vRep,x
+        ldx #0
+        jsr VNum
+        lda #'/'
+        jsr VCh
+        ldx vI2
+        lda vRep + 1,x
+        ldx #0
+        jmp VNum
+
+LineLo: .byte <line1, <line2, <line3, <line4, <line5
+LineHi: .byte >line1, >line2, >line3, >line4, >line5
+; the parts (VE_BORDER 2 to VE_FOLDER 8), the errors (VW_LINK 1 to
+; VW_DEEP 4) and their ends; FileEngine's errors (0: any other)
+WhatLo: .byte <W2, <W3, <W4, <W5, <W6, <W7, <W8
+WhatHi: .byte >W2, >W3, >W4, >W5, >W6, >W7, >W8
+WhyLo:  .byte <Y1, <Y2, <Y2, <Y4
+WhyHi:  .byte >Y1, >Y2, >Y2, >Y4
+Why2Lo: .byte <Z1, <Z2, <Z3, <TEND
+Why2Hi: .byte >Z1, >Z2, >Z3, >TEND
+ErrOf:  .byte 0, FE_NOT_SUPPORTED, WR_PR_ON, INSUFF_SPACE
+ErrLo:  .byte <EDISK, <ENOTGEOS, <ELOCK, <ENOREU
+ErrHi:  .byte >EDISK, >ENOTGEOS, >ELOCK, >ENOREU
+W2:     .byte "the border block", 0
+W3:     .byte "directory page ", 0
+W4:     .byte "its header block", 0
+W5:     .byte "its VLIR index", 0
+W6:     .byte "VLIR record ", 0
+W7:     .byte "the file", 0
+W8:     .byte "the folder's header", 0
+TISBAD: .byte " is bad", 0
+Y1:     .byte "a link to ", 0
+Y2:     .byte "block ", 0
+Y4:     .byte "folders too deep at ", 0
+Z1:     .byte ", outside the disk", 0
+Z2:     .byte " cannot be read", 0
+Z3:     .byte " is used twice", 0
+TEND:   .byte 0
+TBEFORE: .byte "the block before it: ", 0
+TNONE:  .byte "no block before it", 0
+TLEFT:  .byte "the disk is left as it was", 0
+TOPEN:  .byte "the disk cannot be opened", 0
+TCOMMA: .byte ", ", 0
+TINUSE: .byte " in use", 0
+TANEW:  .byte "the BAM written anew:", 0
+TFREED: .byte " freed, ", 0
+TTAKEN: .byte " taken", 0
+ENOTGEOS: .byte "only drives A to D can be checked", 0
+ELOCK:  .byte "drive E cannot be changed", 0
+ENOREU: .byte "no REU bank free for the check", 0
+EDISK:  .byte "a disk error", 0
+TFile:  .byte " file", 0
+TBlock: .byte " block", 0
+
+        .include "digits.inc"   ; (Digits: shared with about.s)
 
 ; The menu's items (sentence case, the desktop's menus' words) in
 ; CTX_* order (desktop.inc).
-TextLo: .byte <T0, <TN, <T1, <T2, <T3, <T4, <T5, <T6, <T7, <T8, <T9, <T10
-TextHi: .byte >T0, >TN, >T1, >T2, >T3, >T4, >T5, >T6, >T7, >T8, >T9, >T10
+TextLo: .byte <T0, <TN, <T1, <T2, <T3, <T4, <T5, <T6, <T7, <T8, <T9, <T10, <T11
+TextHi: .byte >T0, >TN, >T1, >T2, >T3, >T4, >T5, >T6, >T7, >T8, >T9, >T10, >T11
 T0:     .byte "open", 0
 TMount: .byte "mount", 0
 TInstall:       .byte "install as system font", 0
@@ -1010,6 +1114,7 @@ T7:     .byte "favourite", 0
 T8:     .byte "new folder", 0
 T9:     .byte "copy to other", 0
 T10:    .byte "move to other", 0
+T11:    .byte "validate disk", 0
         .assert ITEMS_N = CTX_N, error, "an item per CTX_ code"
 
 KindWord:       .byte "Kind: ", 0
@@ -1093,10 +1198,13 @@ numH:   .res 1
 lead:   .res 1
 digit:  .res 1
 digits: .res 6
-about:  .res LINE_B             ; About's version line
-tmpX2:  .res 1
-tmpY2:  .res 1
-handle: .res 1                  ; ShowSplash: the file
+vPath:  .res 3                  ; Validate: "/" and a drive's letter
+vRep:   .res VR_LEN             ; Validate: FE_VALIDATE's report
+vErr:   .res 1                  ; Validate: FileEngine's error
+vAt:    .res 1                  ; Validate: the place in the line
+vI:     .res 1
+vI2:    .res 1
+vNoun:  .res 2
 info:   .res INFO_LEN
 line1:  .res NAME_SHOWN + 3
 line2:  .res LINE_LEN

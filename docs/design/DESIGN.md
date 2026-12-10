@@ -227,7 +227,7 @@ their menus showed `{|}` and the umlaut keys gave `:;@`.
   (src/kernal/keyboard.s, ARCHITECTURE.md "Keyboard"); and the system
   font's character 128, the C= sign of Berkeley's menu shortcuts (#29).
 
-## Validate (issue #11; gush 2026-12-10, the desktop to come)
+## Validate (issue #11; done 2026-12-10)
 
 Paul B. Murdaugh, the author of Super Validate (ReRUN, March/April 1992),
 agreed on 2026-12-10 that GeoUltra's Validate follows his program's
@@ -280,9 +280,22 @@ it. Test tests/engine/validate.py (`make test-engine`, VICE, 21
 checks): a D64, a DNP with a folder, gush's D81 and a D71; the BAM wrong
 both ways; five kinds of damage, each report and the BAM left as it
 was. Found on the way: OvReport tested Y's zero for "no error" (sta keeps
-the flags), and the border block's test looked at its sector. The
-desktop's entry (the disk menu, a mounted image's context menu) waits
-for room in the desktop's core (3 bytes free).
+the flags), and the border block's test looked at its sector.
+
+**The desktop (the user, 2026-12-10: "in menu and context menu"):**
+geos > GeoUltra > validate disk (the file menu is full: a 14th item
+would run off the screen) and the context menu's 13th item, validate
+disk; both call `Validate` (ctxmenu.s, overlay 7): the drive under the
+cursor when it is an entry of "/", else the drive of the folder shown,
+checked with the hourglass, the report in Info's dialog (five lines:
+the title or the file's name, the part, the error and its block, the
+block before it, "the disk is left as it was"; or the files, blocks
+and what the BAM freed and took), the list read again after a BAM was
+written. Room: Follow (list.s, 80 bytes) moved into overlay 8, its only
+caller, which leaves the core 64 bytes free with the new items (3
+before); overlay 7 got its room by moving About (GeoUltra info)
+into overlay 3 beside the version note (about.s; Digits shared through
+digits.inc). Test tests/desktop/d52.py (VICE).
 
 ## Still open
 
