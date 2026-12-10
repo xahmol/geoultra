@@ -194,7 +194,7 @@ def g64_to_d64(data):
             continue
         n = data[off] | data[off + 1] << 8
         raw = data[off + 2:off + 2 + n]
-        bits = "".join("{:08b}".format(b) for b in raw + raw[:40])   # (wraps round)
+        bits = "".join("{:08b}".format(b) for b in raw + raw)   # (a sector may wrap round)
         found = {}
         i = 0
         while True:
@@ -211,8 +211,13 @@ def g64_to_d64(data):
                     continue
                 while j < len(bits) and bits[j] == "1":
                     j += 1
-                blk = decode(bits, j, 260)
-                if blk and blk[0] == 0x07 and tt == t and s < spt(t) and s not in found:
+                # the data block: its mark ($07; some originals' protection
+                # uses another, $09 on GEOS 2.5's tracks 2-5: any but a
+                # header's, as c1541 reads it), 256 bytes, the checksum
+                # (the two bytes after it are often not GCR) (#36)
+                blk = decode(bits, j, 258)
+                if (blk and blk[0] != 0x08 and tt == t and s < spt(t) and s not in found
+                        and xor(blk[1:257]) == blk[257]):
                     found[s] = bytes(blk[1:257])
                 i = j
         start = sum(spt(x) for x in range(1, t))
@@ -222,6 +227,13 @@ def g64_to_d64(data):
             else:
                 missing += 1
     return bytes(d64), missing
+
+
+def xor(data):
+    x = 0
+    for b in data:
+        x ^= b
+    return x
 
 
 def decode(bits, i, nbytes):
