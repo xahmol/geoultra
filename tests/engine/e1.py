@@ -12,6 +12,7 @@ DOS reads the image back. No private files are written.
 Usage: tests/engine/e1.py
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +99,9 @@ def main():
                                           fe(FE_DF, s0="/b/SUB1")[2][1]), (0, (FILE_NOT_FOUND,), 276))
         check("FE_DELETE / refused", fe(FE_DELETE, s0="/")[0], BAD_PATH)
         check("FE_MOUNT without a UCI (VICE): no device", fe(17, s0="/c", s1="/usb0/x.d64")[0], 13)
-        check("a function number past the end", fe(40)[0], NOT_SUPPORTED)
+        count = int(re.search(r"^FE_COUNT\s*=\s*(\d+)", open(os.path.join(ROOT, "src", "inc", "engine.inc")).read(),
+                              re.M).group(1))           # (engine.inc's, not a fixed number)
+        check("a function number past the end", fe(count)[0], NOT_SUPPORTED)
         v.mem_set(0x0340, bytes([0x60]))
     finally:
         after = e.stop()
