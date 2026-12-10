@@ -44,6 +44,19 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+**Upgrades and SETTINGS.INI (2026-12-10, Ultimate 64-II, firmware
+3.15a; #23, #24, #41):** `make test-upgrade-u64`. s12u64.py: GeoUltra
+started from the .crt with fourteen SETTINGS.INI files (Beta 1's and
+Beta 2's layout, unknown keys and sections with a newer format number,
+wrong values, LF-only, CR-only, missing, empty, long lines (three
+kinds), garbage, larger than the desktop reads): desktop, interrupt,
+pointer, keys, gush and Settings each time; unknown lines kept, version=
+and format=1 written (a newer format number kept); 110 of 110. It found
+#41 (a line of 256 characters or more hung the start; fixed). d55u64.py:
+Beta 2's release cartridge hibernated, then this build on the same
+files: HIBERNAT.OLD, the drives, SETTINGS.INI kept, MOUNTS.INI with its
+format number; all passed.
+
 **Reported by users after Beta 1 (2026-11-27, Facebook):** a stock C64
 (breadbin) with an Ultimate II+L runs GeoUltra at 1 MHz: the user's
 original GEOS applications work once the serial is set, desk accessories

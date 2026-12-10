@@ -27,7 +27,7 @@
         .import text
 dropPath = text + 1024           ; a drop's target folder (listin.s; text's
                                 ; start is Paste's "full"; 256 bytes)
-        .export openReq, verNew, oldVer, SSys, KVersion, VerText
+        .export openReq, verNew, oldVer, SSys, KVersion, VerText, SGeo, KFormat
         .import TaskOrMount
         .import Root, Home, Top, ListEnd, Up, Fonts
         .import Eject, HasImage, EjectIcon, IconUp
@@ -1587,6 +1587,8 @@ itemEject:      .byte 0
 ; overlay 4's room; issue #24).
 SSys:           .byte "system", 0
 KVersion:       .byte "version", 0
+SGeo:           .byte "geoultra", 0 ; (inifile.s VerCheck: [geoultra]
+KFormat:        .byte "format", 0   ; format=, issue #24)
 VerText:        .byte VERSION_TEXT, 0
 verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
                                 ; (DATA: 0 at each start; BSS is not cleared)

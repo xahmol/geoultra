@@ -53,7 +53,7 @@ DEPLOYDIR ?= /SD/geoultra/
 # kernal64.bin that make took as up to date; 2026-12-02).
 .DELETE_ON_ERROR:
 
-.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
+.PHONY: doctoc all docs samples release test-samples test-keys regression xref checkcfg vice vice-shot deploy conformance conformance81 test-settings test-bypass test-native test-tobasic test-d71 test-folders test-filedialog test-sysfont test-fonts test-print fonts test-desktop81 test-desktop test-desktop-u64 test-upgrade-u64 test-part81 test-engine test-engine-u64 test-gush test-gush-u64 smoke smoke-vice smoke-u64 smoke-u64-d64 smoke-u64-restore \
         check-deploy clean
 GEOS_ORACLE ?= $(GEOS_DEV)/GEOS64-v2.0-unkeyed.d64
 
@@ -839,6 +839,13 @@ test-desktop-u64: check-deploy all
 	$(PYTHON) tests/apps/themeu64.py build/geoultra64.crt
 	$(PYTHON) tests/spool/spu64.py build/geoultra64.crt
 	$(PYTHON) tests/settings/s3cu64.py build/geoultra64.crt
+
+# Upgrades (issues #23, #24; before every Beta and release): SETTINGS.INI
+# files a stick could hold, then a round trip from the previous release's
+# cartridge (BETA_CRT in .env: its geoultra64.crt from the GitHub release).
+test-upgrade-u64: check-deploy all
+	$(PYTHON) tests/settings/s12u64.py build/geoultra64.crt
+	$(PYTHON) tests/desktop/d55u64.py build/geoultra64.crt $(BETA_CRT)
 
 # Writing to a 1571 drive, on a D71 the test formats itself.
 test-d71: all

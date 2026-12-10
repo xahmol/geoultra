@@ -116,6 +116,12 @@ the German page. For the user, as only a person can judge them:
     copy it to another drive (clipboard and drag), open it (Photo
     Manager), rename and delete it, its info; in gush `cp`, `cat`,
     completion (`\/`); a copy onto the USB stick and back.
+24. **Upgrade from Beta 2** (#23, #24): your own GEOULTRA folder (a
+    backup first), Beta 2 hibernated, then only the .crt and .cfg
+    replaced: "GeoUltra was updated", the old session noted, your
+    settings, theme, favourites and mounts as before; SETTINGS.INI has
+    `[geoultra] format=1`. `make test-upgrade-u64` ran the automated
+    part.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

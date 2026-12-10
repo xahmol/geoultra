@@ -19,6 +19,7 @@
         .import wantTheme, wantView, wantToolbar, curName, clockMode, viewMode, tbMode
         .importzp sp
         .import entryName, Error, verNew, oldVer, SSys, KVersion, VerText
+        .import SGeo, KFormat
         .export Ov_LoadAll, Ov_Save, Ov_ThemeSave, Ov_ViewSave, Ov_ClockSave, Ov_ToolbarSave
         .export Ov_PanesSave, Ov_PanesKeep, Ov_SortSave, Ov_UsePrinter
 Ov_LoadAll = LoadAll            ; (the stubs in ovl.s, overlay 4)
@@ -235,20 +236,21 @@ Files:  lda #<iniPath
         sta r0L
         lda NameHi,y
         sta r0H
-        lda TmpLo,y
-        sta r1L
-        lda TmpHi,y
-        sta r1H
         ldy #0
 @ch:    lda (r0),y
         sta iniPath,x
-        lda (r1),y
         sta tmpPath,x
-        beq @end
+        beq @tmp
         inx
         iny
         bne @ch
-@end:   clc
+@tmp:   lda #'T'                ; the temporary file: the same name with
+        sta tmpPath-3,x         ; ".TMP" (SETTINGS.TMP, RECENT.TMP)
+        lda #'M'
+        sta tmpPath-2,x
+        lda #'P'
+        sta tmpPath-1,x
+        clc
         rts
 
 ; ReadText: the file at iniPath into text (not there: empty), textLen
@@ -971,8 +973,9 @@ KeyVal: jsr KeyRegs
 ; against this build's (VERSION_TEXT). Another one: it goes to oldVer
 ; and verNew is set (note.s StartNote says "GeoUltra was updated");
 ; none (before 0.9.2, or a file made since): written without a note,
-; as an upgrade cannot be told from a new file. Issue #24, the user's
-; decisions of 2026-12-05. Destroys A, X, Y, r0-r7.
+; as an upgrade cannot be told from a new file. Either way [geoultra]
+; format=1 goes in with it (the file's format number). Issue #24, the
+; user's decisions of 2026-12-05. Destroys A, X, Y, r0-r7.
 VerCheck:
         ldx #KEY_VERSION
         jsr KeyVal              ; (C clear: r0 = its value)
@@ -999,7 +1002,23 @@ VerCheck:
         sta oldVer,y
         lda #$80
         sta verNew
-@set:   lda #<VerText
+@set:   lda #<SGeo              ; [geoultra] format=1 with it: the file's
+        sta r0L                 ; format number (issue #24; a full text:
+        lda #>SGeo              ; left, the version still written)
+        sta r0H
+        lda #<KFormat
+        sta r1L
+        lda #>KFormat
+        sta r1H
+        jsr IniFind             ; (one there: kept, also a newer one's)
+        bcc :+
+        lda #<PanesWords        ; ("1")
+        sta r2L
+        lda #>PanesWords
+        sta r2H
+        jsr IniSet
+:
+        lda #<VerText
         sta valPtr
         lda #>VerText
         sta valPtr+1
@@ -1075,12 +1094,8 @@ sortVal:        .res 6          ; SortSave: "-" and the word
 
 NameLo:         .byte <IniName, <RecName, <IniName
 NameHi:         .byte >IniName, >RecName, >IniName
-TmpLo:          .byte <IniTmp, <RecTmp, <IniTmp
-TmpHi:          .byte >IniTmp, >RecTmp, >IniTmp
 IniName:        .byte "SETTINGS.INI", 0
-IniTmp:         .byte "SETTINGS.TMP", 0
 RecName:        .byte "RECENT.INI", 0
-RecTmp:         .byte "RECENT.TMP", 0
 CrLf:           .byte CR, 10, 0
 
 ; Scratch while the overlay runs (LoadAll, Save: one call each).

@@ -177,6 +177,20 @@ Aim: people move to a newer version effortlessly; the user, 2026-12-05:
 - **Test before each release:** an upgrade from the previous release's
   home folder (on a test copy) to the new build, on the U64.
 - First: reproduce #23 (Beta 1, then Beta 2 on the same home folder).
+- **SETTINGS.INI first (the user, 2026-12-10):** next to HIBERNAT.BIN
+  the file an upgrade can trip over (four writers, six readers). Done
+  2026-12-10: the format numbers as far as useful now: SETTINGS.INI
+  (Settings when it saves; the desktop when it finds another version;
+  "back to defaults" keeps `[geoultra]`), MOUNTS.INI (module 70), theme
+  files (`[theme] format=1`), HIBERNAT.BIN (the release at header + 13);
+  a format number already there is never lowered (a newer version's
+  file stays as it is). RECENT.INI and FONTS.DNP stay without one until
+  a format changes (no number: format 0). `make test-upgrade-u64`:
+  s12u64.py starts GeoUltra with ten SETTINGS.INI files a stick could
+  hold (Beta 1's and Beta 2's layout, unknown keys and sections, wrong
+  values, LF-only and CR-only, empty, long lines, garbage, too large);
+  d55u64.py runs the previous release's cartridge (`BETA_CRT`),
+  hibernates, then this build on the same files.
 
 ## Localisation (the user's decisions, 2026-12-09)
 

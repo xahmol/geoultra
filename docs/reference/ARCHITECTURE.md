@@ -384,7 +384,7 @@ applications call `$9030-$904D` directly.
   | Address | Use |
   |---|---|
   | `$0100-$03FF` | mount table, image paths (`$0200`), home path (`$0300`) |
-  | `$0400-$040C` | hibernation header (signature, build ID; the parts: the current task, task slots, legacy banks, the print queue's extra banks and the first of them) |
+  | `$0400-$040F` | hibernation header (signature, build ID; the parts: the current task, task slots, legacy banks, the print queue's extra banks and the first of them; at + 13 the release: major, minor, patch, issue #24) |
   | `$0500-$0532` | hibernation: VIC and CIA 2 registers |
   | `$1000` | the jump table's copy (`RepairJumpTab`) |
   | `$1800` | `curDirHead` kept meanwhile (drive E) |
