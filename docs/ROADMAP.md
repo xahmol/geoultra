@@ -57,6 +57,7 @@ each one stands.
 - `ifconfig` in gush lists every network interface the Ultimate has (net0, net1, ...: wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), with "link down" or "disabled" where it has no address ([#6](https://github.com/xahmol/geoultra/issues/6))
 - `gufetch` in gush: the system at a glance (version, machine, speed, REU, drives, tasks, print queue, theme, network, date and time), `gufetch -s` for scripts
 - Names with "/" in them (allowed by GEOS, such as a Photo Album named MONTH/YEAR) are copied, opened, renamed and deleted like any other, on the desktop and in gush (typed there as `\/`) ([#26](https://github.com/xahmol/geoultra/issues/26))
+- German GEOS programs: Settings > System > Programs: German gives the German keyboard and the system font with ä ö ü ß Ä Ö Ü §, as German GEOS has them; German geoWrite and the German DeskPack Calendar show their umlauts ([#32](https://github.com/xahmol/geoultra/issues/32))
 
 ## In progress
 
@@ -75,7 +76,6 @@ can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself ([#22](https://github.com/xahmol/geoultra/issues/22))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
-- German GEOS programs: a setting for the character set of programs (English or German), with the system font's umlauts and the German keyboard, as German GEOS has them ([#32](https://github.com/xahmol/geoultra/issues/32))
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
 
 After 1.0:
@@ -101,7 +101,6 @@ After 1.0:
 
 ## Known limitations
 
-- German GEOS programs: with Settings > System > Programs: German, the test builds have the German keyboard and the system font with ä ö ü ß Ä Ö Ü §; German documents print with their umlauts in GU PostScript with the GE fonts (GU Serif GE, GU Sans GE, GU Mono GE, on the German samples disk); tested in VICE with real German programs: German geoWrite 2.1 shows "auswählen" and takes ä ö ü ß Ä Ö Ü § in a document, the German DeskPack's Calendar shows "März 2027" (both wrong in Beta 2); the hand test on the Ultimate follows ([#32](https://github.com/xahmol/geoultra/issues/32)).
 - GEOS 2.0's own deskTop does not list drive E's desk accessories in its geos menu; GeoUltra's desktop and applications such as geoWrite do.
 - After the year-2000 correction a program adds 2000 to every two-digit year, so an old file's date from 1988 shows as 2088 (as with Werner Weicht's patches). It can be switched off with `y2k=off` in the `[system]` section of SETTINGS.INI.
 - With JiffyDOS as the Ultimate's kernal ROM, a BASIC program started from GeoUltra may need RUN typed by hand.
