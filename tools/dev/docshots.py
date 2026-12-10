@@ -29,6 +29,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tests", "engine"))
+sys.path.insert(0, os.path.join(ROOT, "tests", "settings"))
+from pages import goto  # noqa: E402  (Settings' groups and tabs)
 import localcfg  # noqa: E402
 from feu64 import U64  # noqa: E402
 sys.path.insert(0, os.path.join(localcfg.GEOUTOOLS, "tests", "e2e"))
@@ -50,7 +52,7 @@ KEY_DOWN, KEY_HOME, CR = 17, 18, 13
 DLG_X, DLG_Y = 64, 32           # DEF_DB_POS's top left
 VIEW_LIST, VIEW_ICONS = 0, 1
 SIDE_TOP, SIDE_ROW = 16, 16     # Settings' side list (src/settings/settings.inc)
-PAGE_THEME, PAGE_PRINTING, PAGE_SERIALS = 0, 8, 9
+PAGE_THEME, PAGE_PRINTING, PAGE_SERIALS, PAGE_COMPAT = 0, 8, 9, 10
 INI = (b"[desktop]\r\ntheme=GeoUltra\r\nview=list\r\n\r\n"
        b"[favourites]\r\n/usb0/geoultra/demo\r\n")
 RECENT = b"[recent]\r\n/a/Brochure\r\n/a/Quick start\r\n"
@@ -94,6 +96,7 @@ def main():
     ult = Ultimate(u.ip)
     k = labels(os.path.join(ROOT, "build", "desktop", "desktop.lbl"))
     kern = labels(os.path.join(ROOT, "build", "kernal64.lbl"))
+    sl = labels(os.path.join(ROOT, "build", "settings", "settings.lbl"))
     os.makedirs(OUT, exist_ok=True)
 
     def ftp():
@@ -229,7 +232,8 @@ def main():
                 press(sub[0], 14 + sub[1] * 14 + 7, 2)
             shot("menu-" + name, crop=(0, 0, right + 24, 14 + items * 14 + 16))
             press(250, 190, 2)                          # (closed)
-        menu("geos", 12, 191, 8, sub=(30, 0))           # geos > GeoUltra
+        menu("geos", 12, 191, 9, sub=(30, 0))           # geos > GeoUltra (9 since
+                                                        # validate disk, 2026-12-10)
         menu("file", 38, 163, 13)
         menu("view", 66, 129, 6)
         menu("view-view", 66, 200, 6, sub=(80, 1))
@@ -256,12 +260,15 @@ def main():
         # --- Settings
         call(k["Settings"], 0, s=10)
         shot("settings-desktop", pointer=(300, 190))
-        press(20, SIDE_TOP + PAGE_THEME * SIDE_ROW + 7, 5)
+        sread = lambda a: u.read(a, 1)[0]               # (groups and tabs since
+        goto(lambda x, y, t: press(x, y, t), sread, sl, PAGE_THEME, t=5)   # 2026-12-10)
         shot("settings-theme", pointer=(300, 190))
-        press(20, SIDE_TOP + PAGE_PRINTING * SIDE_ROW + 7, 5)
+        goto(lambda x, y, t: press(x, y, t), sread, sl, PAGE_PRINTING, t=5)
         shot("settings-printing", pointer=(300, 190))
-        press(20, SIDE_TOP + PAGE_SERIALS * SIDE_ROW + 7, 5)
+        goto(lambda x, y, t: press(x, y, t), sread, sl, PAGE_SERIALS, t=5)
         shot("settings-serials", pointer=(300, 190))
+        goto(lambda x, y, t: press(x, y, t), sread, sl, PAGE_COMPAT, t=5)
+        shot("settings-compatibility", pointer=(300, 190))
         press(190, 186, 14)                             # OK: back to the desktop
         # --- the task list
         u.write(kern["taskReq"], b"\x80")

@@ -1105,6 +1105,10 @@ Serials page yourself.
 
 ## The bypass
 
+![The Compatibility page: year 2000, backup copy and the bypass.](../images/settings-compatibility.png)
+
+*The Compatibility page: year 2000, backup copy and the bypass.*
+
 Settings' Compatibility page (in the Programs group, beside Serials)
 has a **Bypass** switch, off by default. Switched
 on, GeoUltra answers each application with the serial it stored, and
