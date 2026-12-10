@@ -395,9 +395,9 @@ def run(crt):
     ftp.delete("/USB0/GEOULTRA/test/gush/wc.cvt")
     ftp.quit()
     g.run("ifconfig", settle=6)                     # (the network, #6:
-    out = [r.strip() for r in g.lines()]            # every interface)
-    at = max([n for n, r in enumerate(out) if r == "net0"], default=None)
-    rows = out[at:-1] if at is not None else []     # (the prompt last)
+    shown = [r.strip() for r in g.lines()]          # every interface)
+    at = max([n for n, r in enumerate(shown) if r == "net0"], default=None)
+    rows = shown[at:-1] if at is not None else []   # (the prompt last)
     print("ifconfig:", rows)
     at = 0 if rows else -1
     check("ifconfig: net0 first, with the U64's own address", (at, rows[at + 1] if at >= 0 else None),
