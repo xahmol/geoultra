@@ -58,9 +58,10 @@ OvDelete:
         jmp Drop                ; (its long name's record)
 @end:   rts
 
-; FE_RENAME, FE_SETLONG: r0 = a file or folder, r1 = its new name (no
-; "/", 1 to FE_LONG_MAX characters; a long one gets a short name made
-; for it, module 54; another file of that name: FILE_EXISTS).
+; FE_RENAME, FE_SETLONG: r0 = a file or folder, r1 = its new name (1 to
+; FE_LONG_MAX characters, "/" allowed as GEOS allows it: issue #26; a
+; long one gets a short name made for it, module 54; another file of
+; that name: FILE_EXISTS).
 OvRename:
         jsr Target
         bcs @end
@@ -72,8 +73,6 @@ OvRename:
 @ch:    lda (r1),y
         sta feTmp,y
         beq @got
-        cmp #'/'
-        beq @bad
         iny
         cpy #FE_LONG_MAX + 1
         bne @ch

@@ -263,7 +263,7 @@ Lines:  jsr OvlCall             ; (module 70: the text written)
         .byte 70, 0
 
 ; OvIni: MOUNTS.INI in the home folder written anew from the mounted
-; drives: "[drives]", then "A=path" per drive (",tracks=N" for a native
+; drives: "[geoultra]" and "format=1" (issue #24), "[drives]", then "A=path" per drive (",tracks=N" for a native
 ; drive of another size than its file). Only the [drives] section is
 ; written: other lines in the file are lost. Written as MOUNTS.TMP
 ; first, which then takes MOUNTS.INI's place, so a failed write leaves
@@ -788,7 +788,10 @@ Exec:   jsr UNoData
         rts
 
 
-Head:           .byte "[drives]", 13, 10
+Head:           .byte "[geoultra]", 13, 10, "format=1", 13, 10
+                .byte "[drives]", 13, 10 ; (the format number: issue #24,
+                                ; DESIGN.md "Upgrades"; the boot reads
+                                ; [drives] only)
 HeadLen         = * - Head
 Tracks:         .byte ",tracks=", 0
 NoLong:         .byte ",longnames=off", 0

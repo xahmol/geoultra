@@ -1161,7 +1161,9 @@ LColour:                        ; (offsets from tMenu: 11 the border ...)
 RowsVal:        .byte 9, 8
         .include "themedef.inc"  ; (the format's tables, shared with GeoUltra
                                 ; Settings' theme editor)
-HeadText:       .byte "[theme]", CR, 10, "name=", 0
+HeadText:       .byte "[theme]", CR, 10, "format=1", CR, 10, "name=", 0
+                                ; (the format number: issue #24; readers
+                                ; leave unknown lines)
 OnText:         .byte " on ", 0
 ThemesDir:      .byte "THEMES", 0
 Slash:          .byte "/", 0

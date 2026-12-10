@@ -111,6 +111,17 @@ the German page. For the user, as only a person can judge them:
 22. **gufetch** in gush: the logo and the lines on the U64 (machine
     "Ultimate 64-II", the speed of your turbo step, your images on a-d,
     the theme you chose, the address); `gufetch -s > /b/x.txt` and `cat`.
+23. **Names with "/"** (#26): Bruce's Photo Album MONTH/YEAR (or any
+    file renamed to contain "/" in GEOS 2.0's deskTop): on the desktop
+    copy it to another drive (clipboard and drag), open it (Photo
+    Manager), rename and delete it, its info; in gush `cp`, `cat`,
+    completion (`\/`); a copy onto the USB stick and back.
+24. **Upgrade from Beta 2** (#23, #24): your own GEOULTRA folder (a
+    backup first), Beta 2 hibernated, then only the .crt and .cfg
+    replaced: "GeoUltra was updated", the old session noted, your
+    settings, theme, favourites and mounts as before; SETTINGS.INI has
+    `[geoultra] format=1`. `make test-upgrade-u64` ran the automated
+    part.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

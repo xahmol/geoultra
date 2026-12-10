@@ -27,7 +27,7 @@
         .import text
 dropPath = text + 1024           ; a drop's target folder (listin.s; text's
                                 ; start is Paste's "full"; 256 bytes)
-        .export openReq, verNew, oldVer, SSys, KVersion, VerText
+        .export openReq, verNew, oldVer, SSys, KVersion, VerText, SGeo, KFormat
         .import TaskOrMount
         .import Root, Home, Top, ListEnd, Up, Fonts
         .import Eject, HasImage, EjectIcon, IconUp
@@ -1587,6 +1587,8 @@ itemEject:      .byte 0
 ; overlay 4's room; issue #24).
 SSys:           .byte "system", 0
 KVersion:       .byte "version", 0
+SGeo:           .byte "geoultra", 0 ; (inifile.s VerCheck: [geoultra]
+KFormat:        .byte "format", 0   ; format=, issue #24)
 VerText:        .byte VERSION_TEXT, 0
 verNew:         .byte 0         ; inifile.s VerCheck: $80 GeoUltra updated
                                 ; (DATA: 0 at each start; BSS is not cleared)
@@ -1604,7 +1606,7 @@ themeItems:     .res THEMES_MAX * THEME_ITEM
         .segment "OV9"
         .export Ov_GeosMenu, Ov_ThemeMenu, Ov_MHibernate, Ov_MReboot, Ov_MFresh, Ov_MBasic
         .export Ov_RunPrg
-        .import shortName, InImage, entryInfo, entryName
+        .import shortName, InImage, entryInfo, entryName, EntryR0
 
 ; Ov_GeosMenu (overlay 9: the core is full): "GeoUltra" and the desk accessories (FindFTypes; drive
 ; E's added by the kernal) into geosMenu. r0 = it.
@@ -1787,10 +1789,7 @@ Ov_RunPrg:
         ldx #>PrgDlg
         jsr SysAsk
         bne @end
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (#26: a "/" in the name)
         lda #<shortName
         sta r1L
         lda #>shortName

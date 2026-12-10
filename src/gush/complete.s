@@ -281,13 +281,16 @@ Add:    lda #0
         bcs @tail
         lda common,y
         sty at
-        cmp #' '                ; (a space: "\" before it)
-        bne :+
-        lda #'\'
+        cmp #' '                ; (a space or a "/" of the name, #26:
+        beq :+                  ; "\" before it)
+        cmp #'/'
+        bne @plain
+:       lda #'\'
         jsr Put
         bcs @full
-        lda #' '
-:       jsr Put
+        ldy at
+        lda common,y
+@plain: jsr Put
         bcs @full
         ldy at
         iny

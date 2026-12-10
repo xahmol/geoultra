@@ -14,6 +14,7 @@
         .include "desktop.inc"
 
         .import MenuNeutral, Recover, Dialog, FileEngine, entryInfo, entryName
+        .import EntryR0
         .import cur, count, Fetch, IsDotDot, IsImage, path
         .import RunE, appName, docShort, docDrive, Busy, Idle, Refresh
         .export Ov_Popup, Ov_Info, Ov_MakePS, Ov_Validate
@@ -245,10 +246,7 @@ IsPrinter:
 ; folder) is a geoWrite 2.x document: its header's class "Write Image
 ; V2" (FE_STAT reads the header into fileHeader).
 IsWrite:
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (a "/" in the name: #26)
         lda #<statBuf
         sta r1L
         lda #>statBuf
@@ -281,10 +279,7 @@ Ov_MakePS:
         jsr IsWrite
         bcc :+
         rts
-:       lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+:       jsr EntryR0             ; (a "/" in the name: #26)
         lda #<docShort
         sta r1L
         lda #>docShort
@@ -459,10 +454,7 @@ Info:   lda count
         sta line1 + 1,x
         lda #0
         sta line1 + 2,x
-        lda #<entryName         ; FE_STAT by its name in the current folder
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (a "/" in the name: #26)
         lda #<info
         sta r1L
         lda #>info
@@ -1071,7 +1063,9 @@ TISBAD: .byte " is bad", 0
 Y1:     .byte "a link to ", 0
 Y2:     .byte "block ", 0
 Y4:     .byte "folders too deep at ", 0
-Z1:     .byte ", outside the disk", 0
+Z1:     .byte ", off the disk", 0     ; (the longest line: "a link to
+                                ; 255/255, off the disk", 31 characters
+                                ; fit the box)
 Z2:     .byte " cannot be read", 0
 Z3:     .byte " is used twice", 0
 TEND:   .byte 0
@@ -1084,7 +1078,7 @@ TINUSE: .byte " in use", 0
 TANEW:  .byte "the BAM written anew:", 0
 TFREED: .byte " freed, ", 0
 TTAKEN: .byte " taken", 0
-ENOTGEOS: .byte "only drives A to D can be checked", 0
+ENOTGEOS: .byte "only drives A-D can be checked", 0
 ELOCK:  .byte "drive E cannot be changed", 0
 ENOREU: .byte "no REU bank free for the check", 0
 EDISK:  .byte "a disk error", 0

@@ -16,6 +16,7 @@
 
         .import PalBack, ThemeBorder
         .import FileEngine, ListRead, ListDraw, Fetch, entryInfo, entryName
+        .import EntryR0
         .import cur, count, path, Redraw, RecentAdd, Mount, Leave, SideArrows
         .export Open, Up, Drive, Into, Document, Back
         .import HistAdd, IsImage, Error, UsePrinter, PrnUlt, AppFind, AppGo, OpenHere, Fonts
@@ -51,10 +52,7 @@ Open:   lda count               ; (an empty folder: nothing)
         bne @geos               ; (the user, 2026-11-13; the engine's
         jsr IsImage             ; engineimg.s); another file: Mount says
         bcs @mount              ; it is not opened here
-        lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; (a "/" in the name: #26)
         lda #FE_CD
         jsr FileEngine
         txa
@@ -83,8 +81,7 @@ Open:   lda count               ; (an empty folder: nothing)
         jmp PrnUlt              ; (prnult.s)
 :       jmp Document            ; (any other GEOS file: a document)
 @end:   rts
-@enter: lda #<entryName
-        ldx #>entryName
+@enter: jsr EntryR0             ; (A/X; a "/" in the name: #26)
 Into:   sta r0L                 ; FE_CD (A/X), then the list read again
         stx r0H
         lda #FE_CD
@@ -155,10 +152,8 @@ Program:
         sta r6H
         jmp Start
 @select:
-        lda #<entryName         ; its drive and folder current, its
-        sta r0L                 ; short name to shortName
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; its drive and folder current, its
+                                ; short name to shortName (#26: a "/")
         lda #<shortName
         sta r1L
         lda #>shortName
@@ -200,10 +195,8 @@ InImage:
 ; read for this behaviour only). Nothing when none is found. The document
 ; goes to the top of the recent ones (side.s) first.
 Document:
-        lda #<entryName         ; its header: the parent's name
-        sta r0L
-        lda #>entryName
-        sta r0H
+        jsr EntryR0             ; its header: the parent's name (#26:
+                                ; a "/" in it)
         lda #<statInfo
         sta r1L
         lda #>statInfo
@@ -242,10 +235,7 @@ Document:
 
 ; Select: entryName's drive and folder current, its short name in
 ; docShort (FE_SELECT). X = its error.
-Select: lda #<entryName
-        sta r0L
-        lda #>entryName
-        sta r0H
+Select: jsr EntryR0             ; (#26: a "/" in the name)
         lda #<docShort
         sta r1L
         lda #>docShort

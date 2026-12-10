@@ -9,7 +9,7 @@
 FULL_DIRECTORY  = 4             ; (GEOS: no free directory entry)
 FE_BAD_PATH     = $49           ; (engine.inc: a path or name too long)
 
-        .import entryName, Dialog, text
+        .import entryName, Dialog, text, EscCh, EntryBack
         .export Error, Append
 
 full = text                     ; (actions.s, mount.s: the path built)
@@ -29,8 +29,9 @@ Append: lda full-1,y
 @n:     cpy #255
         bcs @cut
         lda entryName,x
+        beq @cut                ; (the end: its zero)
+        jsr EscCh               ; (a "/" of the name: NAME_SLASH, #26)
         sta full,y
-        beq @end
         iny
         inx
         bne @n
@@ -42,7 +43,8 @@ Append: lda full-1,y
 ; the common ones in words, the rest by number; ERR_PRINTER is no
 ; error but the note that entryName is the printer now (inifile.s) (the user's test
 ; 2026-11-13: "failed: error $03" for a full drive said too little).
-Error:  txa
+Error:  jsr EntryBack             ; (the name shown with its "/", #26;
+        txa                     ; X kept)
         ldx #ERRS - 1
 @find:  cmp ErrCodes,x
         beq @word

@@ -40,6 +40,8 @@ hour            = $8519         ; GEOS 2.0's time: hour, minutes, seconds
 HIB_RAM         = 19            ; task slot 0's bank (slot n: 19 + n)
 HIB_SCRATCH     = 20            ; checks at resume
 SYS_BANK        = 1
+GU_VERSION      = $C0E2         ; (info.s: major, minor; $C0F5 the patch)
+GU_PATCH        = $C0F5
 HEADER          = $0400         ; in bank 1: signature, fingerprint
 cmdBuf          = $9FB0
 TARGET_DOS      = $01
@@ -253,6 +255,18 @@ Suspend:
         lda #<HP
         ldx #>HP
         ldy #HP_LEN
+        jsr DmaGo
+        lda GU_VERSION          ; the release (major, minor, patch) at
+        sta r2L                 ; header + 13 to + 15 (issue #24: an old
+        lda GU_VERSION+1        ; session's version for a note; the
+        sta r2H                 ; build ID decides the resume)
+        lda GU_PATCH
+        sta r3L
+        lda #<(HEADER + 13)
+        sta reuAddr
+        lda #<r2
+        ldx #>r2
+        ldy #3
         jsr DmaGo
         jsr HomeCD
         bne @fail

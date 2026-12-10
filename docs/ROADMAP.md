@@ -41,7 +41,8 @@ each one stands.
 - Themes with a palette: programs and desk accessories run in the Ultimate's own palette and GEOS 2.0's black border, the theme's comes back with the desktop; a document opened by double-click with such a theme starts its program again; a switch to another task (C= + RUN/STOP or the task list) gives each task its own palette, the Ultimate's own for a program ([#19](https://github.com/xahmol/geoultra/issues/19))
 - An hourglass while the desktop reads, sorts and draws a folder, copies or mounts ([#20](https://github.com/xahmol/geoultra/issues/20))
 - GU PDF: the manual says when the PDF file is complete ([#21](https://github.com/xahmol/geoultra/issues/21))
-- Upgrading: GeoUltra notes its version and says "GeoUltra was updated" once; a session hibernated by another version is kept as HIBERNAT.OLD with a note; CTRL held at the start gives a safe start with the defaults; Settings has "defaults" ([#23](https://github.com/xahmol/geoultra/issues/23), [#24](https://github.com/xahmol/geoultra/issues/24))
+- Upgrading: GeoUltra notes its version and says "GeoUltra was updated" once; a session hibernated by another version is kept as HIBERNAT.OLD with a note; CTRL held at the start gives a safe start with the defaults; Settings has "defaults"; its files carry a format number of their own, and GeoUltra starts with any SETTINGS.INI a stick may hold (tested with ten kinds, from Beta 1's to damaged ones) ([#23](https://github.com/xahmol/geoultra/issues/23), [#24](https://github.com/xahmol/geoultra/issues/24))
+- A SETTINGS.INI line of 256 characters or more no longer stops the start ([#41](https://github.com/xahmol/geoultra/issues/41))
 - Task switching: choosing the desktop in the task popup no longer starts the program under its cursor (the key still held); the popup shows the normal arrow; a failed program start no longer gives the desktop's task that program's name
 - Copying in Text Manager or Photo Manager no longer garbles the menu bar ([#25](https://github.com/xahmol/geoultra/issues/25))
 - The C= sign in the menus of Berkeley's programs (geoWrite, geoPublish, geoCalc ...) before the shortcut letter; GeoUltra's desktop shows its own shortcuts the same way ([#29](https://github.com/xahmol/geoultra/issues/29))
@@ -55,6 +56,7 @@ each one stands.
 - Validate: a disk checked and its BAM written anew, with Super Validate's reports (by Paul B. Murdaugh, with his permission) when something is wrong; in the desktop (geos > GeoUltra > validate disk, and the context menu) and in gush (`validate /c`) ([#11](https://github.com/xahmol/geoultra/issues/11))
 - `ifconfig` in gush lists every network interface the Ultimate has (net0, net1, ...: wired and WiFi on the Ultimate 64 Elite II, WiFi on the II+L), with "link down" or "disabled" where it has no address ([#6](https://github.com/xahmol/geoultra/issues/6))
 - `gufetch` in gush: the system at a glance (version, machine, speed, REU, drives, tasks, print queue, theme, network, date and time), `gufetch -s` for scripts
+- Names with "/" in them (allowed by GEOS, such as a Photo Album named MONTH/YEAR) are copied, opened, renamed and deleted like any other, on the desktop and in gush (typed there as `\/`) ([#26](https://github.com/xahmol/geoultra/issues/26))
 
 ## In progress
 
@@ -69,7 +71,6 @@ programs ([#32](https://github.com/xahmol/geoultra/issues/32)), so testers
 can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
 
 - The Ultimate II+ and II+L on a C64: most of the work is done (the speed at 1 MHz, [#12](https://github.com/xahmol/geoultra/issues/12)); still to do: the start and the settings without the U64's turbo and palette, the cartridge and the REU as the II+ offers them, and tests on a real II+ and II+L
-- Names with "/" in them (allowed by GEOS) copied and opened like any other ([#26](https://github.com/xahmol/geoultra/issues/26))
 - Settings: room for more pages, and a Compatibility page (the year-2000 correction, the protection bypass, the backup copy)
 - Copying files with long names (more than 8.3) between two places on the Ultimate: the Ultimate's own COPY shortens them, so GeoUltra refuses such copies for now; the file engine to copy them itself ([#22](https://github.com/xahmol/geoultra/issues/22))
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device

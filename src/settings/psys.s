@@ -608,8 +608,8 @@ ToDefaults:
 @end:   rts
 
 ; KeepOnly: the text (iniBase, iniLen) without its settings, in place:
-; a line is kept before the first section, in [serials] and
-; [favourites], and in [system] only serial= and version= (its section
+; a line is kept before the first section, in [serials], [favourites]
+; and [geoultra], and in [system] only serial= and version= (its section
 ; line too); other sections go with their lines. Line ends (CR, LF) go
 ; with their line. Destroys A, X, Y, r0-r3.
 KeepOnly:
@@ -713,8 +713,11 @@ Section:
         rts
 :       ldx #SFavs - Words
         jsr InBrackets
+        beq @all
+        ldx #SGeo - Words       ; [geoultra]: the format number (#24)
+        jsr InBrackets
         bne :+
-        lda #KEEP_ALL
+@all:   lda #KEEP_ALL
         sta mode
         rts
 :       ldx #SSys - Words
@@ -758,6 +761,7 @@ mode:           .byte 0
 Words:
 SSerials:       .byte "serials", 0
 SFavs:          .byte "favourites", 0
+SGeo:           .byte "geoultra", 0
 SSys:           .byte "system", 0
 KSerial:        .byte "serial=", 0
 KVersion:       .byte "version=", 0

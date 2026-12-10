@@ -26,6 +26,7 @@
         .export RowY, RowBox, ry
         .export entryInfo, entryName, cur, top, sel, IsSelected, Fetch
         .export Modifiers, mods, IsDotDot, row, RowEntry, path
+        .export EntryR0, EntryBack, EscCh
         .import lettersDue
         .import IconsForget, DrawCell, CellAt, step, tbMode, stripL, listR, paneR
         .import panes, paneDim
@@ -1949,6 +1950,46 @@ IsDotDot:
         bne @end
         lda entryName + 2
 @end:   rts
+
+; EntryR0: entryName made a path for the file engine, in place: each
+; "/" in it (GEOS allows "/" in a name) as NAME_SLASH, which the engine
+; turns back (issue #26, enginepath.s Part); r0 and A/X = entryName. It
+; stays so until the next Fetch (the list draws from Fetch) or EntryBack
+; (a name shown after the call: errors.s Error, iconview.s). Destroys Y.
+EntryR0:
+        ldy #$FF
+@c:     iny
+        lda entryName,y
+        beq @end
+        jsr EscCh
+        sta entryName,y
+        bne @c                  ; (A is never 0 here)
+@end:   lda #<entryName
+        ldx #>entryName
+        sta r0L
+        stx r0H
+        rts
+
+; EntryBack: EntryR0 undone (NAME_SLASH as "/" again). Destroys A, Y.
+EntryBack:
+        ldy #$FF
+@c:     iny
+        lda entryName,y
+        beq @r
+        cmp #NAME_SLASH
+        bne @c
+        lda #'/'
+        sta entryName,y
+        bne @c
+@r:     rts
+
+; EscCh: A, a character of a name put into a path: "/" as NAME_SLASH.
+; N and Z as A (a copy loop's zero test after it still works).
+EscCh:  cmp #'/'
+        bne :+
+        lda #NAME_SLASH
+:       cmp #0
+        rts
 
 ; EntryUnder: A/X = the entry under the pointer (in the list's rows,
 ; or the icon view's cells), C clear; C set when there is none.

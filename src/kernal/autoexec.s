@@ -139,19 +139,15 @@ Parse:  lda #0
         sta spoolD4
         jmp @skip
 @auto:  jsr Take                ; (Y at the value)
-@skip:  ldy #0                  ; the line's end, then past its LF
-@s:     lda (r0),y
-        beq @next
-        iny
-        cmp #10
-        bne @s
-@next:  tya
-        clc
-        adc r0L
-        sta r0L
-        bcc :+
+@skip:  ldy #0                  ; the line's end, then past its LF: r0
+@s:     lda (r0),y              ; itself moved on (a line of 256 bytes or
+        beq @next               ; more wrapped Y and the start hung: the
+        inc r0L                 ; robustness test s12u64.py, 2026-12-10)
+        bne :+
         inc r0H
-:       jmp @line
+:       cmp #10
+        bne @s
+@next:  jmp @line
 
 ; Match: C clear when the line at r0 starts with Keys + X (any case); Y
 ; after it.

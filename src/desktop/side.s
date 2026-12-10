@@ -25,6 +25,7 @@
         .import IsDotDot
         .import Into, Document, Ask
         .import path, entryInfo, entryName, cur, count
+        .import EscCh
         .import LoadAll, Save   ; (ovl.s: overlay 4, inifile.s)
         .import PrnUlt          ; (ovl.s: overlay 6, prnult.s)
         .export SideLoad, SideLists, SidePress, FavAdd, RecentAdd
@@ -261,6 +262,7 @@ Join:   ldy workLen
 @ch:    cpy #PATH_LEN - 1
         bcs @long
         lda entryName,x
+        jsr EscCh               ; (a "/" of the name: #26)
         sta work,y
         beq @end
         iny

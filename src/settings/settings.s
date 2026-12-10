@@ -348,6 +348,30 @@ DoCancel:
         rts
 @leave: jmp EnterDeskTop
 
+; Stamp: format=1 in section A/X of the text in memory when it has no
+; format= yet: the file's own format number (issue #24, DESIGN.md "Upgrades"; a reader that finds
+; none takes format 0, the same layout so far). A full text: left as it
+; is. Destroys A, X, Y, r0-r2.
+Stamp:  sta r0L
+        stx r0H
+        lda #<KFormat
+        sta r1L
+        lda #>KFormat
+        sta r1H
+        jsr IniFind             ; (one there: kept, also a newer
+        bcc @r                  ; version's)
+        lda #<VFormat
+        sta r2L
+        lda #>VFormat
+        sta r2H
+        jmp IniSet
+@r:     rts
+
+SGeoultra:      .byte "geoultra", 0
+STheme1:        .byte "theme", 0
+KFormat:        .byte "format", 0
+VFormat:        .byte "1", 0
+
 ; Write: SETTINGS.INI written when changed (inifile.inc IniSave). C set
 ; when it failed (the error shown).
 Write:  lda noFile              ; (no Ultimate: nothing to write)
@@ -356,6 +380,9 @@ Write:  lda noFile              ; (no Ultimate: nothing to write)
         beq @theme
         jsr UseSettings         ; SETTINGS.INI (its paths again: the theme's
         jsr SettingsPaths       ; took inifile.inc's)
+        lda #<SGeoultra         ; [geoultra] format=1
+        ldx #>SGeoultra
+        jsr Stamp
         jsr IniSave
         txa
         bne @fail
@@ -383,6 +410,9 @@ Write:  lda noFile              ; (no Ultimate: nothing to write)
         lda #>themeTmp
         sta r1H
         jsr IniPaths
+        lda #<STheme1           ; [theme] format=1
+        ldx #>STheme1
+        jsr Stamp
         jsr IniSave
         stx at                  ; (its error, across the switch back)
         jsr UseSettings
