@@ -439,7 +439,10 @@ Home:   lda #<bpath
 
 ; ReadDir: names = bpath's subfolders and disk images (".." first below a
 ; root), count of them; top 0, nothing selected. When more are there
-; than fit, the last entry is a note (K_MORE) saying so (#27).
+; than fit, the last entry is a note (K_MORE) saying so (#27): all
+; NAMES_MAX places are filled first, and only an entry after them puts
+; the note in the last place (a folder of exactly NAMES_MAX entries is
+; shown whole; the nineteenth sweep).
 ReadDir:
         lda #0
         sta count
@@ -488,8 +491,8 @@ ReadDir:
         jsr IsImage
         bcs @read
         lda #K_UFILE
-@add:   ldx count               ; full: the note in the last place
-        cpx #NAMES_MAX - 1
+@add:   ldx count               ; full, and one more: the note in the
+        cpx #NAMES_MAX          ; last place
         bcs @more
         pha
         lda #<ename
@@ -499,7 +502,8 @@ ReadDir:
         pla
         jsr AddR0
         jmp @read
-@more:  lda #<MoreT
+@more:  dec count               ; (the last entry gives way)
+        lda #<MoreT
         sta r0L
         lda #>MoreT
         sta r0H

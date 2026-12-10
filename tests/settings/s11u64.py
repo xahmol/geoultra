@@ -7,7 +7,9 @@ file of 0 bytes) (made and removed here; the chooser lists
 them by name, nothing is mounted). "choose" on D: the browser in
 GEOULTRA, into test, into many: NAMES_MAX entries, ".." first, the note
 "(more here, not shown)" last; [+] to the end: the note on screen;
-the note clicked twice: still the browser, D not changed. The user's
+the note clicked twice: still the browser, D not changed. Then ".." and
+/USB0/GEOULTRA/test/exact with 127 images: with ".." exactly NAMES_MAX
+entries, all shown, no note (the nineteenth sweep). The user's
 MOUNTS.INI and HIBERNAT.BIN are set aside first and put back at the end.
 Screens: build/harness/gush/settings-s11-*.png.
 Usage: tests/settings/s11u64.py [build/geoultra64.crt]
@@ -27,6 +29,8 @@ import apprun  # noqa: E402
 HOME = "/USB0/GEOULTRA"
 DIR = HOME + "/test/many"
 FILES = ["gu%03d.d64" % i for i in range(140)]
+DIR2 = HOME + "/test/exact"
+FILES2 = ["gx%03d.d64" % i for i in range(127)]
 NAMES_MAX, NAME_LEN = 128, 48                    # (src/settings/settings.inc)
 MORE = "(more here, not shown)"
 KEY_STUB = 0xC0A0
@@ -127,12 +131,13 @@ def main():
     f = ftp()
     if hib is not None:
         f.delete(HOME + "/HIBERNAT.BIN")
-    try:
-        f.mkd(DIR)
-    except ftplib.error_perm:
-        pass
-    for n in FILES:
-        f.storbinary("STOR " + DIR + "/" + n, io.BytesIO(b"\0"))
+    for d, names in ((DIR, FILES), (DIR2, FILES2)):
+        try:
+            f.mkd(d)
+        except ftplib.error_perm:
+            pass
+        for n in names:
+            f.storbinary("STOR " + d + "/" + n, io.BytesIO(b"\0"))
     f.quit()
     try:
         u.boot(crt)
@@ -158,20 +163,29 @@ def main():
         click_row(NAMES_MAX - 1, t=6)
         check("the note clicked twice: still the browser, MOUNTS.INI unchanged",
               (obyte("mode"), get(HOME + "/MOUNTS.INI") == mounts), (1, True))
+        u.write(o["top"], b"\0")       # back to ".." (rows map through top)
+        open_entry("..")
+        open_entry("exact")
+        e = entries()
+        shot("exact")
+        check("exactly NAMES_MAX entries: all shown, no note",
+              (len(e), e[0], MORE in e, sorted(x.lower() for x in e[1:]) == FILES2),
+              (NAMES_MAX, "..", False, True))
     finally:
         put(HOME + "/MOUNTS.INI", ini)
         if hib is not None:
             put(HOME + "/HIBERNAT.BIN", hib)
         f = ftp()
-        for n in FILES:
+        for d, names in ((DIR, FILES), (DIR2, FILES2)):
+            for n in names:
+                try:
+                    f.delete(d + "/" + n)
+                except ftplib.error_perm:
+                    pass
             try:
-                f.delete(DIR + "/" + n)
+                f.rmd(d)
             except ftplib.error_perm:
                 pass
-        try:
-            f.rmd(DIR)
-        except ftplib.error_perm:
-            pass
         f.quit()
         check("MOUNTS.INI as it was", get(HOME + "/MOUNTS.INI") == ini, True)
     print("s11u64: %s" % ("all passed" if ok else "FAILED"))
