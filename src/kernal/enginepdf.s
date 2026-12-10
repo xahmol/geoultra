@@ -514,6 +514,8 @@ OvScan: lda screencolors        ; r4L: the system's paper, r4H: its ink
         sta pOff
         bcc :+
         inc pOff+1
+        bne :+
+        inc pOff+2              ; (as module 137's copy; the nineteenth sweep)
 :       lda pGot
         cmp #PIECE
         bne @end                ; (fewer: the end, no colour; X = 0)
