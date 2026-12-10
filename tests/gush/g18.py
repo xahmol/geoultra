@@ -8,6 +8,7 @@ Usage: tests/gush/g18.py
 """
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gushvice import Gush, OUT, ROOT  # noqa: E402
@@ -20,9 +21,18 @@ def main():
     g = Gush("g18", 6596, [path, os.path.join(ROOT, "build", "cmds", "wc.cvt")])
     check = g.check
 
-    def out(line, n=1, settle=4.0):
+    def out(line, n=1, settle=2.0, wait=30):
+        """The n lines before the prompt after `line`: waits until the
+        prompt is back (wc is loaded from drive B: slower in a long run,
+        #40), at most `wait` seconds."""
         g.run(line, settle=settle)
+        end = time.time() + wait
         rows = g.lines()
+        while rows[-1] != "$" and time.time() < end:
+            g.v.resume()
+            time.sleep(1)
+            g.v.ping()
+            rows = g.lines()
         return rows[-1 - n:-1] if n > 1 else rows[-2]
     try:
         g.start()
