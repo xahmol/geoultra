@@ -797,13 +797,31 @@ buttons, as versions made for MegaPatch 3 do; a click on a letter
 switches to that drive. Programs made for GEOS 2.0, such as the
 original geoWrite 2.1 (English or German), keep their own document
 drive and would set it back after the box, so they get no letters.
-Their own **Drive** button (German: **Lf-werk**) only switches between
-drives A and B: such programs know two drives. While a program runs
-that the desktop started with a document on C or D, that drive stands
-in drive B's place (see above), so the button switches between A and
-that drive, and the real drive B is out of reach until you return to
-the desktop. For a document on another drive, open it from the desktop
-with a double click, or mount its image as A or B.
+
+Their own **Drive** button (German: **Lf-werk**) knows only two
+drives: it switches between drive A and whatever drive is in drive B's
+place. Which drives you see therefore depends on how the program was
+started (geoWrite 2.1 as an example):
+
+| Started | The box first shows | The Drive button then switches between |
+|---|---|---|
+| from drive A or B | the program's drive | A and B |
+| from drive C or D, without a document | the program's drive (C or D) | A and B: once left, C or D cannot be reached again from the box |
+| with a document on C or D (double click) | that drive, in B's place | A and that drive; the real drive B is out of reach |
+
+The swap in the last row (see above) lasts until you return to the
+desktop. For a document on another drive, open it from the desktop with
+a double click, or mount its image as A or B.
+
+German versions of geoWrite 2.1, geoPaint 2.0, geoCalc 1.0, geoFile
+1.4, geoChart 1.0/1.1 and geoMerge 2.0/2.1 can be patched for four
+drives with Werner Weicht's "4 Laufwerke für GEOS" (1996, shareware
+since 2001; applied with Falk Rehwagen's Patch System to an installed
+copy). The patched programs' Drive button steps through A, B, C and D
+and their file box shows the current drive's letter ("Lf-wrk C:");
+tested with geoWrite in VICE. Weicht's notes say that starting a
+program with a document still works only from A or B; GeoUltra's swap
+covers C and D there. geoPublish has no such patch.
 
 ## BASIC programs
 
