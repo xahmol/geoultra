@@ -44,6 +44,14 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+**Beta 3 hand tests, first part (2026-12-11, Ultimate 64-II, firmware
+3.15a; the user):** the pointer a program sets (#15), geoPaint from a
+folder above (#16), themes with a palette and task switches (#19), the
+hourglass (#20), the task popup, Text and Photo Manager (#25), the C=
+sign in menus (#29), the keyboard as GEOS 2.0 (#34), Settings' image
+list up to 128 (#27), screen leftovers (#35), ifconfig with WiFi on
+and off (#6), gufetch: all work (HANDTESTS.md, Beta 3).
+
 **Upgrades and SETTINGS.INI (2026-12-10, Ultimate 64-II, firmware
 3.15a; #23, #24, #41):** `make test-upgrade-u64`. s12u64.py: GeoUltra
 started from the .crt with fourteen SETTINGS.INI files (Beta 1's and

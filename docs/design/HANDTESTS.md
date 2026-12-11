@@ -22,6 +22,16 @@ Claude on the U64 already: charsetu64.py (the charset setting and the
 German system font), the VICE regression (18 suites) and test-print with
 the German page. For the user, as only a person can judge them:
 
+Results so far (the user, 2026-12-11, Ultimate 64-II, the build
+deployed 2026-12-11 morning): 1, 2, 4, 5, 7, 8, 9, 10, 11 (up to 128
+images listed, "(more here, not shown)" after them; the user's
+screenshot of /USB0/Top200), 12, 21, 22 work. 3: hard to trigger by
+hand; the user reports it when one shows up. 6: postponed until the
+version is 0.9.2 (it needs a version change). Found while testing, both
+fixed the same day: the Language page's second note line missing (#44)
+and gaps in the line under the tabs after a switch (#45). Still to do:
+13-20, 23-25.
+
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.
 2. **geoPaint from a folder above** (#16): double-click a geoPaint

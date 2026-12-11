@@ -60,6 +60,7 @@ each one stands.
 - German GEOS programs: Settings > System > Language > Programs: German gives the German keyboard and the system font with ä ö ü ß Ä Ö Ü §, as German GEOS has them; German geoWrite and the German DeskPack Calendar show their umlauts ([#32](https://github.com/xahmol/geoultra/issues/32))
 - Settings in groups (Look, System, Storage, Printing, Programs) with the pages as tabs in the title bar, room for more; a new Compatibility page gathers the year-2000 correction, the backup copy and the protection bypass, a new Language page the character set of programs (later also GeoUltra's own screens' language)
 - Settings: a change made after visiting the Theme page went into the theme file instead of SETTINGS.INI ([#42](https://github.com/xahmol/geoultra/issues/42))
+- Settings: the Language page's second note line was missing ([#44](https://github.com/xahmol/geoultra/issues/44)); gaps in the line under the tabs after switching groups or tabs ([#45](https://github.com/xahmol/geoultra/issues/45))
 
 ## In progress
 
@@ -84,11 +85,13 @@ out in detail first). Then:
 - USB sticks: removing one safely from GeoUltra, a retry when writing back to a removed stick fails, a choice of the home device
 - All of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any device name in paths, the desktop's sidebar and gush showing what the Ultimate lists (also network links), the home folder searched in a fixed order (USB sticks, SD, then others; never Temp)
 - The technical reference and the developer guide completed: GeoUltra's extension calls and file engine functions, with examples
+- Pointers of your own: pointer files in GEOULTRA/POINTERS (text, also editable on a PC), chosen on Settings > Look > Pointer and read at the start; a PC tool that turns a PNG into one ([#43](https://github.com/xahmol/geoultra/issues/43))
 
 After 1.0:
 
 - The C128
 - GeoUltra's own screens in German; further languages as language packs on the stick ([#33](https://github.com/xahmol/geoultra/issues/33))
+- GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
