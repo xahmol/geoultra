@@ -817,9 +817,11 @@ German versions of geoWrite 2.1, geoPaint 2.0, geoCalc 1.0, geoFile
 1.4, geoChart 1.0/1.1 and geoMerge 2.0/2.1 can be patched for four
 drives with Werner Weicht's "4 Laufwerke für GEOS" (1996, shareware
 since 2001; applied with Falk Rehwagen's Patch System to an installed
-copy). The patched programs' Drive button steps through A, B, C and D
-and their file box shows the current drive's letter ("Lf-wrk C:");
-tested with geoWrite in VICE. Weicht's notes say that starting a
+copy). The patched programs' Drive button steps through the drives
+that have an image (A, B, C, D; an empty drive is skipped), and their
+file box shows the current drive's letter ("Lf-wrk C:"); GeoUltra's
+own drive letters do not appear in these boxes. Tested with geoWrite
+in VICE and on an Ultimate 64. Weicht's notes say that starting a
 program with a document still works only from A or B; GeoUltra's swap
 covers C and D there. geoPublish has no such patch.
 
