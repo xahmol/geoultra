@@ -21,8 +21,9 @@
 ; https://www.pagetable.com/?p=149); the recognition here is GeoUltra's own.
 
         .include "geos.inc"
+        .include "engine.inc"
 
-        .export ExpectedSerial, ProtExecute, ProtStatus
+        .export ExpectedSerial, ProtExecute, ProtStatus, InstNewDisk
         .import OvlCall, serialNumber, bypassOn
 
 SCAN_LENGTH     = 32            ; bytes after the call that are examined
@@ -53,9 +54,93 @@ ProtStatus:
         ldx #DEV_NOT_FOUND
 @end:   rts
 
+; Install mode (the user's decision of 2026-12-11; the manual,
+; "Installing programs from their original disks"): programs whose
+; first-run check for their original disk also refuses a RAM drive
+; (German geoWrite 2.1: driveType masked with $BF, only 1541 and 1571 go
+; on) install from a mounted copy of their original disk image. While it
+; is on, NewDisk (src/drivers/reudrv.s, which jumps here) shows the
+; current drive, a 1541 or 1571 image, as a disk drive: driveType's RAM
+; bit (7) cleared; and the bypass answers the check (ProtStatus), so the
+; program installs itself under the system's serial number. Until the
+; next fresh start (or FE_INSTALL off); not for normal work: other
+; programs see those drives as real 1541 or 1571 drives too.
+        .segment "DRVEXT"               ; (resident: NewDisk's entry)
+
+installOn:      .byte 0         ; $80: install mode on
+instBypass:     .byte 0         ; bypassOn before it, given back at off
+
+; InstNewDisk (the driver's NewDisk): X = 0; in install mode the current
+; drive shown as a disk drive (module 4, entry 3). Destroys A.
+InstNewDisk:
+        bit installOn
+        bpl @end
+        jsr OvlCall
+        .byte 4, 3
+@end:   ldx #0
+        rts
+
         .segment "OVL4"
 
         jmp Expected            ; entry 0
+        jmp InstDrive           ; entry 3: NewDisk in install mode
+        jmp OvFeInstall         ; entry 6: FE_INSTALL
+
+; InstDrive: the current drive, a 1541 or 1571 image, shown as a disk
+; drive (driveType and curType without the RAM bit). X = 0.
+InstDrive:
+        ldx curDrive
+        lda driveType-8,x
+        and #$0F
+        beq @end
+        cmp #DRV_1581           ; (1541 and 1571 only, as the checks)
+        bcs @end
+        lda driveType-8,x
+        and #$7F
+        sta driveType-8,x
+        sta curType
+@end:   ldx #0
+        rts
+
+; OvFeInstall (FE_INSTALL): r0L = 1: install mode on (the bypass with
+; it), 0: off (the RAM bit back on every 1541 and 1571 image, the bypass
+; as before), $FF: only asked. Returns r0L = $80 on, 0 off; X = 0.
+OvFeInstall:
+        lda argR
+        bmi @ask
+        beq @off
+        bit installOn
+        bmi @ask
+        lda bypassOn
+        sta instBypass
+        lda #$80
+        sta bypassOn
+        sta installOn
+        bne @ask
+@off:   bit installOn
+        bpl @ask
+        lda instBypass
+        sta bypassOn
+        lda #0
+        sta installOn
+        ldx #3
+@drv:   lda driveType,x
+        and #$0F
+        beq @next
+        cmp #DRV_1581
+        bcs @next
+        lda driveType,x
+        ora #$80
+        sta driveType,x
+@next:  dex
+        bpl @drv
+        ldx curDrive
+        lda driveType-8,x
+        sta curType
+@ask:   lda installOn
+        sta argR
+        ldx #0
+        rts
 
 ; Module variables (the module is fetched again for every call).
 saveX:  .byte 0

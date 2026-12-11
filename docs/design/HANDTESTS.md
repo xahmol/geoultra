@@ -29,8 +29,11 @@ screenshot of /USB0/Top200), 12, 21, 22 work. 3: hard to trigger by
 hand; the user reports it when one shows up. 6: postponed until the
 version is 0.9.2 (it needs a version change). Found while testing, both
 fixed the same day: the Language page's second note line missing (#44)
-and gaps in the line under the tabs after a switch (#45). Still to do:
-13-20, 23-25.
+and gaps in the line under the tabs after a switch (#45). Later that
+day: German geoWrite from the reinstalled German apps DNP (#46, installed
+with install mode under 4755) runs on the U64 with Programs: German and
+opens Broschüre, its menus with umlauts (schließen, übersicht): part of
+13 and 14 and 26. Still to do: the rest of 13-20, 23-26.
 
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.
@@ -139,6 +142,14 @@ and gaps in the line under the tabs after a switch (#45). Still to do:
     Theme page lands in SETTINGS.INI (Save, then reopen); Compatibility:
     the bypass switched on shows the disclaimer; Language: German, then
     a fresh start, as in 13.
+26. **Install mode** (#46): mount a copy of a D64 made from an
+    uninstalled original (German GEOS 64 2.0 D1B), Settings > Programs
+    > Compatibility > Install: on (the box, OK; SETTINGS.INI unchanged);
+    German geoWrite says "geoWrite 2.1 installiert"; reboot fresh: the
+    row says off; the installed geoWrite copied to a DNP starts there with
+    the bypass off. Also: the reinstalled German apps DNP
+    (GEOULTRA/test/geoultra-apps-de.dnp): geoWrite, geoPublish, geoCalc,
+    geoFile, geoChart start.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

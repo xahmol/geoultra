@@ -833,7 +833,7 @@ so on their page.
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
 | **Language** (System) | the character set of programs, **English** or **German** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them), from the next fresh start; GeoUltra's own screens in other languages come here later |
-| **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (on, off); the protection bypass for licensed copies (off, on: see "Serial numbers") |
+| **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (on, off); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |
 | **Serials** (Programs) | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
 
 Everything is kept in `GEOULTRA/SETTINGS.INI` on the stick, a plain
@@ -1121,6 +1121,70 @@ They are not meant to run copies you have no licence for. GEOS and its
 applications are still under copyright, whatever their age. Whether
 using these measures is allowed depends on the law where you live; you
 use them at your own responsibility.
+
+## Installing programs from their original disks
+
+Berkeley's applications (geoWrite, geoCalc, geoPublish ...) came on
+copy-protected disks and **install** themselves the first time they
+run: they check that they are on their original disk, then store the
+serial number of the GEOS they run under in their own file. Disk images
+of such disks go around under three names:
+
+- **Uninstalled** (German: *uninstalliert*, *deinstalliert*): images of
+  the original disks, never installed. Usually G64 files, because only
+  G64 keeps the copy protection, sometimes D64 copies made from them.
+  These are what this section is about.
+- **Installed** (*installiert*): the program has already installed
+  itself under someone's boot disk. It runs with that boot disk's
+  serial number: see "Serial numbers" above (or the bypass).
+- **Unkeyed**: the serial check has been removed. These run at once,
+  with nothing to install.
+
+Most uninstalled English programs install themselves on GeoUltra with
+the bypass on. Some refuse because GeoUltra's drives are RAM drives to
+GEOS (images in the REU, not a disk drive on the serial bus). German
+geoWrite 2.1, for example, says "geoWrite nicht auf dieser Disk
+installierbar". For these there is **install mode**:
+
+1. Put a D64 image of the program's original disk on the stick: the
+   G64 turned into a D64 (VICE's c1541 can copy it block by block), or a D64 you already
+   have of it. The check reads the original disk itself, so copying
+   only the program onto another disk does not work. The image must be
+   a 1541 image (D64) or a 1571 image (D71), as the original was, and a
+   copy, since installing writes to it.
+2. Mount it on drive A to D.
+3. Settings > Programs > **Compatibility** > **Install**: **on**.
+   A box says what it is for; OK. Install mode works at once, without
+   Save, until the next start.
+4. Open the program from that drive. It installs itself ("geoWrite 2.1
+   installiert") under **GeoUltra's serial number**. Do the same for
+   the other programs on that disk.
+5. Start GeoUltra afresh: **geos > GeoUltra > reboot fresh**, or
+   switch off and on. Install mode is then off again.
+6. Copy the installed programs to the disk you work from (a D81, a
+   DNP, ...). They now run there under GeoUltra's serial number, with
+   install mode and the bypass both off.
+
+**What install mode changes, and why not to work with it on.** While it
+is on:
+
+- **D64 and D71 drives look like real 1541 and 1571 disk drives** to
+  programs, instead of RAM drives. A program that finds a real disk
+  drive may send its own code to that drive, use a fast loader, or ask
+  for disks to be swapped. GeoUltra's drives are images in the REU,
+  with no disk drive behind them, so such a program can hang or report
+  disk errors. Install mode is there so that a program's install check
+  works; for anything else, the drives must look like what they are.
+- **The bypass is on** as well, whatever the Compatibility page's
+  **Bypass** row says, because the install check is answered the same
+  way. The disclaimer above applies.
+- **It is not saved.** It is not written to `SETTINGS.INI` and ends at
+  the next start (**off** on the same row ends it at once). A session
+  that hibernates with install mode on comes back with it on, so start
+  afresh after installing rather than hibernating.
+
+D81 and DNP drives are never shown as disk drives: Berkeley's programs
+only install from a 1541 or 1571 disk, as on GEOS 2.0.
 
 # gush, the shell
 

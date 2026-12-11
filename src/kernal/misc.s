@@ -16,7 +16,7 @@
         .export bypassOn
         .import ExpectedSerial
 .else
-        .export ProtExecute, ProtStatus
+        .export ProtExecute, ProtStatus, InstNewDisk
 .endif
 
 returnAddress   = $3D           ; word: inline routines' return address
@@ -436,6 +436,21 @@ serialNumber:   .word SERIAL
 ProtExecute:
         rts
 ProtStatus:
+        ldx #DEV_NOT_FOUND
+        rts
+
+        .segment "DRVEXT"       ; (the driver's NewDisk: no install mode)
+InstNewDisk:
+        ldx #0
+        rts
+
+        .segment "OVL4"         ; FE_INSTALL (entry 6): not built in
+        rts                     ; (entries 0 and 3 are not called)
+        nop
+        nop
+        rts
+        nop
+        nop
         ldx #DEV_NOT_FOUND
         rts
 

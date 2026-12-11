@@ -23,7 +23,7 @@
         .export DiskInit, saveFlag, WbCheck, WbTick, uciPresent, wbPending, wbDelay
         .export drvTracks, drvFlags
         .import WriteBackNow, FreeNativeOvl, NativeOvl, NatBamOvl, NatSureOvl, Ovl1571
-        .import ProtExecute, ProtStatus, SetGEOSDiskOvl, folderT, folderS
+        .import ProtExecute, ProtStatus, InstNewDisk, SetGEOSDiskOvl, folderT, folderS
         .import Dir81, Patch81
         .export t1581
         .export DrvGetDirHead, DrvPutDirHead, CalcBlksFree, SetNextFree, ClearAndWrite
@@ -184,8 +184,10 @@ IoNmi:  rti
 ; behind NewDisk and calls those. GeoUltra's answers (ProtExecute,
 ; ProtStatus) report "not an original disk", unless the optional module
 ; is switched on (src/kernal/bypass.s, docs/design/DESIGN.md "Serial number").
+; In install mode the current 1541 or 1571 image is shown as a disk drive
+; first (bypass.s InstNewDisk).
 NewDisk:
-        jmp NoTurbo
+        jmp InstNewDisk
         sta $8B
         jsr ProtExecute
         jsr ProtStatus

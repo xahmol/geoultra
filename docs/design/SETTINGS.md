@@ -200,7 +200,10 @@ tabs' edges, which tests/settings/pages.py reads). The **Compatibility**
 page (pcompat.s, overlay 1): the year-2000 correction (`y2k=off`), the
 backup copy at the first write-back (`backup=off`) and the protection
 bypass (`protection=bypass`, from the Serials page, with its
-disclaimer), all from the next fresh start; the **Language** page (the
+disclaimer), all from the next fresh start; install mode (`FE_INSTALL`,
+the user's decision of 2026-12-11: at once, until the next fresh start,
+never in SETTINGS.INI; its row drawn by pcompat.s itself from the
+kernal's answer, a box with what it is for when switched on); the **Language** page (the
 same file) the programs' character set (`charset=de`, from the System
 page). Found on the way: the Theme
 page left the theme file's text in force for the next page, so a change

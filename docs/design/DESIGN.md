@@ -101,7 +101,7 @@ history moved to its own files on 2026-12-09:
 | Real IEC drives | Best effort: first import and export of whole disks to REU images, then a slow universal IEC driver, own turbo drivers per drive type later. [Details](DECISIONS_DETAIL.md#real-iec-drives). |
 | Boot splash | Shown by the boot ROM on a cold boot only, no artificial delay: the GeoUltra logo, a desktop sketch and the idi8b logo band. [Details](DECISIONS_DETAIL.md#boot-splash). |
 | Colours | The desktop's dark grey on light grey stays the base; subtle colour accents in the idi8b logo colours (light blue, purple, light red; light green and cyan only on dark backgrounds), also in the desktop itself |
-| Serial number | `GetSerialNumber`: the application's entry in `[serials]`, a serial stored at install, the `[system]` choice or the user's own boot disk, else GeoUltra's own; a jump table repair against serial sabotage (user, 2026-10-29). [Details](DECISIONS_DETAIL.md#serial-number). |
+| Serial number | `GetSerialNumber`: the application's entry in `[serials]`, a serial stored at install, the `[system]` choice or the user's own boot disk, else GeoUltra's own; a jump table repair against serial sabotage (user, 2026-10-29). Install mode (the user, 2026-12-11; manual "Installing programs from their original disks"): programs whose install check refuses a RAM drive install from a D64/D71 of their original disk under GeoUltra's own serial; until the next fresh start, not for normal work. [Details](DECISIONS_DETAIL.md#serial-number). |
 | Clock | Ultimate real-time clock through UCI (`DOS_CMD_GET_TIME`) at every boot; optional NTP sync through the Ultimate's network |
 
 ## Drives A-D

@@ -143,6 +143,7 @@ Funcs:  .byte 22, 3             ; FE_VERSION
         .byte 140, 6            ; FE_KEYS (locale.s)
         .byte 143, 0            ; FE_VALIDATE (enginevalid.s)
         .byte 149, 0            ; FE_PALETTE (palette.s)
+        .byte 4, 6              ; FE_INSTALL (bypass.s; misc.s without it)
         .assert * - Funcs = 2 * FE_COUNT, error, "engine.s: Funcs and FE_COUNT differ"
 
 ; OvFileEngine: save the caller's state, call the function (Call),
@@ -236,10 +237,8 @@ Setup:  jsr Magic
         bne @zero
         lda #'/'
         sta diskBlkBuf
-        jsr Magic               ; (r0 = diskBlkBuf; r1, r2 set below)
-        lda #<FE_CWD
-        sta r1L
-        lda #>FE_CWD
+        jsr Magic               ; (r0 = diskBlkBuf; r1L 0, as <FE_CWD;
+        lda #>FE_CWD            ; r1H and r2 set here)
         sta r1H
         lda #<(FE_HANDLES + FE_HANDLES_N * FE_HSIZE - FE_CWD)
         sta r2L
@@ -272,6 +271,7 @@ Magic:  lda #<diskBlkBuf         ; (0: r0L, r1L and r2H at once)
         sta r2L
         rts
         .assert <diskBlkBuf = 0 && <FE_MAGIC = 0, error, "Magic: the low bytes 0"
+        .assert <FE_CWD = 0, error, "Setup: r1L from Magic is FE_CWD's low byte"
 
 ; FE_VERSION: r0 = FE_VER.
 OvVersion:

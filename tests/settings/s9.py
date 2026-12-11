@@ -120,6 +120,18 @@ def main():
         g.png("settings-s9-disc")                           # since 2026-12-10: the
         press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, t=3)     # disclaimer, its OK
         check("bypass on: protection=bypass", b"protection=bypass\r\n" in settings_text(), True)
+        inst = next(int(l.split()[1], 16) for l in open(os.path.join(ROOT, "build", "kernal64.lbl"))
+                    if l.split()[2] == ".installOn")
+        before = settings_text()
+        press(236 + 3, 16 + 20 + 3 * 20 - 3, t=3)           # install mode: on
+        g.png("settings-s9-install")
+        check("install mode on: the kernal's flag (bypass.s installOn)",
+              v.mem_get(inst, inst)[0], 0x80)
+        press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, t=3)     # its note's OK
+        g.png("settings-s9-install-on")
+        check("install mode: not in SETTINGS.INI", settings_text(), before)
+        press(172 + 3, 16 + 20 + 3 * 20 - 3, t=3)           # off again
+        check("install mode off", v.mem_get(inst, inst)[0], 0)
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_SERIALS, t=6)  # (Serials again)
         press(BTN_X + 10, LIST_TOP + 9, t=3)                # add: the class, the number
         g.png("settings-s9-add1")

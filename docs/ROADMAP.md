@@ -60,6 +60,7 @@ each one stands.
 - German GEOS programs: Settings > System > Language > Programs: German gives the German keyboard and the system font with ä ö ü ß Ä Ö Ü §, as German GEOS has them; German geoWrite and the German DeskPack Calendar show their umlauts ([#32](https://github.com/xahmol/geoultra/issues/32))
 - Settings in groups (Look, System, Storage, Printing, Programs) with the pages as tabs in the title bar, room for more; a new Compatibility page gathers the year-2000 correction, the backup copy and the protection bypass, a new Language page the character set of programs (later also GeoUltra's own screens' language)
 - Settings: a change made after visiting the Theme page went into the theme file instead of SETTINGS.INI ([#42](https://github.com/xahmol/geoultra/issues/42))
+- Install mode: uninstalled programs whose install check refuses a RAM drive (German geoWrite 2.1) install from a D64 of their original disk, under GeoUltra's own serial number; Settings > Programs > Compatibility > Install, until the next start; the manual's new section on uninstalled, installed and unkeyed disks ([#46](https://github.com/xahmol/geoultra/issues/46))
 - Settings: the Language page's second note line was missing ([#44](https://github.com/xahmol/geoultra/issues/44)); gaps in the line under the tabs after switching groups or tabs ([#45](https://github.com/xahmol/geoultra/issues/45))
 
 ## In progress

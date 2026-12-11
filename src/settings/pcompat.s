@@ -5,14 +5,17 @@
 ; it off), the backup copy at the first write-back (backup=off) and the
 ; protection bypass for licensed copies (protection=bypass, bypass.s;
 ; moved here from the Serials page, its disclaimer with it). All from
-; the next fresh start. Also the Language page (the System group): the
+; the next fresh start. Install mode (the user, 2026-12-11; bypass.s):
+; on at once, until the next fresh start, never in SETTINGS.INI; its
+; state asked from the kernal (FE_INSTALL). Also the Language page (the System group): the
 ; programs' character set (charset=de, #32; from the System page).
 ; Own design and code.
 
         .include "geos.inc"
         .include "settings.inc"
+        .include "engine.inc"
 
-        .import ChoiceDraw, ChoicePress, IniFind, Plain
+        .import ChoiceDraw, ChoicePress, IniFind, Plain, FileEngine
         .export Ov_CompatDraw, Ov_CompatPress, Ov_LangDraw, Ov_LangPress
 
         .segment "OV1"
@@ -21,16 +24,20 @@ ROW0            = PAGE_TOP + 20 ; the rows' baselines
 DY              = 20
 COL1            = 172
 COL2            = 236
-NOTE_Y          = ROW0 + 3 * DY ; the notes and the disclaimer
+INST_Y          = ROW0 + 3 * DY ; install mode's row (not an INI key)
+NOTE_Y          = ROW0 + 4 * DY - 3 ; the notes and the disclaimer
 NOTE_X          = PAGE_LEFT + 2
-        .assert NOTE_Y + 4 * 11 <= PAGE_BOTTOM, error, "pcompat.s: the notes below the page"
+BOX             = 7             ; (as choice.s: a box, its text after it)
+TEXT_DX         = 11
+        .assert NOTE_Y + 50 <= PAGE_BOTTOM, error, "pcompat.s: the notes below the page"
 
-; Ov_CompatDraw: the rows, then the notes (the start they take effect
-; at, the bypass's disclaimer).
+; Ov_CompatDraw: the rows, install mode's row, then the notes (the start
+; they take effect at, the bypass's disclaimer, install mode's).
 Ov_CompatDraw:
         lda #<Rows
         ldx #>Rows
         jsr ChoiceDraw
+        jsr InstDraw
         ldx #0
 @note:  stx at
         lda NoteLo,x
@@ -53,6 +60,8 @@ Ov_CompatDraw:
 ; Ov_CompatPress: a click on the rows; the bypass switched on: the
 ; disclaimer (as the Serials page had it).
 Ov_CompatPress:
+        jsr InstPress
+        bcc @end
         jsr Bypass
         sta wasOn
         lda #<Rows
@@ -67,6 +76,122 @@ Ov_CompatPress:
         ldx #>DiscDlg
         jmp Plain
 @end:   rts
+
+; InstDraw: install mode's row: its label, "off" and "on" with their
+; boxes, the one in force filled (FE_INSTALL asked).
+InstDraw:
+        lda #<LInst
+        sta r0L
+        lda #>LInst
+        sta r0H
+        lda #<NOTE_X
+        sta r11L
+        lda #>NOTE_X
+        sta r11H
+        lda #INST_Y
+        sta r1H
+        jsr PutString
+        ldx #0
+@opt:   stx at
+        lda OptLo,x
+        sta r0L
+        lda OptHi,x
+        sta r0H
+        lda OptX,x
+        clc
+        adc #TEXT_DX
+        sta r11L
+        lda #0
+        adc #0
+        sta r11H
+        lda #INST_Y
+        sta r1H
+        jsr PutString
+        ldx at
+        inx
+        cpx #2
+        bcc @opt
+; InstBoxes: the two boxes, the one in force filled.
+InstBoxes:
+        lda #$FF                ; (asked)
+        sta r0L
+        lda #FE_INSTALL
+        jsr FileEngine
+        lda r0L
+        asl                     ; (bit 7: on, the second box)
+        lda #0
+        rol
+        sta inForce
+        ldx #0
+@box:   stx at
+        lda #INST_Y - BOX + 1
+        sta r2L
+        lda #INST_Y
+        sta r2H
+        lda OptX,x
+        sta r3L
+        clc
+        adc #BOX - 1
+        sta r4L
+        lda #0
+        sta r3H
+        sta r4H
+        jsr SetPattern
+        jsr Rectangle
+        lda #$FF
+        jsr FrameRectangle
+        ldx at
+        cpx inForce
+        bne @next
+        inc r2L
+        inc r2L
+        dec r2H
+        dec r2H
+        inc r3L
+        inc r3L
+        dec r4L
+        dec r4L
+        lda #1
+        jsr SetPattern
+        jsr Rectangle
+@next:  ldx at
+        inx
+        cpx #2
+        bcc @box
+        rts
+
+; InstPress: a click on install mode's row: C clear (handled; on: its
+; note in a box first), else C set (another row's).
+InstPress:
+        lda #INST_Y + 2         ; the row's band: baseline - 9 to + 2
+        cmp mouseYPos
+        bcc @other
+        sbc #11
+        cmp mouseYPos
+        bcs @other
+        lda mouseXPos+1         ; (both options in the first 256 pixels)
+        bne @on
+        lda mouseXPos
+        cmp #COL1
+        bcc @done               ; (left of "off")
+        cmp #COL2
+        bcs @on
+        lda #0                  ; off
+        beq @set
+@on:    lda #1
+@set:   sta r0L
+        lda #FE_INSTALL
+        jsr FileEngine
+        jsr InstBoxes
+        lda inForce
+        beq @done
+        lda #<InstDlg
+        ldx #>InstDlg
+        jsr Plain
+@done:  clc
+        rts
+@other: sec
+        rts
 
 ; Ov_LangDraw, Ov_LangPress: the Language page (the System group's
 ; fourth tab; the user, 2026-12-10: with the language packs and the
@@ -151,12 +276,13 @@ Rows:   .byte 3
         .word COL1, TOff, 0
         .word COL2, TOn, VBypass
 
-NOTES_N         = 4
-NoteLo: .byte <Note1, <Note2, <Disc1, <Disc2
-NoteHi: .byte >Note1, >Note2, >Disc1, >Disc2
-NoteY:  .byte NOTE_Y, NOTE_Y + 11, NOTE_Y + 28, NOTE_Y + 39
-Note1:  .byte "These take effect at the next", 0
+NOTES_N         = 5
+NoteLo: .byte <Note1, <Note2, <Disc1, <Disc2, <INote
+NoteHi: .byte >Note1, >Note2, >Disc1, >Disc2, >INote
+NoteY:  .byte NOTE_Y, NOTE_Y + 11, NOTE_Y + 25, NOTE_Y + 36, NOTE_Y + 50
+Note1:  .byte "The first three: from the next", 0
 Note2:  .byte "fresh start.", 0
+INote:  .byte "Install: now, until the next start.", 0
 LNote1: .byte "German: German GEOS's keyboard and", 0
 LNote2: .byte "umlauts, from the next fresh start.", 0
 Disc1:  .byte "Bypass: for applications you own a", 0
@@ -182,6 +308,27 @@ LY2k:           .byte "Year 2000", 0
 LBackup:        .byte "Backup copy", 0
 LChar:          .byte "Programs", 0
 LBypass:        .byte "Bypass", 0
+LInst:          .byte "Install", 0
+OptX:           .byte COL1, COL2
+        .assert COL2 + BOX < 256, error, "pcompat.s: install's options in the first 256 pixels"
+OptLo:          .byte <TOff, <TOn
+OptHi:          .byte >TOff, >TOn
+InstDlg:                        ; install mode on: what it is for
+        .byte DEF_DB_POS | 1
+        .byte DBTXTSTR, TXT_LN_X, 16
+        .word InstA
+        .byte DBTXTSTR, TXT_LN_X, 28
+        .word InstB
+        .byte DBTXTSTR, TXT_LN_X, 40
+        .word InstC
+        .byte DBTXTSTR, TXT_LN_X, 52
+        .word InstD
+        .byte OK, DBI_X_2, DBI_Y_2
+        .byte 0
+InstA:  .byte "Only for installing programs from", 0
+InstB:  .byte "their original disk images (D64).", 0
+InstC:  .byte "Start GeoUltra afresh afterwards;", 0
+InstD:  .byte "see the manual before normal work.", 0
 TOn:            .byte "on", 0
 TOff:           .byte "off", 0
 TEnglish:       .byte "English", 0
@@ -196,3 +343,4 @@ KChar:          .byte "charset", 0
 KProt:          .byte "protection", 0
 at:             .byte 0
 wasOn:          .byte 0
+inForce:        .byte 0

@@ -889,7 +889,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 0 | EnterDeskTop, FirstInit, Panic's message, CRC | load.s |
 | 1, 2 | write-back: all drives, one drive | writeback.s |
 | 3 | native allocation | reudrv.s |
-| 4 | serial-number measures (left out with `BYPASS=0`) | bypass.s |
+| 4 | serial-number measures and install mode (`FE_INSTALL`; left out with `BYPASS=0`: misc.s then answers `DEV_NOT_FOUND`) | bypass.s |
 | 5 | GraphicsString | gstring.s |
 | 6, 7 | native BAM copy and free count; 1571 allocation | reudrv.s |
 | 8, 9, 10 | hibernation: suspend, resume, the clock | hibernate.s, hibresume.s |
