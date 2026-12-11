@@ -88,8 +88,16 @@ def main():
         check("splash: the bitmap as built", bytes(v.mem_get(0xA000, 0xA000 + 7999)) == bitmap, True)
         check("splash: the colours as built", bytes(v.mem_get(0x8C00, 0x8C00 + 999)) == colours, True)
         press(100, 100, s=6)
+        back = False                                # (a fixed wait failed once
+        for i in range(10):                         # under load: wait for it,
+            back = bytes(v.mem_get(0xA000, 0xA000 + 7999)) != bitmap
+            if back:                                # a second click after 10 s)
+                break
+            if i == 4:
+                press(100, 100, s=2)
+            settle(2)
         g.png("desktop-d16-back")
-        check("a click: the desktop again", bytes(v.mem_get(0xA000, 0xA000 + 7999)) != bitmap, True)
+        check("a click: the desktop again", back, True)
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)

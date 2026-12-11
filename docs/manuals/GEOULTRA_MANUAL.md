@@ -791,6 +791,20 @@ started with on drive A or B. For a document on C or D, the desktop
 therefore swaps drive B and the document's drive while the program
 runs and swaps them back when the program ends.
 
+In a program's own file box (its Open dialogue), small drive letters
+A-D appear in the bottom strip only when the program asks for drive
+buttons, as versions made for MegaPatch 3 do; a click on a letter
+switches to that drive. Programs made for GEOS 2.0, such as the
+original geoWrite 2.1 (English or German), keep their own document
+drive and would set it back after the box, so they get no letters.
+Their own **Drive** button (German: **Lf-werk**) only switches between
+drives A and B: such programs know two drives. While a program runs
+that the desktop started with a document on C or D, that drive stands
+in drive B's place (see above), so the button switches between A and
+that drive, and the real drive B is out of reach until you return to
+the desktop. For a document on another drive, open it from the desktop
+with a double click, or mount its image as A or B.
+
 ## BASIC programs
 
 A program file (PRG) on a GEOS drive, such as a BASIC program, a game
