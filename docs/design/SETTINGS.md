@@ -16,6 +16,8 @@ there. The user's decisions are in docs/design/DESKTOP.md ("Settings tool",
 <ul>
 <li><a href="#decisions-the-user-2026-11-12">Decisions (the user, 2026-11-12)</a>
 </li>
+<li><a href="#groups-and-tabs-the-users-decisions-of-2026-12-10">Groups and tabs (the user&#x27;s decisions of 2026-12-10)</a>
+</li>
 <li><a href="#behaviour">Behaviour</a>
 </li>
 <li><a href="#structure">Structure</a>
