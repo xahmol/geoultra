@@ -56,7 +56,8 @@ the German page. For the user, as only a person can judge them:
     the icon column fully blue, no blue in the path line or status bar,
     the first row right under the path line, scrolling and selection
     redraw cleanly to the last row.
-13. **German programs** (#32), Settings > System > Programs: German, then
+13. **German programs** (#32), Settings > System > Language > Programs:
+    German, then
     a fresh start (switch off and on, not hibernate):
     - a German GEOS 64 2.0 program (German geoWrite from the forum64
       disks): menus with ä ö ü ß, the German keyboard (`:` ö, `;` ä,
@@ -122,6 +123,12 @@ the German page. For the user, as only a person can judge them:
     settings, theme, favourites and mounts as before; SETTINGS.INI has
     `[geoultra] format=1`. `make test-upgrade-u64` ran the automated
     part.
+25. **Settings in groups** (#42): each group (Look, System, Storage,
+    Printing, Programs) opens with its tabs in the title bar; every tab
+    shows its page; a change on the Desktop page after a visit to the
+    Theme page lands in SETTINGS.INI (Save, then reopen); Compatibility:
+    the bypass switched on shows the disclaimer; Language: German, then
+    a fresh start, as in 13.
 
 **Beta 2 (0.9.1) hand tests, Friday 2026-12-04** (the user is at the
 office on Thursday; cartridge from `/SD/idi8b/geoultra/`, turbo off for

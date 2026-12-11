@@ -153,7 +153,7 @@ not the system) holds:
   geoPaint picture; `samples/brochure.pdf` and `samples/quickstart.pdf`
   are the brochure and the guide as PDF;
 - `samples/de/`: the same in German, for German GEOS programs (Settings
-  > System > Programs: German), with the GE fonts they use on the disk
+  > System > Language > Programs: German), with the GE fonts they use on the disk
   (see "GeoUltra's fonts");
 - `README.pdf`, `LICENSE` and `READ_ME_FIRST.txt`.
 
