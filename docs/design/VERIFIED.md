@@ -44,6 +44,19 @@ What was checked in VICE and on the Ultimate, and the applications tried (moved 
 
 ## Verified on hardware
 
+**The backup copy's settings (2026-12-11, Ultimate 64-II, firmware
+3.15a; #17, the user's decision of the same day):** backupu64.py with the
+user's MOUNTS.INI, SETTINGS.INI and HIBERNAT.BIN set aside and put back:
+a D64 gets its copy by default; a DNP of 40 tracks (2.5 MB, FE_MKIMG)
+gets none by default and one with `backup=all`; `backup=off` none; all
+written back. tests/engine/backuptime.py (a measurement, not in a suite): the
+hourglass after a save on mounted drives, first save with the copy at 1 /
+64 MHz: D64 1.4 / 1.2 s, D81 2.3 / 2.4 s, DNP 2 MB 3.3 / 3.5 s, DNP 8 MB
+12.5 / 13.8 s; without the copy and later saves 0.3-1.1 s; the copy is
+the firmware's (about 0.6-0.7 MB/s), the C64's speed does not matter.
+Budgets after the change: INIT and DRVEXT exactly full
+(for the next sweep).
+
 **Beta 3 hand tests, first part (2026-12-11, Ultimate 64-II, firmware
 3.15a; the user):** the pointer a program sets (#15), geoPaint from a
 folder above (#16), themes with a palette and task switches (#19), the

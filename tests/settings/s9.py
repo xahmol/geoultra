@@ -120,6 +120,13 @@ def main():
         g.png("settings-s9-disc")                           # since 2026-12-10: the
         press(DLG_X + 17 * 8 + 20, DLG_Y + 72 + 8, t=3)     # disclaimer, its OK
         check("bypass on: protection=bypass", b"protection=bypass\r\n" in settings_text(), True)
+        y_bk = 16 + 20 + 20 - 3                             # the backup row (pcompat.s):
+        press(290 + 3, y_bk, t=3)                           # all
+        check("backup: all", b"backup=all\r\n" in settings_text(), True)
+        press(172 + 3, y_bk, t=3)                           # none
+        check("backup: none (backup=off)", b"backup=off\r\n" in settings_text(), True)
+        press(212 + 3, y_bk, t=3)                           # small images: the default
+        check("backup: small images (no key)", b"backup=" in settings_text(), False)
         inst = next(int(l.split()[1], 16) for l in open(os.path.join(ROOT, "build", "kernal64.lbl"))
                     if l.split()[2] == ".installOn")
         before = settings_text()

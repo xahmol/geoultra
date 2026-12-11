@@ -16,7 +16,7 @@
         .include "engine.inc"
         .include "drvflags.inc"
 
-        .import SysRAMOp
+        .import SysRAMOp, backupAll
 
 SYS_BANK        = 1
 MIN_TRACKS      = 2             ; native: track 1 and one more at least
@@ -92,7 +92,14 @@ Want:   lda mTracks
 ; X = FE_NOT_SUPPORTED when the BAM shows a used block after the last
 ; track; larger, the new tracks' blocks set free; then the BAM's last
 ; track = the size, mTracks = it, mResz = F_RESIZED | F_DIRTY. Else X = 0.
-Then:   ldx #0
+Then:   jsr Resize              ; then a large DNP: no backup copy,
+        lda mResz               ; unless backup=all (the user, 2026-12-11;
+        BACKUP_LARGE mType, mTracks ; drvflags.inc)
+        sta mResz
+        rts                     ; (X: Resize's)
+
+; Resize: another size wanted (mWant): the BAM made for it.
+Resize: ldx #0
         lda mType               ; (native images only: mFile is theirs)
         cmp #DRV_NATIVE
         bne @end

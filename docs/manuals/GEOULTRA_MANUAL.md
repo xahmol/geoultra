@@ -616,13 +616,53 @@ program on another drive. The clipboard menu:
 Drives A to D hold disk images from the Ultimate. While mounted, an
 image is kept whole in the REU, and changes are written back to the
 image file a few seconds after a program writes (and before a program
-or GeoUltra ends). Before the first write after mounting, GeoUltra
-keeps a copy of the image in `GEOULTRA/BACKUP/`. The mouse pointer is
-an hourglass while an image is written back and while the session is
-saved: that copy takes about 10 seconds for an 8 MB image, so a program
-may seem not to react for a moment after its first save. For large
-images you can switch the copy off with `backup=off` in `SETTINGS.INI`
-(see "Files on the stick"); then keep your own copies.
+or GeoUltra ends). The mouse pointer is an hourglass while an image is
+written back, while its backup copy is made (below) and while the
+session is saved.
+
+### The backup copy
+
+GeoUltra writes changes straight into your image files on the stick or
+SD card, which for most people are the only copies. So before the
+first write to an image after it was mounted, GeoUltra copies the whole
+file into `GEOULTRA/BACKUP/`, under its own name (replacing the copy
+from the time before). If the image is damaged later in that session,
+by a program that writes nonsense, a power cut while it is written, or
+a fault in GeoUltra (this is a beta), the copy in `BACKUP/` is the image
+as it was when you started: copy it back over the damaged one on a PC.
+
+The copy costs time, once per image per start, at its first save.
+During that time the pointer is an hourglass and the program does not
+react. The C64's speed (the U64's turbo) makes no difference: the copy
+is made by the Ultimate itself, file to file on the stick, while the C64
+only waits for it to finish. Measured on an Ultimate 64 Elite II
+(firmware 3.15a, a USB stick; the same at 1 MHz and at 64 MHz), the time
+the pointer stays an hourglass after a save:
+
+| Image | First save, with the copy | First save without the copy, and every later save |
+| --- | --- | --- |
+| D64 (170 KB) | about 1.5 s | about 0.3 s |
+| D81 (800 KB) | about 2.5 s | about 0.4 s |
+| DNP, 2 MB | about 3.5 s | about 0.5 s |
+| DNP, 8 MB | about 13 s | up to about 1 s |
+| DNP, 16 MB | about 25-28 s (estimated, not measured) | about 1 s |
+
+So the copy adds about 1.5 seconds per MB of image; an SD card or
+another stick may be faster or slower. It also takes room on the stick:
+one copy of every image you write to.
+
+Settings > Programs > Compatibility > **Backup copy** has three choices
+(the `backup=` key in `SETTINGS.INI`'s `[system]` section):
+
+| Choice | Key | Copied | For |
+| --- | --- | --- | --- |
+| **none** | `backup=off` | nothing | the fastest first save; only if you keep your own copies of every image (a copy of the `GEOULTRA` folder and your images on a PC) |
+| **small images** (the default) | no key | every D64, D71 and D81, a DNP up to 2 MB | a safety net where it costs at most about 3.5 seconds once per image per start; large DNPs are left to your own copies |
+| **all** | `backup=all` | every image, also large DNPs | the most protection; accept a wait of about 13 seconds (8 MB) to half a minute (16 MB) at the first save to a large DNP after every start |
+
+Whichever you choose, keep copies of images that matter to you
+elsewhere too: `BACKUP/` holds only the state at the start of the last
+session, and it is on the same stick as the images themselves.
 
 Drive E is GeoUltra's system drive inside the cartridge: the desktop,
 Settings, gush, GU PostScript, GU Folder, the GU fonts and printer
@@ -833,7 +873,7 @@ so on their page.
 | **Start** (System) | the auto-exec programs the cold start runs before the desktop, in order (add from the drives, remove, up, down). Holding SHIFT at power-on skips them |
 | **Printing** (Printing) | the printer (see "Printing"); the serial bus timing (standard, fast); the fonts in programs' lists (all, or system only); GU PostScript's paper and look |
 | **Language** (System) | the character set of programs, **English** or **German** (German GEOS programs: the German keyboard, and the system font with ä ö ü ß Ä Ö Ü § where German GEOS has them), from the next fresh start; GeoUltra's own screens in other languages come here later |
-| **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (on, off); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |
+| **Compatibility** (Programs) | what helps old programs run, from the next fresh start: the year-2000 correction (on, off); the backup copy of an image at its first write-back (none, small images up to 2 MB: the default, all); the protection bypass for licensed copies (off, on: see "Serial numbers"); install mode, at once and until the next start, for installing programs from their original disks (off, on: see "Installing programs from their original disks") |
 | **Serials** (Programs) | the serial number GeoUltra gives and the serials per application (see "Serial numbers") |
 
 Everything is kept in `GEOULTRA/SETTINGS.INI` on the stick, a plain
@@ -1390,7 +1430,7 @@ first found):
 | `HIBERNAT.BIN` | a hibernated session |
 | `FONTS.DNP` | the system fonts |
 | `THEMES/` | the themes |
-| `BACKUP/` | a copy of each image before its first write after mounting |
+| `BACKUP/` | a copy of each image (up to 2 MB, or all with `backup=all`) before its first write after mounting |
 | `print/` | PDF and PostScript files |
 | `fonts/` | font CVTs to install (the top) and a library (subfolders) |
 | `bin/` | your own gush commands |
@@ -1405,7 +1445,8 @@ start=gush           (gush instead of the desktop)
 serial=12AB          (none: the boot disk's; 4755: GeoUltra's own)
 protection=bypass    (the bypass; leave out for off)
 y2k=off              (no year-2000 correction, see "Limits"; on without it)
-backup=off           (no backup copy in BACKUP/ before an image's first write; on without it)
+backup=off           (no backup copy in BACKUP/ before an image's first write;
+                      without the key: images up to 2 MB; backup=all: every image)
 diskfonts=hide       (programs' font lists: only the system fonts)
 autoexec=/a/CONFIGURE (one line per auto-exec program, in order)
 legacy=1024          (the REU older applications see per task, KB: 512-4096; default 512)

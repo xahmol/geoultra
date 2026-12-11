@@ -24,6 +24,8 @@ ROW0            = PAGE_TOP + 20 ; the rows' baselines
 DY              = 20
 COL1            = 172
 COL2            = 236
+BK_SMALL        = 212           ; the backup row's three options
+BK_ALL          = 290
 INST_Y          = ROW0 + 3 * DY ; install mode's row (not an INI key)
 NOTE_Y          = ROW0 + 4 * DY - 3 ; the notes and the disclaimer
 NOTE_X          = PAGE_LEFT + 2
@@ -265,11 +267,12 @@ Rows:   .byte 3
         .byte 2, 0
         .word COL1, TOn, 0
         .word COL2, TOff, VOff
-        .byte ROW0 + DY                 ; the backup copy (writeback.s)
-        .word LBackup, SSystem, KBackup
-        .byte 2, 0
-        .word COL1, TOn, 0
-        .word COL2, TOff, VOff
+        .byte ROW0 + DY                 ; the backup copy (writeback.s; the
+        .word LBackup, SSystem, KBackup ; user, 2026-12-11: none, images up
+        .byte 3, 1                      ; to 2 MB (the default, no key), all)
+        .word COL1, TNone, VOff
+        .word BK_SMALL, TSmall, 0
+        .word BK_ALL, TAll, VAll
         .byte ROW0 + 2 * DY             ; the protection bypass (bypass.s)
         .word LBypass, SSystem, KProt
         .byte 2, 0
@@ -331,6 +334,10 @@ InstC:  .byte "Start GeoUltra afresh afterwards;", 0
 InstD:  .byte "see the manual before normal work.", 0
 TOn:            .byte "on", 0
 TOff:           .byte "off", 0
+TNone:          .byte "none", 0
+TSmall:         .byte "small images", 0
+TAll:           .byte "all", 0
+VAll:           .byte "all", 0
 TEnglish:       .byte "English", 0
 TGerman:        .byte "German", 0
 VOff:           .byte "off", 0

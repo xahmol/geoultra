@@ -32,7 +32,7 @@
 .ifdef BYPASS
         .import bypassOn        ; (the serial bypass module: BYPASS=1 only)
 .endif
-        .import y2kOff, nationality, backupOff
+        .import y2kOff, nationality, backupOff, backupAll
         .import uciPresent, wbPending, serialNumber, hibLimit, SetDevice, FindFile
         .import GetFHdrInfo, fontsOn, guPrnFast
 
@@ -567,12 +567,19 @@ ReadSettings:
 @serial5:
         cmp #'B'                ; "ACKUP=OFF": no backup copy before an
         bne @serial7            ; image's first write-back (busy.s, #17;
-        ldx #backupKey - keys   ; on without the key)
-        jsr Match
-        bne @skip0
+        ldx #backupKey - keys   ; on without the key, for images up to
+        jsr Match               ; BACKUP_TRACKS; "ACKUP=ALL": all)
+        bne @ball
         lda #F_BACKUP
         sta backupOff
         jmp @skip
+@ball:  jsr KeyBack
+        ldx #backupAllKey - keys
+        jsr Match
+        bne @skip0
+        lda #$80
+        sta backupAll
+@skip2: jmp @skip               ; (a stepping stone for the branches below)
 @serial7:
         cmp #'C'                ; "HARSET=DE": the German character set for
         bne @serial6            ; programs (#32): nationality = 1 as German
@@ -584,7 +591,7 @@ ReadSettings:
         jmp @skip
 @serial6:
         cmp #'S'
-        bne @skip0
+        bne @skip2
         ldx #serialKey - keys   ; "ERIAL="
         jsr Match
         beq @isSerial
@@ -639,6 +646,11 @@ PointerInit:
         .byte 86, 0
 @end:   rts
 
+; Large: A | F_BACKUP for a DNP of more than BACKUP_TRACKS tracks, unless
+; backup=all: no backup copy for it (drvflags.inc). Destroys Y.
+Large:  BACKUP_LARGE type, tracks
+        rts
+
 ; KeyBack: r1 back at the key's start (keyAt).
 KeyBack:
         lda keyAt
@@ -657,6 +669,7 @@ slowKey:        .byte "LOW=", 0
 startKey:       .byte "TART=GUSH", 0
 charKey:        .byte "HARSET=DE", 0
 backupKey:      .byte "ACKUP=OFF", 0
+backupAllKey:   .byte "ACKUP=ALL", 0
 .ifdef BYPASS
 protKey:        .byte "ROTECTION=BYPASS", 0
 .endif
@@ -1332,6 +1345,7 @@ Enter:  lda drive
         sta TABLE+$22,x
         lda resized             ; F_RESIZED or 0, F_NOLONG
         ora wantNoLong
+        jsr Large               ; (F_BACKUP: no backup copy)
         sta TABLE+$23,x
         lda drive               ; the log: type and bank
         asl

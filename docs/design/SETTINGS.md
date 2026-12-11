@@ -198,7 +198,8 @@ groups of up to four tabs. A group opens on its first page; a tab shows its
 page (settings.s Groups, DrawTabs, PressTab, SetPage; tabX/tabXH the
 tabs' edges, which tests/settings/pages.py reads). The **Compatibility**
 page (pcompat.s, overlay 1): the year-2000 correction (`y2k=off`), the
-backup copy at the first write-back (`backup=off`) and the protection
+backup copy at the first write-back (none `backup=off`, small images up
+to 2 MB without a key, all `backup=all`; the user, 2026-12-11) and the protection
 bypass (`protection=bypass`, from the Serials page, with its
 disclaimer), all from the next fresh start; install mode (`FE_INSTALL`,
 the user's decision of 2026-12-11: at once, until the next fresh start,

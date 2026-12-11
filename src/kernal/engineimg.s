@@ -20,7 +20,7 @@
         .include "drvflags.inc"
 
         .import OvlCall, SysRAMOp, folderT, folderS, drvTracks, drvFlags
-        .import natLoaded, WriteBackNow, hibState
+        .import natLoaded, WriteBackNow, hibState, backupAll
         .import sysActive, sysType, sysCurType, sysBase, sysFlags
         .import sysTracks, sysFolderT, sysFolderS, sysSlot
         .import imgFlags, imgBank, imgType, imgTracks, uTouch
@@ -238,8 +238,9 @@ Show:   ldx mSlot
         sta ramBase,x
         lda drvFlags,x
         sta sysFlags
-        lda imgFlags            ; (its backup made, a write-back owed)
-        and #F_BACKUP | F_DIRTY
+        lda imgFlags            ; (its backup made, a write-back owed;
+        and #F_BACKUP | F_DIRTY ; a large DNP: none, drvflags.inc)
+        BACKUP_LARGE mType, mTracks
         sta drvFlags,x
         lda drvTracks,x
         sta sysTracks

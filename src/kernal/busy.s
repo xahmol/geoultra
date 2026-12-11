@@ -10,7 +10,7 @@
         .include "geos.inc"
         .include "drvflags.inc"
 
-        .export KGlass, DrivePrep, backupOff
+        .export KGlass, DrivePrep, backupOff, backupAll
         .import drvFlags
 
         .segment "DRVEXT"
@@ -40,6 +40,8 @@ KGlass: txa
         rts
 
 backupOff:      .byte 0         ; F_BACKUP: backup=off (mount.s)
+backupAll:      .byte 0         ; $80: backup=all, large images too (the
+                                ; user, 2026-12-11; mount.s, enginesize.s)
 
 Hourglass:
         .include "hourglass.inc"
