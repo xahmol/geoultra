@@ -91,8 +91,10 @@ Ov_LangDraw:
         sta r0L
         lda #>LNote2
         sta r0H
-        lda #<NOTE_X
+        lda #<NOTE_X            ; (PutString moved r11 past 255: both bytes)
         sta r11L
+        lda #>NOTE_X
+        sta r11H
         lda #ROW0 + 2 * DY + 11
         sta r1H
         jmp PutString

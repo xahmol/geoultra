@@ -269,6 +269,9 @@ DrawTabs:
         lda #>(SCREEN_RIGHT - 1)
         sta r4H
         jsr Rectangle
+        lda #TITLE_LINE         ; the line under the bar whole again: the
+        jsr HLine               ; shown tab's inversion took its piece out,
+                                ; which the new tabs need not cover
         lda #<(SIDE_LINE + 2)
         sta tabX
         lda #>(SIDE_LINE + 2)

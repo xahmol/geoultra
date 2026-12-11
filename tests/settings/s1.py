@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
 from gushvice import Gush, OUT, harness, KEY_STUB  # noqa: E402
 from vicemon import RESP_CHECKPOINT  # noqa: E402
 
-PAGE_DESKTOP, PAGE_SYSTEM, PAGE_LANG = 1, 2, 11
+PAGE_DESKTOP, PAGE_SYSTEM, PAGE_PRINTING, PAGE_LANG = 1, 2, 8, 11
 CHAR_Y = 16 + 20                        # pcompat.s: the Language page's row
 CHAR_ENGLISH_X, CHAR_GERMAN_X = 172, 236  # (#32; the System page's until 2026-12-10)
 SIDE_TOP, SIDE_ROW = 16, 16           # (settings.inc; from 16 since 2026-11-19)
@@ -123,11 +123,18 @@ def main():
         g.png("settings-s1-rows")
         g.png("settings-s1-chosen")
         goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_LANG)      # System > Language: German
+        row = bytes(v.mem_get(0xA000 + 10 * 320 + 12 * 8, 0xA000 + 10 * 320 + 39 * 8 - 1))
+        check("the Language page's second note line drawn (card row 10, y 80-87)",
+              any(row), True)
         press(CHAR_GERMAN_X + 3, CHAR_Y - 3)
         check("Programs German: [system] charset=de", ini().endswith(b"[system]\r\ncharset=de\r\n"), True)
         g.png("settings-s1-charset")
         press(CHAR_ENGLISH_X + 3, CHAR_Y - 3)
         check("Programs English again: charset= out", b"charset" in ini(), False)
+        goto(press, lambda a: v.mem_get(a, a)[0], s, PAGE_PRINTING)  # from the fourth tab
+        line = [v.mem_get(a, a)[0] for a in range(0xA000 + 320 + 11 * 8 + 7, 0xA000 + 320 + 39 * 8, 8)]
+        check("Language, then Printing: the line under the tabs whole right of the open tab (y 15, x 128-311)",
+              line[5:], [0xFF] * 23)     # (x 88-127: the open Printing tab's own gap)
         press(*CANCEL_XY)
         g.png("settings-s1-cancel")
         press(*YES_XY, t=10)
