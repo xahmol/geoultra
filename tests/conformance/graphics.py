@@ -24,6 +24,12 @@ CASES = [
          r={"r3": 0, "r4": 319, "r11L": 199}, compare=SCREENS),
     dict(name="HorizontalLine x above 255", routine="HorizontalLine", a=0x0F,
          r={"r3": 250, "r4": 270, "r11L": 7}, compare=SCREENS),
+    # x2 = $3F01, the bytes of 319 swapped (the German geoSpell's start
+    # screen, issue #51): GEOS 2.0 draws 33 cards and stays on the screen.
+    dict(name="HorizontalLine wild x2 ($3F01)", routine="HorizontalLine", a=0xAA,
+         r={"r3": 0, "r4": 0x3F01, "r11L": 100}, compare=SCREENS),
+    dict(name="Rectangle wild x2 ($3F01), fore only", routine="Rectangle", pattern=CHECKER,
+         disp=0x80, r={"r2L": 192, "r2H": 199, "r3": 0, "r4": 0x3F01}, compare=SCREENS),
     dict(name="VerticalLine solid", routine="VerticalLine", a=0xFF,
          r={"r3L": 10, "r3H": 60, "r4": 33}, compare=SCREENS),
     dict(name="VerticalLine pattern", routine="VerticalLine", a=0xA6,

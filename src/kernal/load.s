@@ -25,7 +25,7 @@ JT_START        = $C100         ; the GEOS 2.0 jump table
 JT_SIZE         = $01D7
 JT_COPY         = $1000         ; its copy in REU bank 1
         .import FindFile, ReadFile, GetFHdrInfo, CopyFString
-        .import SysRAMOp, SaveState, RestoreState, InitGEOEnv
+        .import SysRAMOp, SaveState, RestoreState, InitGEOEnv, JtRamOp
         .import UseSystemFont, MainLoopCall, KeyReset, DoDlgBox, SetDevice
         .import IrqEntry, NmiEntry, SetPattern, Rectangle, TodMode, OvlCall
         .import OvInitGEOEnv
@@ -235,7 +235,7 @@ RepairJumpTab:
         sta r2H
         lda #1                  ; SYS_BANK
         sta r3L
-        jmp SysRAMOp
+        jmp JtRamOp             ; (graphics.s: also BitmapUp's stores back)
 
         .segment "IOCODE"       ; (under I/O, as in GEOS 2.0)
 

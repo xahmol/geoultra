@@ -13,7 +13,8 @@
         .export i_RecoverRectangle, i_ImprintRectangle, BitmapUp, i_BitmapUp
         .export BitmapClip, BitOtherClip
         .export DrawPoint, TestPoint, DrawLine, InlineArgs, InlineReturn
-        .import patterns, OvlCall
+        .import patterns, OvlCall, SysRAMOp
+        .export JtRamOp
 
         .segment "DATA"
 
@@ -182,12 +183,13 @@ LineOp:
         lda #1                  ; (GEOS 128's DOUBLE_W/ADD1_W flags then
 @page:  sta r7H                 ; stay on the screen and out of the kernal)
         jsr AddR7
-        lsr r8H
-        ror r8L
-        lsr r8H
-        ror r8L
-        lsr r8H
-        ror r8L
+        lsr r8H                 ; cards: one 16-bit shift, then two of the
+        ror r8L                 ; low byte only, as GEOS 2.0 (its
+        lsr r8L                 ; HorizontalLine): the same for x up to
+        lsr r8L                 ; 319, at most 63 for a wild x2 (the German
+                                ; geoSpell draws to x = $3F01, issue #51;
+                                ; three 16-bit shifts gave 223 cards, past
+                                ; the screen into the kernal)
         lda r3L
         and #7
         tax
@@ -579,7 +581,8 @@ inlineLen:      .res 1
 
 ; BitmapUp: r0 = compacted bitmap, r1L = x in cards, r1H = y, r2L =
 ; width in cards, r2H = height in lines; drawn per dispBufferOn.
-; Destroys A, X, Y, r0-r9L.
+; Destroys A, X, Y, r0-r9L. Its first bytes and BitmapLine's stores are
+; searched for by geoBASIC (BitmapLine's header, issue #50).
 ;
 ; Compaction (HG2G2022, "GEOS Compacted Bitmap Format"): COUNT 1-127
 ; repeats the next byte COUNT times, 129-219 copies the next COUNT-128
@@ -666,53 +669,60 @@ Skip:   tax
         .segment "CODE"
 
 ; BitmapLine: r2L bytes of the stream to line r1H from card r1L.
+; Uses r3H (bytes left), r5/r6 (GetScanLine's line bases, moved on by a
+; page past x = 256) and r9L (Y kept over BitmapByte, which uses Y).
+; Each byte is written with "sta (r5),y" and then "sta (r6),y", Y the
+; offset within the line: geoBASIC 1.0 (issue #50) follows BitmapUp's
+; jump-table entry, finds "jsr <this routine>" / "inc r1H" there and in
+; this routine the bytes $91 $0C, and changes them to $11/$24/$91 with
+; the next store's operand made $0C, to OR a bitmap onto the screen.
+; So BitmapUp must start with that jsr and inc r1H (no other $20 byte
+; before it), and these two stores must be the first $91 $0C here, in
+; the first 256 bytes, in this order. Behaviour observed in VICE
+; (geoBASIC's start code); GEOS 2.0 writes its lines the same way
+; (mist64/geos, bitmapup.s, read for the behaviour only).
 BitmapLine:
         ldx r1H
         jsr GetScanLine
-        lda r1L                 ; r7/r8 = r5/r6 + x * 8
-        sta r7L
-        lda #0
-        asl r7L
-        rol
-        asl r7L
-        rol
-        asl r7L
-        rol
-        sta r7H
-        clc
-        lda r5L
-        adc r7L
-        sta r8L
-        lda r5H
-        adc r7H
-        sta r8H
-        clc
-        lda r6L
-        adc r7L
-        sta r7L
-        lda r6H
-        adc r7H
-        sta r7H
         lda r2L
-        sta r9L
-@byte:  jsr BitmapByte
-        ldy #0
-        sta (r8),y
-        sta (r7),y
+        sta r3H
+        lda r1L
+        cmp #$20                ; x of 256 or more: the next page
+        bcc blLow
+        inc r5H
+        inc r6H
+blLow:   asl
+        asl
+        asl
+        tay
+blByte:  sty r9L
+        jsr BitmapByte
+        ldy r9L
+bmStore1:
+        sta (r5),y              ; (geoBASIC patches these two: above)
+bmStore2:
+        sta (r6),y
+        tya
         clc
-        lda r8L
         adc #8
-        sta r8L
-        bcc @b
-        inc r8H
-@b:     clc
-        lda r7L
-        adc #8
-        sta r7L
-        bcc @next
-        inc r7H
-@next:  dec r9L
-        bne @byte
+        bcc blSame
+        inc r5H
+        inc r6H
+blSame:  tay
+        dec r3H
+        bne blByte
+        rts
+
+; JtRamOp (RepairJumpTab's and SaveJumpTab's transfer, load.s): SysRAMOp,
+; then BitmapLine's two stores as built, so that geoBASIC's change
+; (above; it leaves the second store on r5 when it quits) does not stay
+; for the next program or the desktop. X from SysRAMOp; destroys A, Y.
+JtRamOp:
+        jsr SysRAMOp
+        lda #$91                ; sta (zp),y
+        sta bmStore1
+        lda #r6
+        sta bmStore2+1
         rts
 
 ; Next byte of the compacted stream at r0.
