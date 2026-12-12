@@ -80,6 +80,17 @@ leaves the desktop visible on the right: the program's own coordinate
 ($3F01 for 319), the same on GEOS 2.0 in VICE; left as it is (the user).
 geoBASIC starts on the U64 with its option box; after Quit the desktop
 draws as it should (the kernal puts BitmapUp's stores back, #50).
+With the 0.9.2 Beta 3 build (2026-12-12 evening; the upgrade tests
+s12u64 and d55u64 passed on the U64 first, 123 checks): 7 (Beta 2 from
+test/beta2/, hibernated, then 0.9.2's crt and cfg) works: one box said
+"GeoUltra was updated from 0.9.1 to 0.9.2. A session of another build
+is kept as HIBERNAT.OLD.", then the settings, theme, favourites and
+mounts as before. The "updated" part came from the version= that the
+0.9.1-numbered development builds after Beta 2 wrote into the user's
+SETTINGS.INI; the Beta 2 release itself writes none, so a Beta 2 user
+sees only the HIBERNAT.OLD note (as the release notes say). 6 works:
+CTRL held at the start gave "Safe start (CTRL held): this session uses
+the defaults. Fix the settings in Settings, then restart." (#23, #24).
 
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.

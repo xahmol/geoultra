@@ -5,7 +5,7 @@ The changes in each release, newest first. Each release's notes on
 detail, the upgrade steps and the known problems. What is planned is in
 [ROADMAP.md](ROADMAP.md).
 
-## 0.9.2 Beta 3 (not yet released)
+## 0.9.2 Beta 3 (2026-12-12)
 
 Fixes the problems reported on Beta 2, makes upgrades safe, adds German
 GEOS programs and a disk validator, and lets more existing programs run.
