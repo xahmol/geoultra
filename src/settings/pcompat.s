@@ -120,7 +120,10 @@ InstBoxes:
         lda #FE_INSTALL
         jsr FileEngine
         lda r0L
-        asl                     ; (bit 7: on, the second box)
+        cpx #0                  ; (a build without the bypass module,
+        beq :+                  ; BYPASS=0: no install mode, r0L left
+        lda #0                  ; as it was: off)
+:       asl                     ; (bit 7: on, the second box)
         lda #0
         rol
         sta inForce

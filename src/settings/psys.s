@@ -810,7 +810,6 @@ LIST_X          = 150
 LIST_W          = 104
 LIST_ROW        = 10
 HIB_Y           = PAGE_BOTTOM - 8 ; the hibernation row's baseline
-CHAR_Y          = HIB_Y - 18    ; the programs' character set (charset=)
 BTN_X           = LIST_X + LIST_W + 8
 
 Rows:   .byte 2                 ; (the programs' characters: the

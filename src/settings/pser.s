@@ -953,15 +953,11 @@ AskMax: .byte 12
 
 ListT:          .byte BOLDON, "Per application", PLAINTEXT, 0
 LSerial:        .byte "Serial", 0
-LBypass:        .byte "Bypass", 0
 TBoot:          .byte "boot disk", 0
 TFixed:         .byte "fixed", 0
 TOwn:           .byte "GeoUltra", 0
-TOff:           .byte "off", 0
-TOn:            .byte "on", 0
 VOwn:           .byte .sprintf("%04X", SERIAL), 0      ; (GeoUltra's own, written
                                 ; as a fixed number: the kernal needs no key)
-VBypass:        .byte "bypass", 0
 SSystem:        .byte "system", 0
 SSerials:       .byte "serials", 0
 SectT:          .byte "serials"
