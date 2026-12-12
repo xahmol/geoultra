@@ -1,0 +1,139 @@
+# GeoUltra changelog
+
+The changes in each release, newest first. Each release's notes on
+[GitHub Releases](https://github.com/xahmol/geoultra/releases) give more
+detail, the upgrade steps and the known problems. What is planned is in
+[ROADMAP.md](ROADMAP.md).
+
+## 0.9.2 Beta 3 (not yet released)
+
+Fixes the problems reported on Beta 2, makes upgrades safe, adds German
+GEOS programs and a disk validator, and lets more existing programs run.
+
+**Programs**
+
+- German GEOS programs: Settings > System > Language > Programs: German
+  gives the German keyboard and the system font with umlauts. German
+  geoWrite, geoPaint, geoCalc, geoFile, geoChart, geoMerge and the
+  DeskPack Calendar run
+  ([#32](https://github.com/xahmol/geoultra/issues/32)).
+- Install mode: uninstalled programs whose install check refuses a RAM
+  drive (German geoWrite 2.1) install from a D64 of their original disk
+  ([#46](https://github.com/xahmol/geoultra/issues/46)).
+- A document in another folder than its program opens; it gave "Error
+  I:05" ([#47](https://github.com/xahmol/geoultra/issues/47)). Also
+  geoPaint documents below geoPaint's folder
+  ([#16](https://github.com/xahmol/geoultra/issues/16)).
+- geoBASIC and the German geoSpell start; both hung
+  ([#50](https://github.com/xahmol/geoultra/issues/50),
+  [#51](https://github.com/xahmol/geoultra/issues/51)).
+- The pointer a program or the Preference Manager sets shows
+  ([#15](https://github.com/xahmol/geoultra/issues/15)).
+- The keyboard as in GEOS 2.0: the C= characters, the up arrow, the pound
+  key and CTRL + a letter
+  ([#34](https://github.com/xahmol/geoultra/issues/34)); the C= sign in
+  the menus of Berkeley's programs
+  ([#29](https://github.com/xahmol/geoultra/issues/29)).
+- Copying in Text Manager or Photo Manager no longer garbles the menu bar
+  ([#25](https://github.com/xahmol/geoultra/issues/25)).
+- Names with "/" in them are copied, opened, renamed and deleted like
+  any other ([#26](https://github.com/xahmol/geoultra/issues/26)).
+- Themes with a palette: programs and desk accessories run in the
+  Ultimate's own palette with GEOS 2.0's black border
+  ([#19](https://github.com/xahmol/geoultra/issues/19)).
+
+**System**
+
+- Upgrades: the version is noted, a session hibernated by another
+  version is kept as HIBERNAT.OLD, CTRL at the start gives a safe start,
+  Settings > System has "defaults", and GeoUltra starts with any
+  SETTINGS.INI ([#23](https://github.com/xahmol/geoultra/issues/23),
+  [#24](https://github.com/xahmol/geoultra/issues/24),
+  [#41](https://github.com/xahmol/geoultra/issues/41)).
+- Validate checks a disk and writes its BAM anew, following Super
+  Validate by Paul B. Murdaugh, with his permission
+  ([#11](https://github.com/xahmol/geoultra/issues/11)).
+- The backup copy at an image's first save: by default only for images
+  up to 2 MB; none, small images or all
+  ([#17](https://github.com/xahmol/geoultra/issues/17)).
+- An hourglass while the desktop reads, copies or mounts, and while the
+  system writes images back or saves the session
+  ([#20](https://github.com/xahmol/geoultra/issues/20),
+  [#17](https://github.com/xahmol/geoultra/issues/17)).
+- Settings in groups with tabs; new Compatibility and Language pages
+  ([#42](https://github.com/xahmol/geoultra/issues/42),
+  [#44](https://github.com/xahmol/geoultra/issues/44),
+  [#45](https://github.com/xahmol/geoultra/issues/45)); Settings >
+  Drives > choose shows up to 128 entries per folder
+  ([#27](https://github.com/xahmol/geoultra/issues/27)).
+- The system's own boxes no longer show the desktop's coloured headings
+  through them ([#18](https://github.com/xahmol/geoultra/issues/18)).
+- Choosing the desktop in the task popup no longer starts the program
+  under its cursor.
+
+**Printing, gush and tools**
+
+- GU PostScript and `gwtool ps` replace DATE, TIME and PAGE in headers
+  and footers ([#39](https://github.com/xahmol/geoultra/issues/39)); the
+  manual says when a GU PDF file is complete
+  ([#21](https://github.com/xahmol/geoultra/issues/21)).
+- gush: `ifconfig` lists every network interface
+  ([#6](https://github.com/xahmol/geoultra/issues/6)); `gufetch` shows
+  the system at a glance.
+- The manual has an appendix on error numbers.
+- `geosdisk.py` reads G64 images of originals completely
+  ([#36](https://github.com/xahmol/geoultra/issues/36)).
+- The release archive is named `geoultra-<version>-crt.zip`
+  ([#31](https://github.com/xahmol/geoultra/issues/31)); small screen
+  leftovers are gone ([#35](https://github.com/xahmol/geoultra/issues/35)).
+
+## 0.9.1 Beta 2 (2026-12-04)
+
+Fixes the problems reported on Beta 1 and makes GeoUltra much faster at
+1 MHz.
+
+- Speed at 1 MHz: text, lines and filled areas drawn by whole screen
+  cards, menus drawn in one go, fewer redraws in lists
+  ([#12](https://github.com/xahmol/geoultra/issues/12), first part).
+- Mouse: a double-click opens files at 1 MHz
+  ([#7](https://github.com/xahmol/geoultra/issues/7)); geoPaint's scroll
+  tool moves the right way
+  ([#5](https://github.com/xahmol/geoultra/issues/5)); no pointer jump on
+  a fast move ([#4](https://github.com/xahmol/geoultra/issues/4)).
+- A USB stick in the internal port (`/USB2`) is found
+  ([#14](https://github.com/xahmol/geoultra/issues/14)).
+- File box: the drive letters work when a disk has no matching files
+  ([#3](https://github.com/xahmol/geoultra/issues/3)).
+- Copying onto a device's root on the Ultimate works; two panes: a file
+  dropped on a folder in the other pane goes into that folder.
+- Text clipped at the margins, as geoPublish's columns need
+  ([#1](https://github.com/xahmol/geoultra/issues/1)); CopyString and
+  CopyFString return the registers as GEOS 2.0 does (the Calendar,
+  [#8](https://github.com/xahmol/geoultra/issues/8)).
+- The year 2000: Berkeley's programs and the Calendar show 2026, not
+  1926, corrected in memory only
+  ([#10](https://github.com/xahmol/geoultra/issues/10)).
+- Colour in GU PDF; fonts and desk accessories from every folder above a
+  program; the print queue 1 MB again.
+- The repository clones on Windows
+  ([#2](https://github.com/xahmol/geoultra/issues/2)); C64 Ultimate
+  firmware 1.2.0 or later; a public roadmap.
+
+## 0.9.0 Beta 1 (2026-11-27)
+
+The first public beta.
+
+- A clean-room kernal with all GEOS 2.0 jump table entries, started from
+  a cartridge file on the Ultimate; geoWrite 2.1 and geoPaint 2.0 run.
+- Its own desktop: a file manager for the GEOS drives and the Ultimate's
+  file system, two panes, drag and drop, three views, six themes, disk
+  images mounted or opened like folders.
+- Tasks (several programs at once), hibernation across a power cycle,
+  one clipboard for all drives.
+- BASIC programs and games started from the desktop or gush.
+- Printing through a queue in the REU: GU Epson FX-80, GU Commodore MPS,
+  GU PDF and GU PostScript.
+- Ten GU font families; GeoUltra Settings; gush, a shell with scripts
+  and network commands; serial numbers per application.
+- PC tools: geosdisk, gwtool, gwgen, gptool, mkappsdnp, mkgeosfont;
+  samples (a brochure, a quick start guide, a letter, the logo).
