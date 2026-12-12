@@ -10,30 +10,13 @@ This is a plan, not a promise: there are no dates, and the order can
 change. The details and the reasons behind each item are in the design
 record, [docs/design/DESIGN.md](design/DESIGN.md).
 
-## Fixed in 0.9.1 Beta 2 (released 2026-12-04)
+## Fixed for the next release
 
-[Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.1-beta2).
+Nothing yet; the GitHub issues say where each one stands.
 
-- Double click at 1 MHz (Ultimate II+ or turbo off) ([#7](https://github.com/xahmol/geoultra/issues/7))
-- Much faster screen drawing at 1 MHz: text, rectangles, file list clicks (first part of [#12](https://github.com/xahmol/geoultra/issues/12))
-- geoPaint's scroll tool ([#5](https://github.com/xahmol/geoultra/issues/5))
-- 1351 mouse: pointer jumping to the other screen edge on a fast move ([#4](https://github.com/xahmol/geoultra/issues/4))
-- File box: drive letters working when the list is empty ([#3](https://github.com/xahmol/geoultra/issues/3))
-- Calendar (DeskPack): month title ([#8](https://github.com/xahmol/geoultra/issues/8))
-- Year 2000: Berkeley's programs (geoWrite, geoMerge, geoPublish, geoLaser, geoPubLaser) and Calendar show 2026, not 1926; corrected in memory only ([#10](https://github.com/xahmol/geoultra/issues/10))
-- Fonts and desk accessories found in every folder above the current one, not only in the root
-- Colour in GU PDF: geoPaint pictures printed with their ink and background colours (in geoPaint's colour mode)
-- Text clipped at the margins (geoPublish columns) ([#1](https://github.com/xahmol/geoultra/issues/1))
-- The repository can be cloned on Windows ([#2](https://github.com/xahmol/geoultra/issues/2))
-- A USB stick in the Ultimate's internal port (`/USB2`) found and shown ([#14](https://github.com/xahmol/geoultra/issues/14))
-- Copying onto a device's root (for example a file from the SD card onto `usb0` in the sidebar) works; a copy that would lose a long name is refused before anything is deleted
-- GU PDF: a black and white geoPaint picture prints on white again, not on the screen's grey
-- Two panes: a file dropped on a folder in the other pane goes into that folder (it went into the other pane's own folder)
+## Fixed in 0.9.2 Beta 3 (released 2026-12-12)
 
-## Fixed for the next release (0.9.2 Beta 3)
-
-In the test build, waiting for hand tests; the GitHub issues say where
-each one stands.
+[Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.2-beta3).
 
 - The pointer a program or GEOS 2.0's Preference Manager sets now shows (geoPaint's tools, geoCalc's column pointer, a pointer drawn in the Preference Manager) ([#15](https://github.com/xahmol/geoultra/issues/15))
 - Opening a geoPaint document by double-clicking it when geoPaint lies in a folder above the document ([#16](https://github.com/xahmol/geoultra/issues/16))
@@ -66,6 +49,27 @@ each one stands.
 - The German geoSpell hung at its start: its start screen draws a rectangle to x = $3F01 (319 with the bytes swapped), which GeoUltra drew far past the screen into the system; lines now count their cards as GEOS 2.0 does ([#51](https://github.com/xahmol/geoultra/issues/51))
 - Settings: the Language page's second note line was missing ([#44](https://github.com/xahmol/geoultra/issues/44)); gaps in the line under the tabs after switching groups or tabs ([#45](https://github.com/xahmol/geoultra/issues/45))
 
+## Fixed in 0.9.1 Beta 2 (released 2026-12-04)
+
+[Release notes and download](https://github.com/xahmol/geoultra/releases/tag/v0.9.1-beta2).
+
+- Double click at 1 MHz (Ultimate II+ or turbo off) ([#7](https://github.com/xahmol/geoultra/issues/7))
+- Much faster screen drawing at 1 MHz: text, rectangles, file list clicks (first part of [#12](https://github.com/xahmol/geoultra/issues/12))
+- geoPaint's scroll tool ([#5](https://github.com/xahmol/geoultra/issues/5))
+- 1351 mouse: pointer jumping to the other screen edge on a fast move ([#4](https://github.com/xahmol/geoultra/issues/4))
+- File box: drive letters working when the list is empty ([#3](https://github.com/xahmol/geoultra/issues/3))
+- Calendar (DeskPack): month title ([#8](https://github.com/xahmol/geoultra/issues/8))
+- Year 2000: Berkeley's programs (geoWrite, geoMerge, geoPublish, geoLaser, geoPubLaser) and Calendar show 2026, not 1926; corrected in memory only ([#10](https://github.com/xahmol/geoultra/issues/10))
+- Fonts and desk accessories found in every folder above the current one, not only in the root
+- Colour in GU PDF: geoPaint pictures printed with their ink and background colours (in geoPaint's colour mode)
+- Text clipped at the margins (geoPublish columns) ([#1](https://github.com/xahmol/geoultra/issues/1))
+- The repository can be cloned on Windows ([#2](https://github.com/xahmol/geoultra/issues/2))
+- A USB stick in the Ultimate's internal port (`/USB2`) found and shown ([#14](https://github.com/xahmol/geoultra/issues/14))
+- Copying onto a device's root (for example a file from the SD card onto `usb0` in the sidebar) works; a copy that would lose a long name is refused before anything is deleted
+- GU PDF: a black and white geoPaint picture prints on white again, not on the screen's grey
+- Two panes: a file dropped on a folder in the other pane goes into that folder (it went into the other pane's own folder)
+
+
 ## In progress
 
 - Speed at 1 MHz: the rest of the desktop and the kernal measured action by action, and every unnecessary redraw removed ([#12](https://github.com/xahmol/geoultra/issues/12), [#20](https://github.com/xahmol/geoultra/issues/20))
@@ -73,12 +77,12 @@ each one stands.
 ## Planned
 
 Before 1.0 (the Ultimate 64 family: Ultimate 64, Ultimate 64 Elite,
-C64 Ultimate; and a C64 with an Ultimate II+ or II+L). A Beta 3 comes
-first, with the fixes above, the new upgrade path and German GEOS
-programs ([#32](https://github.com/xahmol/geoultra/issues/32)), so testers
-can try them before 1.0; the Ultimate II+ basics follow in a Beta 4 or 1.0:
+C64 Ultimate; and a C64 with an Ultimate II+ or II+L). Beta 3 brought
+the new upgrade path and German GEOS programs
+([#32](https://github.com/xahmol/geoultra/issues/32)); the Ultimate II+
+basics follow in a Beta 4 or 1.0.
 
-First after Beta 3 (the user, 2026-12-10), in this order: the speed at
+First after Beta 3 (decided 2026-12-10), in this order: the speed at
 1 MHz for the Ultimate II+ ([#12](https://github.com/xahmol/geoultra/issues/12)),
 the REU's use reorganised, and resizing DNP images (both to be worked
 out in detail first). Then:
