@@ -98,7 +98,7 @@ After 1.0:
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
-- Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
+- Wheels compatibility: programs that need Wheels' own extensions (Todd Elliott's geoPublish upgrade, DotView, Maurice Randall's PostPrint and Wave64; [#30](https://github.com/xahmol/geoultra/issues/30)). Programs that ask for a SuperCPU or SuperRAM (PostPrint III) are not a target: the Ultimate's turbo and REU do the same job through different hardware, so such a program either works or it does not, with no promise either way
 - PostScript printing from geoPublish
 - Text and PostScript files that keep a GEOS header link (Wrong Is Write's output) copied to the Ultimate as plain files, and a way to make such a file plain on its drive
 - An upgrade tool on the PC that copies a new version to the stick
