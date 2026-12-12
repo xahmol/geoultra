@@ -63,6 +63,7 @@ subtitle: Version 0.9.1 (Beta 2), Ultimate 64 family
 <li><a href="#serial-numbers">Serial numbers</a>
 <ul>
 <li><a href="#the-bypass">The bypass</a></li>
+<li><a href="#installing-programs-from-their-original-disks">Installing programs from their original disks</a></li>
 </ul></li>
 <li><a href="#gush-the-shell">gush, the shell</a>
 <ul>
@@ -80,6 +81,11 @@ subtitle: Version 0.9.1 (Beta 2), Ultimate 64 family
 </li>
 <li><a href="#what-was-tested">What was tested</a>
 </li>
+<li><a href="#appendix-error-numbers">Appendix: error numbers</a>
+<ul>
+<li><a href="#geos-disk-errors">GEOS disk errors</a></li>
+<li><a href="#geoultras-own-errors">GeoUltra&#x27;s own errors</a></li>
+</ul></li>
 </ul>
 <!-- /toc -->
 
@@ -1563,3 +1569,69 @@ a 16 MB REU):
 
 Reports of what works and what does not are welcome: see
 `CONTRIBUTING.md` for what a bug report needs.
+
+# Appendix: error numbers
+
+Error numbers come from three places, each with its own way of writing
+them:
+
+- **A program's own message box**, such as geoWrite's "Error I:05
+  opening file" (German geoWrite: "Fehler I:05"). The program shows it,
+  not GeoUltra; the number after "I:" (for I/O) is the GEOS disk error
+  in hexadecimal, from the first table.
+- **The desktop**: the common errors in words ("Not found.", "The
+  drive cannot be written to."), any other as "failed: error $XX"
+  (hexadecimal, first or second table).
+- **gush**: errors in words ("no such file or folder"), any other as
+  "error N" (decimal: N = 5 is $05). `$?` holds the last line's number.
+
+## GEOS disk errors
+
+The numbers every GEOS program can get back from the system (HG2G
+chapter 20; the same on GeoUltra). "Usually" says what the number most
+often means on GeoUltra.
+
+| Number | Name | Meaning | Usually on GeoUltra |
+|---|---|---|---|
+| $01 | NO_BLOCKS | not enough free blocks | the disk image is full |
+| $02 | INV_TRACK | a track or sector that is not on the disk | a damaged file; check the disk with validate |
+| $03 | INSUFF_SPACE | not enough room for the file | the disk image is full: delete files, or use a larger image (a DNP) |
+| $04 | FULL_DIRECTORY | no free directory entry | a D64 holds 144 files, a D81 296: use a folder on a DNP |
+| $05 | FILE_NOT_FOUND | the file is not there | another drive or folder than the program looks in; a program's own file or font missing; before Beta 3: a document in another folder than its program on the same drive (issue #47) |
+| $06 | BAD_BAM | the disk's block map does not agree | check the disk with validate |
+| $07 | UNOPENED_VLIR | a VLIR file used before it was opened | an error in the program |
+| $08 | INV_RECORD | a VLIR record that does not exist | a damaged or incomplete file |
+| $09 | OUT_OF_RECORDS | a VLIR file has no free record left (127) | the document is too large for the program |
+| $0A | STRUCT_MISMAT | the file has another structure than expected | not the kind of file the program expects |
+| $0B | BFR_OVERFLOW | the file is larger than the program's buffer | the file is too large for the program |
+| $0C | CANCEL_ERR | the operation was cancelled | you cancelled it |
+| $0D | DEV_NOT_FOUND | the drive is not there | no disk image on that drive letter |
+| $0E | INCOMPATIBLE | (GEOS 128) a program for the other mode | a 40- or 80-column program in the wrong mode |
+| $20-$25, $27-$2E | HDR_NOT_THERE ... BYTE_DEC_ERR | read and write errors of a real disk drive | not expected from GeoUltra's drives, which are disk images in the REU |
+| $26 | WR_PR_ON | the disk is write protected | drive E (GeoUltra's system drive), or an image the Ultimate cannot write |
+| $73 | DOS_MISMATCH | a disk of another DOS version | a disk that is not a GEOS or CBM disk |
+
+## GeoUltra's own errors
+
+From the file engine (the desktop, gush, GU Folder and the other tools
+use it).
+
+| Number | Meaning |
+|---|---|
+| $40 | a file or folder of that name is there already |
+| $41 | the folder is not empty |
+| $47 | cancelled |
+| $48 | no more entries in a listing (not an error to see) |
+| $49 | a bad path: too long, a name too long, or nothing named |
+| $4A | not a folder |
+| $4B | a folder, where a file was expected |
+| $4C, $4D | an open file's handle unknown, or all handles in use |
+| $4E | not supported on this kind of path (for example a program started from inside a disk image that is not mounted: mount it first) |
+| $4F | the Ultimate refused (its own file system said no) |
+| $50 | drive E or a disk image needs an empty drive letter A-D |
+| $51 | the disk image is mounted on a drive: use that drive |
+| $52 | the file is open in another task |
+| $53 | no room for another task |
+
+gush's own messages ("wrong words (see help)", "no answer in time" and
+the others) always show in words.

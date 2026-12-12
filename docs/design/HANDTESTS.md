@@ -33,7 +33,33 @@ and gaps in the line under the tabs after a switch (#45). Later that
 day: German geoWrite from the reinstalled German apps DNP (#46, installed
 with install mode under 4755) runs on the U64 with Programs: German and
 opens Broschüre, its menus with umlauts (schließen, übersicht): part of
-13 and 14 and 26. Still to do: the rest of 13-20, 23-26.
+13 and 14 and 26. The evening of 2026-12-11 (the build with install mode
+and the backup choices): 13, 14 (printing from geoWrite to PDF too), 15,
+16, 18, 20 and 25 work. German geoWrite's own file box has no drive
+letters (by design: GEOS 2.0 programs get none) and its Lf-werk button
+switches between A and B only, B being C's image while a document's
+drive is swapped in (documented in the manual); with Werner Weicht's
+4-drive patches applied to the German apps DNP's programs it steps
+through every drive with an image. Found: 19, a document in another
+folder than its program on the same drive gave geoWrite's error 1:05
+(#47, fixed the same night). Asked of Claude: 17 (test documents for
+the keywords), 23 and 24 (on the U64). Still to do: 6 (with 0.9.2), 17,
+19 again with the #47 build, 23, 24, 26. The second list (2026-12-12,
+GeoUltra-Beta3-handtests-2.txt): 23 done by Claude on the U64
+(tests/engine/slashu64.py; found #48 and #49); the backup choices' row
+(#17) works; 17's keywords work in GU PostScript (header and footer,
+English), but geoWrite printed the test documents' three pages as one:
+they lacked page breaks (geoWrite's $0C at a page record's end; the
+PC-side layout took each record as a page), made again as
+test/keywords2.d64 for a repeat: with it, three pages everywhere; GU
+PostScript replaces PAGE/DATE/TIME and SEITE/DATUM/ZEIT ("gedruckt am
+11. Dezember 2026 um 23:32"); geoWrite's own print on GU Epson left
+SEITE, DATUM and ZEIT of the German document as they were (geoWrite
+replaces them there, not GeoUltra; German geoWrite 2.1's own tokens are
+SEITE, DATUM, ZEIT per mist64's de/strings7.inc; the user printed it
+from English geoWrite, which knows only PAGE, DATE, TIME: as expected).
+17 done; 26 (install mode, from test/de-d1b-uninstalled.d64) works
+(the user, 2026-12-12).
 
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.
