@@ -24,6 +24,7 @@
         .include "sysdrive.inc"
         .include "hw.inc"
         .include "drvflags.inc"
+        .include "docfold.inc"
 
         .export SysFTypes, SysFindFile, AppGate, RefusedMsg, turboWant, turboNow
         .export AppFTypes, ftStart, ftAll, ftLeft
@@ -32,7 +33,7 @@
         .export sysTracks, sysFolderT, sysFolderS, sysSlot, ownDesk, sysActive
         .export imgFlags, imgBank, imgType, imgTracks, uTouch, autoIdx
         .export fontsOn, sysShow
-        .import taskName
+        .import taskName, appDrv
 NAME_LEN        = 13            ; (task.s: taskName's length)
         .import OvlCall, FindFTypes, FindFile, MoveData, drvTracks
         .import GetFHdrInfo, DoDlgBox, EnterDeskTop, RootFTypes, RootFind
@@ -292,7 +293,8 @@ OvFindFile:
 ; "Configure"), which loads its own disk drivers over $9000 and crashed
 ; GeoUltra (U64, 2026-10-30); GeoUltra Settings does its job.
 ; Started (not only loaded): its name for the task list, its turbo
-; speed, the colour matrix in screencolors.
+; speed, the colour matrix in screencolors. Every start: a document's
+; folder that waits (FE_DOCFOLD) armed, an older one dropped.
 ; r0-r15 kept (GetFHdrInfo changes r1, r7, which LdApplic still needs).
 OvAppGate:
         ldx #0
@@ -301,6 +303,10 @@ OvAppGate:
         inx
         cpx #32
         bne @save
+        lda appDrv              ; a document's folder waiting: armed for
+        and #APP_WAIT           ; this start, anything older dropped
+        lsr                     ; (docfold.s, issue #47)
+        sta appDrv
         lda r0L                 ; only loaded, not started (bit 0): fine
         lsr                     ; (a conformance case loads CONFIGURE's
         bcs @go                 ; record 0 that way)

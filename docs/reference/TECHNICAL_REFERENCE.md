@@ -185,6 +185,7 @@ image on the Ultimate can be entered like a folder
 | 39 | `FE_VALIDATE` | r0 = a path on the drive, r1 = a 33-byte report | the disk checked, its BAM written anew when all is well; the report says what (engine.inc `VR_*`) |
 | 40 | `FE_PALETTE` | r0 = 48 bytes (16 colours of red, green and blue), or 0 | this task's palette, kept per task across task switches; 0: the Ultimate's own (U64 palette control) |
 | 41 | `FE_INSTALL` | r0L = 1 on, 0 off, $FF asked | install mode until the next fresh start: 1541 and 1571 images shown as disk drives to a program's install check, the bypass on; r0L = $80 on, 0 off (not in builds without the bypass module) |
+| 42 | `FE_DOCFOLD` | r0L = 1, or 0 | the current folder made current again after the next program is loaded from another folder of the same drive (a document's folder); its own folder is searched after the folders above for the files it looks for (0: nothing waits) |
 
 Flags for `FE_COPY` and `FE_MOVE`: overwrite (else `FILE_EXISTS`), raw
 (no CVT conversion), and a progress routine in r3, called after every

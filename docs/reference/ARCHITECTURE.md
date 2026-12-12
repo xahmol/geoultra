@@ -925,6 +925,7 @@ the stack resident, before the overlay call) and `CRC`.
 | 141, 142 | the German system font, data only (fetched by module 140) | localefont.s |
 | 143-148 | `FE_VALIDATE`: the start (the map's REU bank, the disk's own blocks), the directory (border block, pages, native folders), a file, the BAM compared and written, the report, the map (a block marked, a chain followed) | enginevalid.s |
 | 149 | `FE_PALETTE`: a task's palette sent and kept; before a task switch the Ultimate's own, after it the arriving task's (issue #19) | palette.s |
+| 150 | `FE_DOCFOLD`, and a program's start: a document's folder current again after the program was loaded from another folder of its drive, the program's folder kept for its own searches (issue #47) | docfold.s |
 
 The scratch `$9F70-$9FFF` after the slot is shared by write-back and
 hibernation (from MainLoop) and the file engine (its work area during a

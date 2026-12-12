@@ -80,7 +80,8 @@ Y2kPat: .byte $AD, <year, >year, $18, $69, $6C
 
 ; Y2kApp (LdApplic, after LdFile; fileHeader = the program's header):
 ; y2kOn when its class name is listed, and its first part (y2kFrom..r7,
-; just loaded) scanned. In module 134 (once per program start).
+; just loaded) scanned. In module 134 (once per program start); then a
+; document's folder (AppLoaded).
 Y2kApp:
         jsr OvlCall
         .byte 134, 0
@@ -93,8 +94,19 @@ Y2kDa:
 
         .segment "OVL134"
 
-        jmp OvY2kApp
+        jmp AppLoaded
         jmp OvY2kDa
+
+; AppLoaded (Y2kApp's entry: once per program start, after its load):
+; the century, then a document's folder made current (docfold.s, module
+; 150, issue #47). Destroys A, X, Y, r0-r5.
+AppLoaded:
+        jsr OvY2kApp
+        jsr AtStart
+        rts
+AtStart:                        ; (a stub here: the return goes to the
+        jsr OvlCall             ; caller, back in this module)
+        .byte 150, 3
 
 OvY2kApp:
         lda #0

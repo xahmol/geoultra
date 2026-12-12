@@ -114,8 +114,15 @@ AppGo:  ldx #NAME_MAX - 1
         beq @end
         jsr Above               ; a folder above the document's on its
         bcc @end                ; drive: the document's stays current
+        lda bestDrv             ; another folder of the document's drive:
+        cmp docDrive            ; the document's folder made current again
+        bne @dev                ; once the program is loaded (FE_DOCFOLD,
+        lda #1                  ; the kernal's docfold.s; issue #47)
+        sta r0L
+        lda #FE_DOCFOLD
+        jsr FileEngine
         lda bestDrv
-        jsr SetDevice
+@dev:   jsr SetDevice
         jsr Root
         lda bestSub
         beq @open               ; (the root)

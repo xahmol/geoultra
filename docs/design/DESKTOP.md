@@ -558,6 +558,18 @@ colour is a property of an element, by name:
   switched to meanwhile sees the letters swapped. Test
   tests/desktop/d30.py (VICE: a document on C, swapped, opened, swapped
   back).
+- **A document in another folder of its program's drive (issue #47,
+  the user's decision 2026-12-11):** a drive has one current folder, so
+  starting the program from /x/Writing for /x/Utilities/Sub/doc lost
+  the document's folder (geoWrite: error 1:05). AppGo calls FE_DOCFOLD
+  before it leaves the document's folder; the kernal (docfold.s, module
+  150) makes it current again after the program is loaded (AppGate arms
+  it, so a failed start leaves nothing behind) and keeps the program's
+  folder, which the kernal's searches try after the folders above the
+  document's (rootmerge.s Up: geoWrite's own records, geoPaint's search
+  for its class). Its three bytes are resident (CODE's last free ones).
+  Test tests/desktop/d56.py (VICE: the document two folders down,
+  geoWrite in /b/Writing).
 - **The newest version opens a document (the user, 2026-11-18):** a
   double-clicked document starts the newest version of its application
   found in the document's folder, or on any drive A-D in the root or a

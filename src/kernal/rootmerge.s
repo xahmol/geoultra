@@ -10,14 +10,16 @@
 ; only the search needs the parent, done by making it the drive's current
 ; folder (folderT/folderS, which FirstDirBlock reads) for a moment; a
 ; folder's header has its parent's header at $22/$23 (0 at the root).
-; Then drive E as before (module 15). Own code.
+; After the root, once, the running program's own folder when it was
+; started from another folder of the drive for a document (docfold.s,
+; issue #47). Then drive E as before (module 15). Own code.
 
         .include "geos.inc"
         .include "kcalls.inc"
 
         .export RootFTypes, RootFind
         .import OvlCall, FindFTypes, FindFile, folderT, folderS, sysName
-        .import ftStart, ftAll, ftLeft
+        .import ftStart, ftAll, ftLeft, appDrv, appT, appS
 
 FONT            = 8
 OFF_FNAME       = 3
@@ -95,9 +97,12 @@ Start:  lda #UP_MAX
         rts
 
 ; Up: the parent of the folder searched last (upT/upS, its header's
-; $22/$23) made the drive's current folder for the next search; C set
-; when there is none (the root was searched, or its header could not be
-; read, or UP_MAX levels searched). Destroys A, X, Y, r1, r4.
+; $22/$23) made the drive's current folder for the next search; after
+; the root, once, the running program's own folder when it was started
+; from another folder of this drive for a document (docfold.s appDrv,
+; appT/appS; issue #47); C set when there is none (that searched too, or
+; a header could not be read, or UP_MAX levels searched). Destroys A, X,
+; Y, r1, r4.
 PARENT          = $22           ; a native folder header's parent link
 Up:     dec upLeft
         bmi @none               ; (UP_MAX levels searched: no more)
@@ -122,7 +127,23 @@ Up:     dec upLeft
         sta folderS-8,y
         clc
         rts
-@none:  sec
+@none:  lda upLeft              ; (negative: the levels used up, or the
+        bmi @no                 ; program's folder searched already)
+        lda appDrv              ; the running program's own folder on this
+        cmp curDrive            ; drive, once, after the root (docfold.s,
+        bne @no                 ; issue #47: started from there for a
+        lda #0                  ; document in another folder)
+        sta upLeft              ; (the next Up: none)
+        ldy curDrive
+        lda appT
+        sta upT
+        sta folderT-8,y
+        lda appS
+        sta upS
+        sta folderS-8,y
+        clc
+        rts
+@no:    sec
         rts
 
 ; Back: the drive's folder again. Keeps X (FindFile's error). Destroys
