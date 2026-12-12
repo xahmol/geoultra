@@ -166,7 +166,7 @@ drive 9). Only starting is tested here, not working with the program.
 | Program (permanent name) | Kind | Disk | Result |
 | --- | --- | --- | --- |
 | grabber basic | APP | GeoBasic (Unkeyed).D64 | starts (dialog, menu or window as expected) |
-| basic       V1.0 | APP | GeoBasic (Unkeyed).D64 | stopped at once: calls `ClearRam` with I/O on, which GeoUltra had under I/O (fixed: routines placed as on GEOS 2.0); still no start dialog, not pursued (GeoBasic was never finished and is known to be buggy) |
+| basic       V1.0 | APP | GeoBasic (Unkeyed).D64 | stopped at once: calls `ClearRam` with I/O on, which GeoUltra had under I/O (fixed: routines placed as on GEOS 2.0); still no start dialog, not pursued (GeoBasic was never finished and is known to be buggy). 2026-12-12: it hung searching BitmapUp for GEOS 2.0's bytes to patch (#50); fixed, starts with its option box as on GEOS 2.0 (tests/desktop/d57.py) |
 | geoClock-40 V1.1 | DA | GeoBasic (Unkeyed).D64 | starts (dialog, menu or window as expected) |
 | GEOMERGE    V1.0 | APP | GeoCalc (Unkeyed).D64 | GetFile error `$02`, the same on GEOS 2.0 |
 | geoText     V1.0 | APP | GeoCalc (Unkeyed).D64 | starts (dialog, menu or window as expected) |

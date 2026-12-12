@@ -848,12 +848,30 @@ themselves, or the programs crash:
 - x coordinates: GEOS 64 has no NormalizeX; the drawing routines take the
   low 3 bits for the mask, `r3L & $F8` for the card and count any high
   byte other than 0 as one page; the card count is the low byte of the
-  16-bit card difference. Applications built for both GEOS 64 and 128 pass
+  card difference, computed as GEOS 2.0's HorizontalLine does: (x2 & $FFF8)
+  - (x1 & $FFF8), ONE 16-bit shift right, then two shifts of the low byte
+  only. For real x (< 320) that equals a full shift; for a wild x2 it caps
+  the count (at most 63 cards). The German geoSpell 1.1 draws its start
+  screen with RECTANGLETO x = $3F01 (319 with its bytes swapped): GEOS 2.0
+  fills 33 cards (256 pixels) per line and stays on the screen; three full
+  16-bit shifts give 223 cards and overwrite the kernal past `$BF40`
+  (GeoUltra #51, 2026-12-12). Applications built for both GEOS 64 and 128 pass
   `DOUBLE_W` (`$8000`)/`ADD1_W` (`$2000`) on GEOS 64 too (geoProgPatch's
   dialog box), which then wraps oddly on screen but stays inside it.
   Exception: VerticalLine adds the whole x word to the line address, so
   with `$81xx` it writes off-screen (application memory and, through the
   back buffer, GEOS's own kernal at `$E1xx`); nothing shows on screen.
+
+- Applications that patch the kernal by searching its code: geoBASIC 1.0
+  follows BitmapUp's jump-table entry (`$C142`), finds the first `jsr` whose
+  next instruction is `inc r1H` (`$E6 $05`), follows that `jsr` and finds
+  `sta (r5),y` (`$91 $0C`) followed by `sta (r6),y`; it makes the second
+  store `sta (r5),y` and switches the first between `sta`/`bit`/`ora`
+  (`$91`/`$24`/`$11`) to OR bitmaps onto the screen (its program data
+  lives in the background buffer). The scans have no limit: without those
+  bytes it loops for ever with the interrupt off. On quitting it restores
+  only the opcode. A replacement kernal needs that layout in BitmapUp's
+  line routine (GeoUltra #50, 2026-12-12).
 
 ## 17a. Serial numbers and copy protection
 

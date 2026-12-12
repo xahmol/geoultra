@@ -62,6 +62,8 @@ each one stands.
 - Settings: a change made after visiting the Theme page went into the theme file instead of SETTINGS.INI ([#42](https://github.com/xahmol/geoultra/issues/42))
 - Install mode: uninstalled programs whose install check refuses a RAM drive (German geoWrite 2.1) install from a D64 of their original disk, under GeoUltra's own serial number; Settings > Programs > Compatibility > Install, until the next start; the manual's new section on uninstalled, installed and unkeyed disks ([#46](https://github.com/xahmol/geoultra/issues/46))
 - A document in another folder than its program, on the same drive, opens (it gave error 1:05): the document's folder is made current again after the program loads, and the program finds its own file in its folder ([#47](https://github.com/xahmol/geoultra/issues/47))
+- geoBASIC hung at its start: it looks for GEOS 2.0's byte pattern in BitmapUp to patch it; GeoUltra's BitmapUp now writes its lines that way, and puts the bytes back for the next program ([#50](https://github.com/xahmol/geoultra/issues/50))
+- The German geoSpell hung at its start: its start screen draws a rectangle to x = $3F01 (319 with the bytes swapped), which GeoUltra drew far past the screen into the system; lines now count their cards as GEOS 2.0 does ([#51](https://github.com/xahmol/geoultra/issues/51))
 - Settings: the Language page's second note line was missing ([#44](https://github.com/xahmol/geoultra/issues/44)); gaps in the line under the tabs after switching groups or tabs ([#45](https://github.com/xahmol/geoultra/issues/45))
 
 ## In progress
@@ -111,6 +113,7 @@ After 1.0:
 - Two panes: the left pane can take up to 10 seconds to appear after a program ends ([#28](https://github.com/xahmol/geoultra/issues/28))
 - Tests: three VICE tests fail now and then in the long full run and pass on their own: the Settings time page ([#37](https://github.com/xahmol/geoultra/issues/37)) and GetString's comparison with GEOS 2.0 ([#38](https://github.com/xahmol/geoultra/issues/38)); gush's wc test stalled once ([#40](https://github.com/xahmol/geoultra/issues/40); it now waits for the prompt)
 - Copying a file from the stick into a disk image gone into like a folder, without mounting it, fails (`cp /usb0/x/doc.cvt /usb0/x/disk.d64`); onto a mounted drive it works ([#49](https://github.com/xahmol/geoultra/issues/49))
+- Text styles: italic and outline are drawn plain, e.g. the outlined titles in geoBASIC's and geoSpell's start screens ([#52](https://github.com/xahmol/geoultra/issues/52))
 - PC tools: `geosdisk.py` takes a "/" in a file name as a folder, also on D64, D71 and D81 images, and renames "MONTH/YEAR" to "YEAR" without a word ([#48](https://github.com/xahmol/geoultra/issues/48))
 
 ## Known limitations

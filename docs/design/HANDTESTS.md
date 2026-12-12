@@ -66,6 +66,20 @@ said "A session of another build is kept as HIBERNAT.OLD." once, then
 started fresh with the settings, mounts and recent list as they were
 (the build ID differs, the version is still 0.9.1, so no "GeoUltra was
 updated"): the note confirmed working in that situation (#24).
+The rest of the third list (2026-12-12): 1a-c (#47: Calendar_ReadMe,
+another document of that folder, geoPaint's BSW JUG COL in
+Graphics/Samples) work; 1d and 4: geoBASIC hung at its start (#50) and
+the German geoSpell too (#51), both found in VICE and fixed the same day
+(tests/desktop/d57.py); 2 (the error appendix) and 3 (the German
+programs with the 4-drive patches: geoWrite, geoPaint, geoCalc, geoFile,
+geoChart, geoMerge) work; 5 not seen yet.
+With the fixes deployed as a test build (2026-12-12 afternoon): the
+German geoSpell starts on the U64 and works after its question about an
+English dictionary. Its start screen clears only the left 256 pixels and
+leaves the desktop visible on the right: the program's own coordinate
+($3F01 for 319), the same on GEOS 2.0 in VICE; left as it is (the user).
+geoBASIC starts on the U64 with its option box; after Quit the desktop
+draws as it should (the kernal puts BitmapUp's stores back, #50).
 
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.
