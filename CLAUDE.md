@@ -51,6 +51,8 @@ analysis; its route and phase recommendations are superseded.
   is Berkeley's code. Reading them for behaviour questions is allowed; never
   copy code, tables or structure, and credit the source in a comment where
   behaviour was derived from it.
+  One exception: Super Validate 64/128 (Paul B. Murdaugh allowed use,
+  modelling and distribution with credit, 2026-12-10; Validate, #11).
 - C64 and C128 versions; Ultimate firmware 3.15 features (REU, palette,
   turbo, native file system, network/HTTP).
 

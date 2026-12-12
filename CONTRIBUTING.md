@@ -35,6 +35,11 @@ versions and add-ons. A PR that breaks these rules cannot be merged.
   derived from it (file and what was taken).
 - No Berkeley assets: no BSW font, standard icons, deskTop graphics or
   texts.
+- **One exception:** Super Validate 64/128 by Paul B. Murdaugh (ReRUN,
+  March/April 1992). Its author allowed GeoUltra (2026-12-10) to use it,
+  model on it and distribute it, with credit. GeoUltra's Validate follows
+  its design and error reports as GeoUltra's own code; keep the credit
+  (manual, README, the comment in `src/kernal/enginevalid.s`).
 - **Never commit** disk images, ROMs or applications you do not have the
   right to distribute, including your own GEOS disks: tests take them
   from the contributor's own copies through environment variables
