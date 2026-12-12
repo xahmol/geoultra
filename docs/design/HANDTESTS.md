@@ -59,7 +59,13 @@ replaces them there, not GeoUltra; German geoWrite 2.1's own tokens are
 SEITE, DATUM, ZEIT per mist64's de/strings7.inc; the user printed it
 from English geoWrite, which knows only PAGE, DATE, TIME: as expected).
 17 done; 26 (install mode, from test/de-d1b-uninstalled.d64) works
-(the user, 2026-12-12).
+(the user, 2026-12-12). The third list (2026-12-12,
+GeoUltra-Beta3-handtests-3.txt, the build with the #47 fix): its first
+start found the user's session hibernated by the previous build and
+said "A session of another build is kept as HIBERNAT.OLD." once, then
+started fresh with the settings, mounts and recent list as they were
+(the build ID differs, the version is still 0.9.1, so no "GeoUltra was
+updated"): the note confirmed working in that situation (#24).
 
 1. **The pointer** a program sets (#15): geoPaint's tools, geoCalc's
    column pointer, a pointer drawn in GEOS 2.0's Preference Manager.

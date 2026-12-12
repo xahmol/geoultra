@@ -77,6 +77,11 @@ and format=1 written (a newer format number kept); 110 of 110. It found
 Beta 2's release cartridge hibernated, then this build on the same
 files: HIBERNAT.OLD, the drives, SETTINGS.INI kept, MOUNTS.INI with its
 format number; all passed.
+The same note seen by the user on the U64 (2026-12-12): after the deploy
+of the #47 build, a session hibernated by the build before it was set
+aside as HIBERNAT.OLD with the note "A session of another build is kept
+as HIBERNAT.OLD.", settings, mounts and recent list kept (same version,
+another build ID; HANDTESTS.md, third list).
 
 **Reported by users after Beta 1 (2026-11-27, Facebook):** a stock C64
 (breadbin) with an Ultimate II+L runs GeoUltra at 1 MHz: the user's
