@@ -19,7 +19,7 @@
         .export tMenu, tHead, tTitle, tCols, tIcons, tSel, tCur, tScroll, tStatus
         .export cSide, cSel, cHeadP, cToolbar
         .export cProgs
-        .export cSideIconP, cAccentP, cSideAccentP
+        .export cSideIconP, cAccentP
         .export sideW, listL, ejectCard, pathY, listTop, rowH, rows, bottom
         .export trackTop, trackBot, trackH, iconCard, nameX, sideTx, stY0, stY1
         .import geosMenu, viewMenu
@@ -209,9 +209,6 @@ DeriveOv:                       ; (overlay 1: the core calls the stub Derive)
         lda cIcon
         jsr OnPaper
         sta cSideIconP
-        lda cAccent
-        jsr OnPaper
-        sta cSideAccentP
         php                     ; the border
         sei
         lda CPU_PORT
@@ -851,7 +848,6 @@ themeNo:        .byte 0
 cIconP:         .byte 0         ; icon ink on the desk's paper
 cSideIconP:     .byte 0         ; and on the sidebar's
 cAccentP:       .byte 0
-cSideAccentP:   .byte 0
 cHeadP:         .byte 0         ; the colours painted for headings, the
 cTitleP:        .byte 0         ; title bar and the status line (swapped
 cStatusP:       .byte 0         ; where drawn inverted)

@@ -65,6 +65,11 @@ def main():
             w = 640 if d.wide else 320
             return b"".join(b"\0" + pic[n + 1:n + w] for n in range(0, len(pic), w))
         d.check("%d: /a, 40 files or more" % columns, (d.text("path"), d.byte("count") >= 40), ("/a", True))
+        if d.wide:                                          # (#137; 40 columns: tests/desktop/d69.py)
+            pic, rows = d.picture(), range(d.byte("topY"), d.byte("bottom"))
+            for name, x in (("left", 1), ("right", 2 * d.byte("sideW") - 1)):
+                d.check("80: the sidebar's %s line whole, in the ink" % name,
+                        {pic[y * 640 + x] for y in rows}, {pic[100 * 640 + 2 * d.byte("sideW") - 1]})
         for name, act in (("list", None), ("icons", lambda: d.call("View", [0xA9, 1], 4)),
                           ("two panes", lambda: (d.call("View", [0xA9, 0], 4), d.key(PANES, 4)))):
             if act:

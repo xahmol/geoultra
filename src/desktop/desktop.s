@@ -48,7 +48,7 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
         .import ThemeUse, themeNames, themeCount, curName, PalAway
         .import PaintAll, PaintSide, Neutral, MenuNeutral, Recover
         .import lastMin, ClockDraw, ClockTick, TextWidth, boldOn, clockMode, viewMode
-        .import tHead, tIcons, cHeadP, cSide, cSideIconP, cSideAccentP
+        .import tHead, tIcons, cHeadP, cSide, cSideIconP
         .import sideW, ejectCard, sideTx, rowH, bottom
         .export FileEngine, Redraw, SideRedraw, SideHeading, SideItem, SideGap
         .export SideArrows, View, Gush, Settings, Leave
@@ -59,6 +59,7 @@ dropPath = text + 1024           ; a drop's target folder (listin.s; text's
 FE_ENTRY        = 30            ; the file engine: guExtTable + 30
 SIDE_MAX        = 16            ; sidebar lines a click can choose
 HEAD_STEP       = 10            ; a heading's lines and the gap after it
+HEAD_IN         = 8             ; a heading's box: a cell in from both edges
 SECTION_GAP     = 3             ; between the sidebar's sections
 NAME_DX         = 10            ; a drive's disk name after its letter
 GEOS_FIXED      = 1             ; its items before them: "GeoUltra" (the
@@ -621,21 +622,12 @@ SideArrows:
         lda #7
         sta r4L
         jsr Rectangle
-        lda #0
-        sta px0
-        sta px1
-        lda cSide
-        jsr ItemCells
         ldx at
         lda sideLetters,x
         cmp openCode
         bne @next
-        lda #0
-        sta px0
-        sta px1
-        lda cSideAccentP
-        jsr ItemCells
-        lda #IC_ARROW
+        lda #IC_ARROW           ; (in the sidebar's ink, as the line at the
+                                ; left edge is in its cell; #137)
         ldx #0
         ldy sideY
         jsr IconUp
@@ -654,8 +646,9 @@ SideGap:
 
 ; SideHeading: the heading, text A (T_SIDE_*; plain, no style codes) on the
 ; next cell row, in the theme's heading style: inverted (a box around
-; the text), band (the sidebar's width), underlined, plain (bold). C
-; set when there is no room left.
+; the text), band (the sidebar's width), underlined, plain (bold). Its
+; colours leave out the first and the last cell: the lines at the sidebar's
+; edges are in them and keep their ink (#137). C set when there is no room left.
 SideHeading:
         sta hText
         lda sideY               ; on a cell row
@@ -676,11 +669,11 @@ SideHeading:
         lda tHead
         cmp #ST_PLAIN
         beq @text               ; (plain: no colours of its own)
-        lda #0                  ; the heading colours on its cells
+        lda #1                  ; the heading colours on its cells
         sta px0
         lda sideW
         sec
-        sbc #2
+        sbc #HEAD_IN + 1
         lsr a
         lsr a
         lsr a
@@ -701,7 +694,7 @@ SideHeading:
         sta currentMode
         lda #1
         sta boldOn
-:       lda #4
+:       lda #HEAD_IN + 2
         sta tx
         lda sideY
         clc
@@ -709,7 +702,7 @@ SideHeading:
         tay
         lda sideW
         sec
-        sbc #3
+        sbc #HEAD_IN + 1
         sta clip
         lda #<textBuf
         ldx #>textBuf
@@ -731,7 +724,7 @@ SideHeading:
         sta r4H
         lda tHead
         bne @band
-        lda #2                  ; inverted: x 2 to the text's end + 6
+        lda #HEAD_IN            ; inverted: from there to the text's end + 6
         sta r3L
         lda #<textBuf
         sta r0L
@@ -740,7 +733,7 @@ SideHeading:
         jsr TextWidth
         lda r2L
         clc
-        adc #4 + 6
+        adc #HEAD_IN + 2 + 6
         sta r4L
         lda sideY               ; (TextWidth used r2)
         sta r2L
@@ -748,11 +741,11 @@ SideHeading:
         adc #7
         sta r2H
         jmp @inv
-@band:  lda #0
+@band:  lda #HEAD_IN
         sta r3L
         lda sideW
         sec
-        sbc #2
+        sbc #HEAD_IN + 1
         sta r4L
 @inv:   jsr InvertRectangle
         jmp @done
@@ -760,14 +753,14 @@ SideHeading:
         clc
         adc #7
         sta r11L
-        lda #3
+        lda #HEAD_IN + 2
         sta r3L
         lda #0
         sta r3H
         sta r4H
         lda sideW
         sec
-        sbc #5
+        sbc #HEAD_IN + 3
         sta r4L
         lda #$FF
         jsr HorizontalLine
@@ -798,11 +791,6 @@ SideItem:
         lda code                ; the open drive or root: an arrow
         cmp openCode
         bne @icon
-        lda #0
-        sta px0
-        sta px1
-        lda cSideAccentP
-        jsr ItemCells
         lda #IC_ARROW
         ldx #0
         ldy sideY
