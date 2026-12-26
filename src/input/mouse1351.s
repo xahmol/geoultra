@@ -40,9 +40,9 @@ dNew:   .byte 0
 dir:    .byte 0                         ; the direction's index: 4 + 3 * x + y
 lastBtn:.byte $80                       ; last button state read from the port
 lastBtn2:.byte $80                      ; the right button's (bit 7 clear: held)
+relWait:.byte 0                         ; interrupts a release has waited
 lastWheel:.byte WHEEL                   ; the wheel's lines (low: a click)
 WHEEL = $0C
-relWait:.byte 0                         ; interrupts a release has waited
 
 RELEASE_WAIT = 60                       ; (about a second: a busy program
                                         ; still gets its click)

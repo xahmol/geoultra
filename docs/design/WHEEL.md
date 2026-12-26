@@ -48,3 +48,25 @@ slow machine does not go on scrolling after the wheel has stopped.
   `tests/settings/wheel.py` (the lines of port 1 set by the emulator).
 - To do: the desktop's icon view, two panes and 80 columns looked at; a real
   MouSTer and the Ultimate's mode; the manual; gush, once it keeps older lines.
+
+## geoWrite (investigated 2026-12-26, not built)
+
+geoWrite 2 has a process, every frame, that scrolls the text a line when the
+pointer is at the screen's top (y 0) or bottom (y 199); the text cursor
+keeps its place. (Read in mist64's reverse-engineered geoWrite 2.1,
+https://github.com/mist64/geowrite, `mouseScrollingProcess`; behaviour only.)
+So a click of the wheel can be handed over without a patch: `mouseYPos` 0 or
+199 for the one pass of `RunProcesses` in which that process is due, then its
+own value again. The process is blocked by geoWrite itself where scrolling
+makes no sense, so its dialogues need no check.
+
+Tried in VICE from outside (stops before and after `RunProcesses`): geoWrite
+2.1 English and the German one, 12 clicks up and 12 down, a line each, the screen at the end as at
+the start. geoWrite 1.1 has no such process: nothing happens, nothing breaks.
+
+To decide or find out before building: how the kernal knows it is geoWrite
+(its name in the file header loaded; other programs may do anything with a
+pointer at y 0); the pointer's sprite must not be drawn at the edge (`mouseYPos`
+changed with the interrupt kept from drawing it); x 0 or 319 also turns
+the page sideways, so x is kept off the edges; lines per click (three?), as a
+full redraw per line is slow at 1 MHz; geoWrite 128 in 80 columns.
