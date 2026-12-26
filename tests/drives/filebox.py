@@ -57,7 +57,8 @@ def main():
     for n in names:                                 # (lower case on the PC:
         with open(os.path.join(src, n.lower()), "w") as f:     # c1541 makes it
             f.write(n + "\n")                       # upper-case PETSCII)
-    g = Gush("filebox", 6731, files=[os.path.join(src, n.lower()) + ",s" for n in reversed(names)])
+    g = Gush("filebox", 6731, files=[os.path.join(src, n.lower()) + ",s" for n in reversed(names)],
+             extra=["-controlport1device", "37"])           # (lines set by the test: the wheel)
     v = g.v
     check = g.check
 
@@ -152,8 +153,19 @@ def main():
         time.sleep(1.0)
         v.ping()
 
+    def wheel(line):
+        """A click of the mouse's wheel: port 1's line low for a moment
+        (the MicroMys protocol: bit 2 up, bit 3 down)."""
+        for value in (0xFF - line, 0xFF):
+            v.joyport_set(0, value)
+            v.resume()
+            time.sleep(0.6)
+            v.ping()
+
+    UP, DOWN, MOUSE2 = 0x04, 0x08, 0xC0E6
     try:
         g.start()
+        v.joyport_set(0, 0xFF)
         dd = 0xC256                                     # DoDlgBox
         table = bytes([0x81, 16, 4, 4, 2, 0x11, 0x4C, 0])  # DBGETFILES, CANCEL
         code = [0xA9, 0, 0x8D, APP_MAIN & 0xFF, APP_MAIN >> 8, 0x8D, (APP_MAIN + 1) & 0xFF, APP_MAIN >> 8,
@@ -203,6 +215,16 @@ def main():
         check("page up: one page back", word("gfFirst"), 0)
         press(PART(1), ICON_Y, arrow=True)                          # page up
         check("page up at the top: stays", word("gfFirst"), 0)
+        wheel(DOWN)
+        check("the wheel a click down: one row on", (word("gfFirst"), tab()[:3]), (1, names[1:4]))
+        wheel(DOWN)
+        check("another: one more", word("gfFirst"), 2)
+        wheel(UP)
+        wheel(UP)
+        check("two up: the first row", word("gfFirst"), 0)
+        wheel(UP)
+        check("up at the top: stays, and no click left over",
+              (word("gfFirst"), v.mem_get(MOUSE2, MOUSE2)[0]), (0, 0x80))
         press(PART(3), ICON_Y, hold=3.0, arrow=True)                # down, held
         held = word("gfFirst")
         check("down held: it repeats (more than one row)", held > 1, True)

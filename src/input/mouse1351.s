@@ -40,6 +40,8 @@ dNew:   .byte 0
 dir:    .byte 0                         ; the direction's index: 4 + 3 * x + y
 lastBtn:.byte $80                       ; last button state read from the port
 lastBtn2:.byte $80                      ; the right button's (bit 7 clear: held)
+lastWheel:.byte WHEEL                   ; the wheel's lines (low: a click)
+WHEEL = $0C
 relWait:.byte 0                         ; interrupts a release has waited
 
 RELEASE_WAIT = 60                       ; (about a second: a busy program
@@ -173,23 +175,33 @@ DirTab: .byte 5, 4, 3                   ; left: down, -, up
 
 ; Right: the port's bit 0 (A, low: the right button held) into
 ; guMouse2: bit 7 its state; at a press bit 6 set as well (cleared by
-; the reader, so a click between two reads is not lost). Destroys A.
-Right:  and #$01
+; the reader, so a click between two reads is not lost). And the wheel (the
+; MicroMys protocol: the Ultimate's "Mouse + Wheel", MicroMys, MouSTer): the
+; port's bit 2 (up) or 3 (down) low for a moment is a click; the same bit of
+; guMouse2 set, cleared by the reader (filebox.s OvWheel). Destroys A, X.
+Right:  tax
+        and #WHEEL
+        cmp lastWheel
+        beq @right
+        sta lastWheel
+        eor #WHEEL
+        ora guMouse2
+        sta guMouse2
+@right: txa
+        and #$01
         beq :+
         lda #$80
 :       cmp lastBtn2
         beq @end
         sta lastBtn2
-        cmp #0
-        bne @up
-        lda guMouse2                    ; pressed: held, and a press seen
-        and #$7F
+        asl a
+        lda guMouse2
+        bcs @up
+        and #$7F                        ; pressed: held, and a press seen
         ora #$40
-        sta guMouse2
-        rts
-@up:    lda guMouse2                    ; released
-        ora #$80
-        sta guMouse2
+        bne @set                        ; (always)
+@up:    ora #$80                        ; released
+@set:   sta guMouse2
 @end:   rts
 
 ; A = new pot value, Y = previous value. Returns A/X = signed movement

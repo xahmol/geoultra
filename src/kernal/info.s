@@ -59,7 +59,9 @@ guVersion:      .byte VERSION_MAJOR, VERSION_MINOR
 guExtTable:     .word ExtTable          ; $C0E4: extension jump table (folders.s)
 guMouse2:       .byte $80               ; $C0E6: the right mouse button (the 1351
                                         ; driver): bit 7 clear while held, bit 6
-                                        ; set at each press (the reader clears it)
+                                        ; set at each press (the reader clears it);
+                                        ; bit 2, 3: the wheel clicked up, down
+                                        ; (MainLoop takes it: WheelCheck)
 guDrvFlags:     .word drvFlags          ; $C0E7: drives A-D's flags (drvflags.inc;
                                         ; the desktop's write-back warning)
 guNoHome:       .byte 0                 ; $C0E9: 1 when a device was there but no

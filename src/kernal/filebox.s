@@ -1894,6 +1894,9 @@ pTH:    .byte 0
 .scope M161
 
         jmp OvGfArrow           ; entry 0 (GfArrow, from module 155's press)
+        sta gfHold              ; entry 3 (OvWheel): A = the part whose move
+        jsr Fresh               ; to make, 2 a row up, 3 a row down
+        jmp Step
 
 ; OvGfArrow (a press in the list's bottom strip, from module 155): C clear
 ; when it is not on the arrows (none drawn, or beside them). Else the
@@ -2171,7 +2174,21 @@ Last:   sec
 
 .endscope
 
-; --- Module 162: the list's keys (OvGfKeys) --------------------------------
+; WheelCheck (MainLoop): the wheel clicked? Then OvWheel; on to TaskCheck.
+        .segment "IOCODE"
+        .export WheelCheck
+        .import TaskCheck, guMouse2
+WHEEL_BITS      = $0C           ; guMouse2: bit 2 a click up, bit 3 down
+WheelCheck:
+        lda guMouse2
+        and #WHEEL_BITS
+        beq :+
+        jsr @wheel
+:       jmp TaskCheck
+@wheel: jsr OvlCall
+        .byte 162, 3
+
+; --- Module 162: the list's keys and the wheel (OvGfKeys, OvWheel) --------------------------------
 
         .segment "OVL162"
 .scope M162
@@ -2180,6 +2197,37 @@ TYPE_MAX        = 3             ; letters typed that count together
 TYPE_FRAMES     = 50            ; within a second (frames: turbo-proof)
 
         jmp OvGfKeys            ; entry 0 (GfKeys)
+
+; OvWheel (entry 3, WheelCheck): the wheel's click taken (guMouse2, set by the
+; mouse driver), and with a file list on the screen that has arrows, one row up
+; or down. Clicks that came while the last one was drawn count as one.
+; Destroys A, X, Y, r0-r15 (from MainLoop).
+OvWheel:
+        php
+        sei
+        lda guMouse2
+        tax
+        and #$FF - WHEEL_BITS
+        sta guMouse2
+        plp
+        lda otherPressVec
+        cmp #<GfPress
+        bne @end
+        lda otherPressVec+1
+        cmp #>GfPress
+        bne @end
+        lda gfArrows
+        beq @end
+        txa
+        and #WHEEL_BITS
+        lsr a
+        lsr a                   ; 1 up, 2 down (3: both, nothing)
+        adc #1                  ; (C clear)
+        cmp #4
+        bcs @end
+        jsr OvlCall
+        .byte 161, 3
+@end:   rts
 
 ; OvGfKeys (DbKey's first call, the keyVector of a dialog with OK or a
 ; file list): with a file list on the screen, keyData taken:

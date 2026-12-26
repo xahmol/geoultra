@@ -12,7 +12,7 @@
         .import pointerPic
         .import KeyScan, GetNextChar, ProcessTimers, RunProcesses
         .import SleepTick, WakeSleepers, CallRoutine, TimeUpdate, AlarmTick
-        .import TaskTick, TaskCheck
+        .import TaskTick, WheelCheck
         .import MenuTick, CheckMousePos, IconTick, PromptTick, GetRandom
 
         .segment "DATA"
@@ -344,7 +344,8 @@ MainLoop:
 .if MACHINE = 128
         jsr Sprites80           ; (the soft pointer)
 .endif
-        jsr TaskCheck           ; (the task popup; then RtcCheck, WbCheck)
+        jsr WheelCheck          ; (the mouse's wheel; then TaskCheck: the task
+                                ; popup, RtcCheck, WbCheck)
         jmp MainLoop
 
 .if MACHINE = 128
