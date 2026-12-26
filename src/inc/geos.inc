@@ -166,6 +166,11 @@ KEY_ESC         = 27
 KEY_INSERT      = 28
 KEY_DELETE      = 29
 KEY_RIGHT       = 30
+; GeoUltra's: the mouse's wheel a click up, down, only for a keyVector routine
+; with WHEEL_MARK right before it (filebox.s OvWheel; docs/design/WHEEL.md)
+KEY_WHEEL_UP    = $FE
+KEY_WHEEL_DOWN  = $FF
+.define WHEEL_MARK "Wh"
 SHORTCUT        = $80
 CBM_LOGO        = $80           ; the system font's C= sign (character 128)
 

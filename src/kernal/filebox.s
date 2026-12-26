@@ -2177,7 +2177,7 @@ Last:   sec
 ; WheelCheck (MainLoop): the wheel clicked? Then OvWheel; on to TaskCheck.
         .segment "IOCODE"
         .export WheelCheck
-        .import TaskCheck, guMouse2
+        .import TaskCheck, guMouse2, QueueKey
 WHEEL_BITS      = $0C           ; guMouse2: bit 2 a click up, bit 3 down
 WheelCheck:
         lda guMouse2
@@ -2200,7 +2200,8 @@ TYPE_FRAMES     = 50            ; within a second (frames: turbo-proof)
 
 ; OvWheel (entry 3, WheelCheck): the wheel's click taken (guMouse2, set by the
 ; mouse driver), and with a file list on the screen that has arrows, one row up
-; or down. Clicks that came while the last one was drawn count as one.
+; or down; else for a screen of GeoUltra's that asks for it (WHEEL_MARK before
+; its keyVector routine) as a key code. Clicks that came while the last one was drawn count as one.
 ; Destroys A, X, Y, r0-r15 (from MainLoop).
 OvWheel:
         php
@@ -2210,24 +2211,50 @@ OvWheel:
         and #$FF - WHEEL_BITS
         sta guMouse2
         plp
-        lda otherPressVec
-        cmp #<GfPress
-        bne @end
-        lda otherPressVec+1
-        cmp #>GfPress
-        bne @end
-        lda gfArrows
-        beq @end
         txa
         and #WHEEL_BITS
+        cmp #WHEEL_BITS
+        beq @end                ; (both: nothing)
         lsr a
-        lsr a                   ; 1 up, 2 down (3: both, nothing)
-        adc #1                  ; (C clear)
-        cmp #4
-        bcs @end
+        lsr a                   ; 1 up, 2 down
+        tax
+        lda otherPressVec
+        cmp #<GfPress
+        bne @keys
+        lda otherPressVec+1
+        cmp #>GfPress
+        bne @keys
+        lda gfArrows
+        beq @end
+        inx                     ; (the arrows' parts 2 and 3)
+        txa
         jsr OvlCall
         .byte 161, 3
+@keys:  lda menuNumber          ; (not under an open menu)
+        bne @end
+        sec                     ; a key routine that knows the wheel?
+        lda keyVector
+        sbc #2
+        sta r0L
+        lda keyVector+1
+        beq @end                ; (none set)
+        sbc #0
+        sta r0H
+        ldy #1
+@mark:  lda (r0),y
+        cmp mark,y
+        bne @end
+        dey
+        bpl @mark
+        txa                     ; its own key code into the queue
+        clc
+        adc #KEY_WHEEL_UP - 1
+        php
+        sei
+        jsr QueueKey
+        plp
 @end:   rts
+mark:   .byte WHEEL_MARK
 
 ; OvGfKeys (DbKey's first call, the keyVector of a dialog with OK or a
 ; file list): with a file list on the screen, keyData taken:

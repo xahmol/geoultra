@@ -1261,6 +1261,10 @@ PageDown:
 ; ListKey: A = a key (keyVector, desktop.s). C clear when it was the
 ; list's.
 ListKey:
+        cmp #KEY_WHEEL_UP       ; the wheel: the rows move, the cursor stays
+        beq @wUp
+        cmp #KEY_WHEEL_DOWN
+        beq @wDown
         sta key
         and #$7F
         cmp #KEY_DOWN
@@ -1277,6 +1281,11 @@ ListKey:
         beq @parent
         sec
         rts
+@wUp:   jsr LineUp
+        jmp @wheel
+@wDown: jsr LineDown
+@wheel: ldx #0
+        jmp ListShow            ; (overlay 10; C clear after it)
 @open:  inc openReq             ; (opened by the core: desktop.s, Key)
         clc
         rts

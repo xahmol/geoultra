@@ -199,6 +199,7 @@ SideAt: lda mouseXPos+1         ; x left of its line
 
 ; Key (keyVector): the actions' keys (C= + c, x, v, r, n, o, f; DEL),
 ; else the list's.
+        .byte WHEEL_MARK        ; (filebox.s OvWheel: the wheel's clicks as keys)
 Key:
 .if COLS80
         jsr MouseUnits

@@ -1324,6 +1324,7 @@ test-desktop: all
 	$(PYTHON) tests/desktop/d62.py
 	$(PYTHON) tests/desktop/d63.py
 	$(PYTHON) tests/desktop/d65.py
+	$(PYTHON) tests/desktop/d68.py
 	$(PYTHON) tests/desktop/d66.py
 	$(PYTHON) tests/desktop/d67.py
 	$(PYTHON) tests/desktop/d31.py

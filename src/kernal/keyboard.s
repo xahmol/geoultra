@@ -12,6 +12,7 @@
         .include "keytabs.inc"
 
         .export KeyScan, GetNextChar, KeyReset
+        .export QueueKey
         .export keyQueue, qHead, qTail  ; (for the tests: keys into the queue)
         .export keyNormal, KeyFrom      ; (locale.s: the German tables over them)
 
@@ -210,20 +211,23 @@ NewKey: sta lastKey
         bne @code               ; (always)
 .endif
 @plain: lda keyNormal,x
-@code:  beq @none
+@code:  beq NoCode
         jsr KeyPost             ; (CTRL, C=: in DRVEXT)
+; QueueKey: A into the queue, as a key pressed. Interrupts off. Destroys A, X.
+QueueKey:
         ldx qHead
         sta keyQueue,x
         inx
         txa
         and #QUEUE_SIZE - 1
         cmp qTail
-        beq @none               ; queue full: drop the key
+        beq @full               ; queue full: drop the key
         sta qHead
         lda pressFlag
         ora #KEYPRESS_BIT
         sta pressFlag
-@none:  rts
+@full:
+NoCode: rts
 
 ; GetNextChar: returns A = next key from the queue, 0 if none (Z set
 ; accordingly); clears KEYPRESS_BIT when the queue is empty. Destroys X.
