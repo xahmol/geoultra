@@ -43,6 +43,23 @@ bp:             .res 2          ; the button's record
 wp:             .res 2          ; Phrase: a word filled in; Notes: a line
 np:             .res 2          ; Notes: the table
 
+        .segment "ZEROPAGE": zeropage ; (before the code: shorter instructions)
+
+.if COLS80
+twH:            .res 1
+noteWH:         .res 1
+.endif
+tw:             .res 1          ; TextWidth, Notes: the width so far
+ty:             .res 1
+bw:             .res 1          ; Box: the button's width
+bold:           .res 1          ; TextWidth: 1 between BOLDON and PLAINTEXT
+keep:           .res 1          ; Text: r2L
+noteW:          .res 1          ; Notes: a note's width,
+noteAt:         .res 1          ; the next one's place in the table,
+lineY:          .res 1          ; the next line's baseline,
+lastSp:         .res 1          ; the last space's place in the line
+more:           .res 1          ; bit 7: the note goes on (NOTE_MORE)
+
         .segment "CODE"
 
 ; ButtonDraw: A/X = a button's record: cleared, framed, its label in it.
@@ -460,20 +477,8 @@ Notes:  sta np
         .segment "BSS"
 
 .if COLS80
-twH:            .res 1
-noteWH:         .res 1
 noteHi:         .res 1          ; Notes: the x's high byte (0 but in help.s)
 .endif
-tw:             .res 1          ; TextWidth, Notes: the width so far
-ty:             .res 1
-bw:             .res 1          ; Box: the button's width
-bold:           .res 1          ; TextWidth: 1 between BOLDON and PLAINTEXT
-keep:           .res 1          ; Text: r2L
-noteW:          .res 1          ; Notes: a note's width,
-noteAt:         .res 1          ; the next one's place in the table,
-lineY:          .res 1          ; the next line's baseline,
-lastSp:         .res 1          ; the last space's place in the line
-more:           .res 1          ; bit 7: the note goes on (NOTE_MORE)
 phArg:          .res 6          ; Phrase: where its words are (Arg)
 phraseBuf:      .res PHRASE_LEN
 

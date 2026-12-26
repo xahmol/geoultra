@@ -79,6 +79,17 @@ optW            = optXHi + ROWS_MAX * OPTS_MAX ; and widths, with box and gap
 tp:             .res 2          ; the row (RowAt)
 op:             .res 2          ; an option (OptAt)
 
+        .segment "ZEROPAGE": zeropage ; (before the code: shorter instructions)
+
+tbl:            .res 2          ; the table
+opt:            .res 1          ; the option at hand
+hit:            .res 1          ; ChoicePress: the option clicked
+opAt:           .res 1          ; OptAt's option
+labelR:         .res 1          ; Table: the x after the widest label
+other:          .res 1          ; Layout: another row
+len:            .res 1          ; Current: the value's length
+liney:          .res 1          ; ListDraw: the arrow's line
+
         .segment "CODE"
 
 ; ChoiceDraw: A/X = a table: each row's option in force found in the
@@ -898,16 +909,8 @@ Boxes:  lda #0
 
         .segment "BSS"
 
-tbl:            .res 2          ; the table
 rows:           .res 1          ; its rows
 row:            .res 1          ; the row at hand
-opt:            .res 1          ; the option at hand
-hit:            .res 1          ; ChoicePress: the option clicked
-opAt:           .res 1          ; OptAt's option
-labelR:         .res 1          ; Table: the x after the widest label
-other:          .res 1          ; Layout: another row
-len:            .res 1          ; Current: the value's length
 tmp:            .res 1
 openRow:        .res 1          ; the list open ($FF: none; ChoiceDraw)
-liney:          .res 1          ; ListDraw: the arrow's line
 sel:            .res ROWS_MAX   ; each row's option in force

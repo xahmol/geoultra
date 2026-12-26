@@ -171,6 +171,7 @@ KEY_RIGHT       = 30
 KEY_WHEEL_UP    = $FE
 KEY_WHEEL_DOWN  = $FF
 .define WHEEL_MARK "Wh"
+WHEEL_OFF       = $10           ; guMouse2: bit 4 set, the clicks go nowhere (wheel=off)
 SHORTCUT        = $80
 CBM_LOGO        = $80           ; the system font's C= sign (character 128)
 

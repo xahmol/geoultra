@@ -21,6 +21,7 @@
                                 ; browser reads its folder anew)
         .export Ov_PtrDraw, Ov_PtrPress, Ov_PtrBack
 
+guMouse2        = $C0E6         ; (info.s)
 OWN_MAX         = 16            ; files offered (in the folder's order)
 OWN_LEN         = 16            ; a name and its zero
 FILE            = names         ; a path, then a pointer file's text and what
@@ -34,6 +35,13 @@ list            = ENTRY_INFO + FE_INFO_LEN ; the names (List; OWN_MAX * OWN_LEN)
 
 ; Ov_PtrDraw: the row, the four pictures, the note.
 Ov_PtrDraw:
+        lda #<WheelRow          ; (first: sel is then the designs')
+        ldx #>WheelRow
+        jsr ChoiceDraw
+        lda #<(TX_BASE + T_PTR_WHEEL)
+        ldx #>(TX_BASE + T_PTR_WHEEL)
+        ldy #WHEEL_Y
+        jsr Line
         jsr OwnRead
         lda #<Rows
         ldx #>Rows
@@ -93,6 +101,33 @@ Line:   sta r0L
 
 ; Ov_PtrPress: a click on the row; a new design applied at once.
 Ov_PtrPress:
+        lda mouseYPos           ; the wheel's row
+        cmp #WHEEL_Y - 10
+        bcc @rest
+        cmp #WHEEL_Y + 5
+        bcs @rest
+        lda sel                 ; (the designs' choice, as Rows was drawn last)
+        pha
+        jsr WheelOff            ; (what ChoicePress compares the click with)
+        beq :+
+        ldx #1
+:       stx sel
+        lda #<WheelRow
+        ldx #>WheelRow
+        jsr ChoicePress
+        jsr WheelOff            ; at once too
+        stx at
+        php
+        sei                     ; (the mouse driver writes it too)
+        lda guMouse2
+        and #$FF - WHEEL_OFF
+        ora at
+        sta guMouse2
+        plp
+        pla
+        sta sel
+        rts
+@rest:
         jsr OwnRead             ; (the row's default, with a fresh overlay)
         lda sel
         sta before
@@ -646,6 +681,26 @@ ColourKey:
         sta r1H
         rts
 
+; WheelOff: X = WHEEL_OFF when the INI text has wheel=off (a value of three
+; letters), else 0, with Z set.
+WheelOff:
+        lda #<SSystem
+        sta r0L
+        lda #>SSystem
+        sta r0H
+        lda #<KWheel
+        sta r1L
+        lda #>KWheel
+        sta r1H
+        jsr IniFind             ; (C set: no such key; A = the value's length)
+        ldx #0
+        bcs @end
+        cmp #3
+        bne @end
+        ldx #WHEEL_OFF
+@end:   txa
+        rts
+
 ; Picture: Pic = design X's 63 bytes as a compacted bitmap (one run of
 ; 63 bytes as they are).
 Picture:
@@ -698,7 +753,8 @@ PLUS_X          = MINUS_X + 92
 OWN_Y           = COL_Y + 20    ; the own row's baseline
 OWNPIC_X        = 280           ; its picture, right of the buttons
 OWNPIC_Y        = OWN_Y - 14
-NOTE_Y          = OWN_Y + 22
+WHEEL_Y         = OWN_Y + 20    ; the wheel's row
+NOTE_Y          = WHEEL_Y + 20
 DEFAULT_COLOUR  = 6             ; blue (load.s)
 
 Card:   .byte X0 / 8 + 1, (X0 + STEP) / 8 + 1, (X0 + 2 * STEP) / 8 + 1
@@ -713,6 +769,13 @@ RowDef: .byte 0                 ; (POINTERS_N: none, an own pointer; OwnRead)
         .word X0 + STEP, TX_BASE + T_PTR_LARGE, V1
         .word X0 + 2 * STEP, TX_BASE + T_PTR_HAND, V2
         .word X0 + 3 * STEP, TX_BASE + T_PTR_CROSS, V3
+WheelRow:                               ; the mouse's wheel (#69): a table of its
+        .byte 1                         ; own, or its label's column would move
+        .byte WHEEL_Y                   ; the designs; its label drawn apart
+        .word 0, SSystem, KWheel
+        .byte 2, 0
+        .word MINUS_X, TX_BASE + T_DSK_ON, 0
+        .word MINUS_X + STEP, TX_BASE + T_DSK_OFF, SOff
 
 SSystem:        .byte "system", 0
 KPointer:       .byte "pointer", 0
@@ -721,6 +784,8 @@ V1:             .byte "1", 0
 V2:             .byte "2", 0
 V3:             .byte "3", 0
 KColour:        .byte "pointercolour", 0
+KWheel:         .byte "wheel", 0
+SOff:           .byte "off", 0
 TMinus:         .byte "-", 0
 TPlus:          .byte "+", 0
 Minus:  .word MINUS_X

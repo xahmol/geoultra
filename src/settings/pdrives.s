@@ -27,7 +27,8 @@
 
         .import Text, Phrase, Arg, Notes, ButtonDraw, OnButton, FileEngine, Ask2, DrawPage
         .import bpath, tpath, kinds, names, bOwner ; (settings.s: in the core, for room)
-        .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
+        .import SbarDraw, SbarPress, WheelKeyed
+        .importzp sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_DriveDraw, Ov_DrivePress
 
         .segment "ZEROPAGE"
@@ -55,9 +56,17 @@ Ov_DrivePress:
         cmp #M_BROWSE
         beq :+
         cmp #M_PICK
-        bne :++
+        bne :+++
+:       jsr WheelKeyed          ; (the wheel: the list only)
+        bcc :+
+        jmp BrowseBar
 :       jmp BrowsePress
-:       cmp #M_FORM
+:       jsr WheelKeyed          ; (no list here)
+        bcc :+
+        rts
+:
+        lda mode
+        cmp #M_FORM
         beq :+
         jmp RowsPress
 :       jmp FormPress
@@ -758,7 +767,8 @@ BrowsePress:
         jsr BtnOn
         bcs :+
         jmp Act
-:       jsr Bar
+BrowseBar:
+        jsr Bar
         jsr SbarPress
         bcs :+
         lda sbTop

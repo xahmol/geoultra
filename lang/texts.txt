@@ -208,6 +208,7 @@
 1020 PTR_OWN            46  "Own" ; Pointer page, label: a pointer of the user's own, from a file
 1021 PTR_NO_OWN         70  "none" ; Pointer page, after "Own": no pointer of the user's own in use
 1022 PTR_NOTE2          218 "Own: the files in the folder POINTERS." ; Pointer page, note, second line; POINTERS is a folder's name
+1482 PTR_WHEEL          46  "Wheel" ; Pointer page, label: the mouse's wheel scrolls lists, on or off
 378  COLOUR_BLACK       70  "black" ; Pointer page, a colour of the C64
 379  COLOUR_WHITE       70  "white" ; Pointer page, a colour of the C64
 380  COLOUR_RED         70  "red" ; Pointer page, a colour of the C64

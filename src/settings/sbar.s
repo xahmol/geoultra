@@ -14,11 +14,25 @@
         .include "geos.inc"
         .include "settings.inc"
 
-        .export SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
+        .export SbarDraw, SbarPress, WheelKeyed
+        .exportzp sbX, sbY0, sbY1, sbTop, sbCount, sbRows
 
 SB_W            = 9             ; the strip: x to x + 8
 ARROW_H         = 8             ; an arrow's box: y0 to y0 + 8
 THUMB_PAT       = 2             ; grey (as the desktop's)
+
+        .segment "ZEROPAGE": zeropage ; (before the code: shorter instructions)
+
+sbX:            .res 2
+sbY0:           .res 1
+sbY1:           .res 1
+sbTop:          .res 1
+sbCount:        .res 1
+sbRows:         .res 1
+trackH:         .res 1
+mul:            .res 1
+prod:           .res 2
+first:          .res 1          ; (ThumbRows)
 
         .segment "CODE"
 
@@ -124,6 +138,9 @@ ARROW_ROWS      = * - ArrowHalf
 ; the click was on the strip (sbTop as it now is; the caller draws the
 ; list again), C set: not on it. Destroys A, X, Y, r2-r4.
 SbarPress:
+        jsr WheelKeyed          ; (the wheel: as the arrows)
+        beq @lineUp
+        bcs @lineDown
         lda mouseYPos
         cmp sbY0
         bcc @out
@@ -194,6 +211,13 @@ SbarPress:
         lda #0
 :       sta sbTop
 @yes:   clc
+        rts
+
+; WheelKeyed: C set when the page is asked for a click of the mouse's wheel
+; (settings.s Wheel), Z set then too when it is up. Destroys A.
+WheelKeyed:
+        lda keyData
+        cmp #KEY_WHEEL_UP
         rts
 
 ; Rect: r2-r4 = the strip.
@@ -294,16 +318,3 @@ Scale:  sta mul
         bne @sub
 @end:   txa
         rts
-
-        .segment "BSS"
-
-sbX:            .res 2
-sbY0:           .res 1
-sbY1:           .res 1
-sbTop:          .res 1
-sbCount:        .res 1
-sbRows:         .res 1
-trackH:         .res 1
-mul:            .res 1
-prod:           .res 2
-first:          .res 1          ; (ThumbRows)

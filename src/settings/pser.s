@@ -20,7 +20,8 @@
         .import ChoiceDraw, ChoicePress, ChoiceHit, Phrase, Arg, Notes, ButtonDraw, OnButton, DrawPage
         .import IniFind, IniSet, IniDel, iniSkip, dirty, NoRoom, Dialog, Plain
         .import iniBase, iniLen
-        .import SbarDraw, SbarPress, sbX, sbY0, sbY1, sbTop, sbCount, sbRows
+        .import SbarDraw, SbarPress, WheelKeyed
+        .importzp sbX, sbY0, sbY1, sbTop, sbCount, sbRows
         .export Ov_SerDraw, Ov_SerPress, Ov_SerFor
 
 GetSerialNumber = $C196         ; GEOS jump table
@@ -60,6 +61,8 @@ Ov_SerDraw:
 ; Ov_SerPress: "boot disk" reads its number, "fixed" asks for one,
 ; "GeoUltra" is the row's; Add, Remove, from disk; a list row selected.
 Ov_SerPress:
+        jsr WheelKeyed          ; (the wheel: the list only)
+        bcs @list
         lda #<Rows
         ldx #>Rows
         jsr ChoiceHit
@@ -85,7 +88,8 @@ Ov_SerPress:
         jsr BtnOn
         bcs :+
         jmp FromDisk
-:       jsr Scroll
+:
+@list:  jsr Scroll
         bcs :+
         rts
 :       jmp OnList

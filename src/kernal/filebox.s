@@ -1162,7 +1162,8 @@ Fold:   cmp #'a'
 ; BoxKeys: SETTINGS.INI's file box keys (the text in TEXT, as module 121
 ; reads its own: InText, letters in any case), into boxOpts:
 ; "boxsort=off" ([system]) bit 7, the lists in read order (else sorted);
-; "boxrows=5" bit 6, GEOS 2.0's 5-row box (else the taller one).
+; "boxrows=5" bit 6, GEOS 2.0's 5-row box (else the taller one); and
+; "wheel=off" into guMouse2 (WHEEL_OFF).
 BoxKeys:
         lda #0
         sta boxOpts
@@ -1177,7 +1178,13 @@ BoxKeys:
         lda boxOpts
         ora #$40
         sta boxOpts
-@end:   rts
+@end:   ldx #wheelKey - sortKey ; (the mouse's wheel: OvWheel)
+        jsr Has
+        bcc :+
+        lda guMouse2
+        ora #WHEEL_OFF
+        sta guMouse2
+:       rts
 
 ; Has: C set when the key at sortKey + X is in the INI text. The key is
 ; copied to the overlay scratch first: InText runs in module 121, which
@@ -1203,6 +1210,7 @@ KEY_AT          = $9F70         ; the overlay scratch (overlay.s: loads
                                 ; during the cold start's key reading)
 sortKey:        .byte "BOXSORT=OFF", 0
 rowsKey:        .byte "BOXROWS=5", 0
+wheelKey:       .byte "WHEEL=OFF", 0
 
 ; --- Modules 158-160: the taller box ------------------------------------
 
@@ -2212,9 +2220,9 @@ OvWheel:
         sta guMouse2
         plp
         txa
-        and #WHEEL_BITS
+        and #WHEEL_BITS | WHEEL_OFF
         cmp #WHEEL_BITS
-        beq @end                ; (both: nothing)
+        bcs @end                ; (both, or switched off: nothing)
         lsr a
         lsr a                   ; 1 up, 2 down
         tax

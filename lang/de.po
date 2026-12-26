@@ -852,6 +852,11 @@ msgctxt "PTR_NOTE2"
 msgid "Own: the files in the folder POINTERS."
 msgstr "Eigene: die Dateien im Ordner POINTERS."
 
+#. Pointer page, label: the mouse's wheel scrolls lists, on or off; at most 46 pixels
+msgctxt "PTR_WHEEL"
+msgid "Wheel"
+msgstr "Mausrad"
+
 #. Pointer page, a colour of the C64; at most 70 pixels
 msgctxt "COLOUR_BLACK"
 msgid "black"

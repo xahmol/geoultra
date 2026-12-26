@@ -10,6 +10,7 @@
         .include "settings.inc"
         .include "texts.inc"
 
+        .import WheelKeyed
         .import FirstLoad, ReadChrome, Colours, PageColours
         .import TitleBar, MarkOn, MarkOff, RowTop, Dialog
         .import OvlInit, DeskDraw, DeskPress, PtrDraw, PtrPress, PtrBack, SysDraw, SysPress
@@ -88,6 +89,10 @@ Start:  lda r0L                 ; (ST_LD_DATA: started for an application
         sta otherPressVec
         lda #>Press
         sta otherPressVec+1
+        lda #<Wheel
+        sta keyVector
+        lda #>Wheel
+        sta keyVector+1
         lda #<Buttons
         sta r0L
         lda #>Buttons
@@ -501,7 +506,7 @@ Press:  lda mouseData
         lda mouseYPos           ; the side list: which group?
         sec
         sbc #SIDE_TOP
-        bcc @end
+        bcc PageEnd
         ldx #0
 @row:   cmp #SIDE_ROW
         bcc @got
@@ -511,7 +516,7 @@ Press:  lda mouseData
         bcc @row
         rts
 @got:   cpx group
-        beq @end
+        beq PageEnd
         stx at
         lda group               ; the old name back to normal, the new one
         jsr MarkOff             ; marked, its first page drawn
@@ -527,9 +532,10 @@ Press:  lda mouseData
         jmp DrawPage
 @page:  lda mouseYPos           ; the page area?
         cmp #PAGE_TOP
-        bcc @end
+        bcc PageEnd
         cmp #PAGE_BOTTOM + 1
-        bcs @end
+        bcs PageEnd
+PagePress:
 .if COLS80
         ldx page
         jsr PageScale
@@ -542,7 +548,7 @@ Press:  lda mouseData
         sta pageVec+1
         jsr @go
         lda repaint             ; the Theme page's "use": all of it again
-        beq @end                ; in the theme (from here: an overlay may
+        beq PageEnd                ; in the theme (from here: an overlay may
         lda #0                  ; not call one)
         sta repaint
         lda #0                  ; above the buttons' strip cleared
@@ -553,6 +559,22 @@ Press:  lda mouseData
         jsr Rectangle
         jmp Repaint
 @go:    jmp (pageVec)
+PageEnd: rts
+
+; Wheel (keyVector): a click of the mouse's wheel, to the pages with a list
+; that scrolls as a press, which they tell by keyData (sbar.s WheelKeyed).
+; Other keys nothing.
+        .byte WHEEL_MARK        ; (the kernal's filebox.s OvWheel)
+Wheel:  jsr WheelKeyed
+        bcc @end
+        ldx page
+        cpx #PAGE_SERIALS
+        beq @go
+        cpx #PAGE_DRIVES
+        bne @end
+@go:    jsr PagePress
+        lda #0
+        sta keyData
 @end:   rts
 
 ; PressTab (a press in the title bar): the tab under the pointer shown.

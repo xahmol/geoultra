@@ -1,7 +1,9 @@
 # The mouse wheel (#69)
 
-For Beta 7: GeoUltra's own lists (the desktop, Settings, the file boxes, also
-when an old program opens them, and gush). It can be switched off. Other
+For Beta 6 when the user's test on the U64 is good, else Beta 7 (the user,
+2026-12-26): GeoUltra's own lists (the desktop, Settings, the file boxes, also
+when an old program opens them). gush keeps no lines that have left the
+screen, so there is nothing to scroll back to yet. It can be switched off. Other
 programs come after 1.0, one by one.
 
 ## The signal
@@ -28,15 +30,21 @@ click types nothing.
    nothing, and there is no flag to clear. Nor does it count with a menu open.
 5. The desktop (`Key`, `ListKey`) moves the rows by one and leaves the cursor.
 
+6. Settings (`Wheel`) hands it to the pages with a list that scrolls, Serials
+   and Drives, as a press; they and the scroll bar tell it by `keyData`
+   (`WheelKeyed`, sbar.s).
+
+Settings > Look > Pointer > Wheel, `wheel=off` in `[system]`: bit 4 of
+`guMouse2` (`WHEEL_OFF`), set at the start (module 157) and by the page at once;
+module 162 then drops the clicks.
+
 There is no queue: clicks that come while a row is drawn count as one, so a
 slow machine does not go on scrolling after the wheel has stopped.
 
 ## State (branch `wheel`)
 
-- Done: the driver, the file boxes, the desktop's list. Tests:
-  `tests/drives/filebox.py`, `tests/desktop/d68.py` (the lines of port 1 set
-  by the emulator).
-- To do: the desktop's icon view and two panes looked at; Settings' lists;
-  gush; the switch in Settings
-  (`[system]`); GeoUltra128 in 80 columns; a real MouSTer and the Ultimate's
-  mode; the manual.
+- Done: the driver, the file boxes, the desktop's list, Settings, the switch.
+  Tests: `tests/drives/filebox.py`, `tests/desktop/d68.py`,
+  `tests/settings/wheel.py` (the lines of port 1 set by the emulator).
+- To do: the desktop's icon view, two panes and 80 columns looked at; a real
+  MouSTer and the Ultimate's mode; the manual; gush, once it keeps older lines.
