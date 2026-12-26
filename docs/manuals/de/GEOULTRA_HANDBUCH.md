@@ -576,6 +576,10 @@ Fenstern das benutzte), die Dateiauswahl, auch wenn ein altes Programm sie
 war. Es arbeitet mit der USB-Maus am Ultimate 64 in der Betriebsart „Mouse +
 Wheel“ (ab Firmware 3.15a; mit 3.16 springt der Zeiger beim Drehen des
 Rads nicht mehr) und mit einem MouSTer oder einer MicroMys an Control-Port 1.
+Ein MouSTer braucht `mode=mouse` und `type=c1351` in seiner `MOUSTER.INI`.
+Bei der USB-Maus bestimmt der Ultimate, wie viele Zeilen ein Klick rollt:
+„Mouse Wheel Sensitivity“ in seinen U64 Specific Settings, ab Werk 8; mit 1
+ist es eine Zeile je Klick.
 Den Text in gush und in Programmen wie geoWrite rollt es nicht.
 Einstellungen > Aussehen > Zeiger > Mausrad schaltet es ab.
 

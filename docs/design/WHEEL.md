@@ -41,12 +41,16 @@ module 162 then drops the clicks.
 There is no queue: clicks that come while a row is drawn count as one, so a
 slow machine does not go on scrolling after the wheel has stopped.
 
-## State (branch `wheel`)
+## State (in main since 2026-12-26)
 
 - Done: the driver, the file boxes, the desktop's list, Settings, the switch.
   Tests: `tests/drives/filebox.py`, `tests/desktop/d68.py`,
   `tests/settings/wheel.py`, `tests/desktop80/w3.py` (the lines of port 1 set by the emulator).
-- To do: a real MouSTer and the Ultimate's mode; gush, once it keeps older lines.
+- Tried by the user on a U64-II with firmware 3.16 (2026-12-26): a MouSTer
+  (firmware 3.23.5313) and "Mouse + Wheel", all good. The Ultimate sends as
+  many clicks as its "Mouse Wheel Sensitivity" says (1-16, 8 by default), so
+  that many rows; the MouSTer one.
+- To do: gush, once it keeps older lines.
 
 ## geoWrite (investigated 2026-12-26; planned for Beta 7)
 

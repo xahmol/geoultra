@@ -530,7 +530,10 @@ use), the file boxes, also when an old program opens them, and the lists
 in Settings. The selection stays where it was. It works with the Ultimate
 64's USB mouse in the mode "Mouse + Wheel" (firmware 3.15a or newer; with
 3.16 the pointer no longer jumps when you turn the wheel), and with a
-MouSTer or MicroMys in control port 1. The text in gush and in programs
+MouSTer or MicroMys in control port 1. A MouSTer needs `mode=mouse` and
+`type=c1351` in its `MOUSTER.INI`. With the USB mouse the Ultimate decides
+how many rows a click is: "Mouse Wheel Sensitivity" in its U64 Specific
+Settings, 8 unless you change it; 1 is a row a click. The text in gush and in programs
 such as geoWrite does not scroll with it. Settings > Look > Pointer >
 Wheel switches it off.
 

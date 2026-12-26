@@ -673,3 +673,12 @@ key timing in warp (a key repeat). To look into before the next release.
   anew after a desk accessory, which runs in GEOS's own colours.
 - Open: a PRG for a C128 and one for a C64 from the desktop (test disk made:
   geoultra-prg128.d81, good in x128).
+
+**Hand tests of 2026-12-26, the mouse wheel (the user, U64-II, firmware 3.16; #69):**
+
+- All good with a MouSTer (3.23.5313) in port 1 and a USB mouse in "Mouse +
+  Wheel" mode: the desktop's list, icon view and two panes, geoWrite's file
+  box, Settings' Drives and Serials, turned fast, the selection, the buttons,
+  typing after it, the switch off, after a new start and on again.
+- The USB mouse moves as many rows a click as the Ultimate's "Mouse Wheel
+  Sensitivity" (4 there): in the manual.
