@@ -123,7 +123,7 @@ Im Reiter **Ultimates**:
 **Über seine Adresse:** auf **Hinzufügen...** klicken, einen beliebigen
 Namen und die Adresse eingeben, die der Ultimate in seinem Menü anzeigt (zum
 Beispiel 192.168.1.64), dann auf **Suchen** klicken: Der Companion sucht den
-Ordner mit `geoultra64.crt`, den *Startordner*, auf den Sticks und der
+Ordner mit `geoultra64.crt` oder `geoultra128.crt`, den *Startordner*, auf den Sticks und der
 SD-Karte, bis zu drei Ordner tief. Der Ordner lässt sich auch eintippen, zum
 Beispiel `/USB0/GEOULTRA`.
 Auf einem vollen Stick dauert die Suche eine Weile; sie zeigt, wo sie gerade
@@ -138,7 +138,7 @@ wählen und auf **Hinzufügen...** klicken.
 Es lassen sich mehrere Ultimates hinzufügen. Jede Aktion gilt für den in der
 Liste gewählten und nennt seinen Namen; die Zeile oben zeigt, welcher das
 ist. **Prüfen** fragt den gewählten nach
-seinem Modell und liest die Version der `geoultra64.crt` im Startordner (ohne
+seinem Modell und liest die Version der Cartridge-Datei im Startordner (ohne
 „beta“ und deren Nummer, außer der Companion hat sie installiert). Die
 Meldungen nennen auch die von GeoUltra zuletzt gestartete Version, aus der
 `SETTINGS.INI` im benutzten Ordner `GEOULTRA`: Gibt es einen solchen auf mehr
@@ -211,7 +211,8 @@ einer neueren benutzen kann, sagen die Versionshinweise.
 # Ausdrucke
 
 Die PDF-Treiber von GeoUltra und GU PostScript schreiben in den Ordner
-`GEOULTRA/print` auf dem Stick. Der Reiter **Ausdrucke** zeigt, was der
+`print` in `GEOULTRA` auf dem Stick, die von GeoUltra128 in `GEOULTRA128`;
+der Companion sucht in beiden. Der Reiter **Ausdrucke** zeigt, was der
 Companion vom gewählten Ultimate geholt hat.
 
 - **Holen** kopiert die neuen Dateien auf den PC: in „GeoUltra prints“ im

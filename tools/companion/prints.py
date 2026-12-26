@@ -214,7 +214,6 @@ class Deleted:
 
 @dataclass
 class Look:
-    folder: str = ""                    # <home>/print
     new: list = field(default_factory=list)         # the records fetched now
     waiting: dict = field(default_factory=dict)     # name: WRITING, COLOUR, UNFINISHED
     messages: list = field(default_factory=list)
@@ -225,11 +224,13 @@ def _key(folder, name):
     return (folder + "/" + name).lower()
 
 
-def print_folder(stick):
-    home, _version = home_and_version(stick)
-    if not home:
+def print_folders(stick):
+    """The folders of GeoUltra's and GeoUltra128's prints, there or not (one
+    stick can have both versions)."""
+    homes = [home_and_version(stick, name)[0] for name in ("GEOULTRA", "GEOULTRA128")]
+    if not any(homes):
         raise Refused(_("There is no GEOULTRA folder on this Ultimate yet."))
-    return home + "/print"
+    return [home + "/print" for home in homes if home]
 
 
 class Prints:
@@ -256,22 +257,28 @@ class Prints:
         return now - old[1]
 
     def look(self, stick, address, pc_folder, again=False, step=None):
-        """One look into <home>/print: what is new and whole is fetched.
+        """One look into the print folders: what is new and whole is fetched.
         AGAIN: also what is no longer on the PC (True: all of it; a set: of
         these keys). STEP(done, total) of a
         copy, may raise Cancelled."""
         with self.lock:
-            out = Look(print_folder(stick))
-            entries = stick.listing(out.folder) if stick.is_folder(out.folder) else {}
+            out = Look()
+            folders = {f: stick.listing(f) if stick.is_folder(f) else {}
+                       for f in print_folders(stick)}
             records = self.records.of(address)
-            temp = entries.get(TEMP)
-            temp_quiet = self._quiet(address, _key(out.folder, TEMP), temp) if temp else None
-            changed = self._gone(records, out.folder, entries)
+            temps = {}                  # folder: (GeoUltra's temporary file, quiet for)
+            for folder, entries in folders.items():
+                temp = entries.get(TEMP)
+                temps[folder] = temp, self._quiet(address, _key(folder, TEMP), temp) if temp else None
+            changed = self._gone(records, folders)
             try:
-                for entry in sorted(entries.values(), key=lambda e: (e.modify, e.name.lower())):
+                for folder, entry in sorted(
+                        ((f, e) for f, entries in folders.items() for e in entries.values()),
+                        key=lambda x: (x[1].modify, x[1].name.lower(), x[0])):
+                    temp, temp_quiet = temps[folder]
                     if entry.is_folder or not is_print(entry.name):
                         continue
-                    key = _key(out.folder, entry.name)
+                    key = _key(folder, entry.name)
                     out.present.add((key, entry.size, entry.modify))
                     quiet = self._quiet(address, key, entry)
                     record = records.get(key)
@@ -291,7 +298,7 @@ class Prints:
                         out.waiting[entry.name] = COLOUR
                     else:
                         try:
-                            changed |= self._fetch(stick, out, records, entry, quiet,
+                            changed |= self._fetch(stick, out, records, folder, entry, quiet,
                                                    pc_folder, step)
                         except Refused as e:    # (this file; the others still)
                             self._once(out, key, str(e))
@@ -317,12 +324,12 @@ class Prints:
                                  .format(reason=e.strerror or e)) from e
 
     @staticmethod
-    def _gone(records, folder, entries):
+    def _gone(records, folders):
         """Records of files that left the Ultimate: marked, and forgotten once
         their copy on the PC has gone too. Anything changed?"""
-        changed = False
+        here, changed = {f.lower(): entries for f, entries in folders.items()}, False
         for key, r in list(records.items()):
-            gone = r["folder"].lower() != folder.lower() or r["name"].lower() not in entries
+            gone = r["name"].lower() not in here.get(r["folder"].lower(), {})
             if gone and not os.path.isfile(r["local"]):
                 del records[key]
                 changed = True
@@ -330,11 +337,11 @@ class Prints:
                 r["gone"], changed = gone, True
         return changed
 
-    def _fetch(self, stick, out, records, entry, quiet, pc_folder, step):
-        name, key = entry.name, _key(out.folder, entry.name)
-        data = stick.read(out.folder, name, MAX_PRINT,
+    def _fetch(self, stick, out, records, folder, entry, quiet, pc_folder, step):
+        name, key = entry.name, _key(folder, entry.name)
+        data = stick.read(folder, name, MAX_PRINT,
                           (lambda n: step(n, entry.size)) if step else None)
-        after = stick.listing(out.folder).get(name.lower())
+        after = stick.listing(folder).get(name.lower())
         if (len(data) != entry.size or not after
                 or (after.size, after.modify) != (entry.size, entry.modify)):
             out.waiting[name] = WRITING
@@ -352,7 +359,7 @@ class Prints:
             local = old["local"]
         else:
             local = save(pc_folder, local_as, data)
-        record = {"folder": out.folder, "name": name, "size": entry.size, "modify": entry.modify,
+        record = {"folder": folder, "name": name, "size": entry.size, "modify": entry.modify,
                   "sha256": sha256(data), "local": local, "pdf": "", "note": note, "gone": False}
         if local_as.endswith(".pdf"):
             record["pdf"] = local
@@ -456,8 +463,9 @@ class Prints:
         stays; without one the file is not removed."""
         with self.lock:
             record = self.records.of(address).get(key)
-            folder = print_folder(stick)
-            if not record or record["folder"].lower() != folder.lower():
+            folder = next((f for f in print_folders(stick)
+                           if record and record["folder"].lower() == f.lower()), None)
+            if not folder:
                 raise Refused(_("This file is not in the print folder of this Ultimate."))
             entry = stick.listing(folder).get(record["name"].lower())
             if entry:

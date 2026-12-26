@@ -118,7 +118,7 @@ On the tab **Ultimates**:
 **With its address:** click **Add...**, type a name of your choice and
 the address the Ultimate shows in its menu (for example 192.168.1.64),
 then click **Find**: the Companion looks for the folder with
-`geoultra64.crt`, the *start folder*, on the sticks and the SD card, up
+`geoultra64.crt` or `geoultra128.crt`, the *start folder*, on the sticks and the SD card, up
 to three folders deep. You can also type the folder, for example
 `/USB0/GEOULTRA`.
 On a full stick the search takes a while; it says where it is looking, and
@@ -132,7 +132,7 @@ your PC's) whether it is an Ultimate. Choose one from the list and click
 You can add several Ultimates. Each action works on the one chosen in
 the list, and says its name; the line at the top shows which one that is.
 **Check** asks the chosen one for its model
-and reads the version of the `geoultra64.crt` in the start folder (without
+and reads the version of the cartridge file in the start folder (without
 "beta" and its number, unless the Companion installed it). The messages
 also say which version GeoUltra last started, from `SETTINGS.INI` in the
 `GEOULTRA` folder it uses: with such a folder on more than one device, the
@@ -202,7 +202,8 @@ can be used by an older one.
 # Prints
 
 GeoUltra's PDF drivers and GU PostScript write into the folder
-`GEOULTRA/print` on the stick. The tab **Prints** shows what the Companion
+`print` in `GEOULTRA` on the stick, GeoUltra128's in `GEOULTRA128`; the
+Companion looks in both. The tab **Prints** shows what the Companion
 fetched from the chosen Ultimate.
 
 - **Fetch** copies the new files to the PC: into "GeoUltra prints" in your

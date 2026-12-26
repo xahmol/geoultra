@@ -651,7 +651,7 @@ class App(tk.Tk):
         self.watch_box.state(["!disabled" if u or self.watch.get() else "disabled"])
         self.folder_button.state(["!disabled" if not busy else "disabled"])
         self.print_info["text"] = (
-            _("The files in GEOULTRA/print on {name} ({address}). They stay there until you "
+            _("The files in the print folder on {name} ({address}). They stay there until you "
               "delete them.").format(name=u["name"], address=u["address"]) if u else
             _("Add an Ultimate first: by its address, or with Search."))
         self.folder_info["text"] = _("Saved on this PC in: {folder}").format(
@@ -915,8 +915,8 @@ class App(tk.Tk):
         if not records or self.job:
             return
         question = ngettext(
-            "Delete {n} file from GEOULTRA/print on {ultimate}? The copy on this PC stays.",
-            "Delete {n} files from GEOULTRA/print on {ultimate}? The copies on this PC stay.",
+            "Delete {n} file from the print folder on {ultimate}? The copy on this PC stays.",
+            "Delete {n} files from the print folder on {ultimate}? The copies on this PC stay.",
             len(records)).format(n=len(records), ultimate=u["name"])
         question += "\n\n" + names_list([r["name"] for r in records])
         if everything:
@@ -1177,12 +1177,17 @@ class App(tk.Tk):
         def work(job):
             info = self.rest(u["address"]).info()
             with self.stick(u["address"], u["folder"]) as stick:
-                there, cartridge = stick.is_folder(u["folder"]), b""
-                entry = stick.listing(u["folder"]).get(archive.CRT) if there else None
-                there = entry is not None and not entry.is_folder
-                if there and entry.size <= archive.MAX_SIZE[archive.CRT]:
-                    cartridge = stick.read(u["folder"], entry.name, archive.MAX_SIZE[archive.CRT])
-                home, started = ultimate.home_and_version(stick)
+                cartridge, name = b"", ""
+                here = stick.listing(u["folder"]) if stick.is_folder(u["folder"]) else {}
+                for name in (archive.CRT, archive.CRT128):      # (the C64's first)
+                    entry = here.get(name)
+                    there = entry is not None and not entry.is_folder
+                    if there:
+                        if entry.size <= archive.MAX_SIZE[name]:
+                            cartridge = stick.read(u["folder"], entry.name, archive.MAX_SIZE[name])
+                        break
+                home, started = ultimate.home_and_version(
+                    stick, "GEOULTRA128" if there and name == archive.CRT128 else "GEOULTRA")
             installed = archive.crt_version(cartridge)
             ours = u["installed"]       # (knows the "-beta5" too)
             if ours and cartridge and ours["sha256"] == upgrade.sha256(cartridge):
@@ -1197,7 +1202,7 @@ class App(tk.Tk):
             info, there, installed, home, started = result
             show(info.model, installed or started or _("unknown"))
             if not there:
-                self.say(_("{name}: {model}, but no geoultra64.crt in {folder}. Edit the entry to "
+                self.say(_("{name}: {model}, but no geoultra64.crt or geoultra128.crt in {folder}. Edit the entry to "
                            "choose the start folder.").format(name=u["name"], model=info.model,
                                                               folder=u["folder"]))
                 return
@@ -1442,7 +1447,8 @@ class UltimateBox(Box):
             ttk.Radiobutton(machines, text=machine, value=machine, variable=self.machine
                             ).pack(side="left", padx=(0, 2 * PAD))
         self.note = wrapping(body, text=_(
-            "The start folder is the one with geoultra64.crt, for example /USB0/GEOULTRA. Find "
+            "The start folder is the one with geoultra64.crt or geoultra128.crt, for example "
+            "/USB0/GEOULTRA. Find "
             "looks for it on the Ultimate's sticks and SD card."))
         self.note.grid(row=4, columnspan=3, sticky="ew", pady=PAD)
         buttons = ttk.Frame(body)
@@ -1493,16 +1499,16 @@ class UltimateBox(Box):
 
         def done(_result):
             if self.alive():
-                end(ngettext("{n} folder with geoultra64.crt found.",
-                             "{n} folders with geoultra64.crt found; choose one in the list.",
+                end(ngettext("{n} folder with GeoUltra found.",
+                             "{n} folders with GeoUltra found; choose one in the list.",
                              len(found)).format(n=len(found))
-                    if found else _("No geoultra64.crt found on this Ultimate."))
+                    if found else _("No geoultra64.crt or geoultra128.crt found on this Ultimate."))
 
         def failed(error):
             if self.alive():
-                end(_("Stopped. Folders with geoultra64.crt found: {n}").format(n=len(found))
+                end(_("Stopped. Folders with GeoUltra found: {n}").format(n=len(found))
                     if isinstance(error, Cancelled) else str(error))
-        self.problem(_("Looking for geoultra64.crt..."))
+        self.problem(_("Looking for GeoUltra..."))
         self.set_busy(True)
         self.app.run_job(work, done, address, failed, progress)
 

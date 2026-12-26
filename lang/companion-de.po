@@ -251,8 +251,8 @@ msgid "Ultimate"
 msgstr "Ultimate"
 
 #: tools/companion/window.py
-msgid "Looking for geoultra64.crt..."
-msgstr "geoultra64.crt wird gesucht..."
+msgid "Looking for GeoUltra..."
+msgstr "GeoUltra wird gesucht..."
 
 #: tools/companion/window.py
 msgid "Search for Ultimates"
@@ -411,8 +411,8 @@ msgid "Find"
 msgstr "Suchen"
 
 #: tools/companion/window.py
-msgid "The start folder is the one with geoultra64.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
-msgstr "Der Startordner ist der mit geoultra64.crt, zum Beispiel /USB0/GEOULTRA. „Suchen“ sucht ihn auf den Sticks und der SD-Karte des Ultimate."
+msgid "The start folder is the one with geoultra64.crt or geoultra128.crt, for example /USB0/GEOULTRA. Find looks for it on the Ultimate's sticks and SD card."
+msgstr "Der Startordner ist der mit geoultra64.crt oder geoultra128.crt, zum Beispiel /USB0/GEOULTRA. „Suchen“ sucht ihn auf den Sticks und der SD-Karte des Ultimate."
 
 #: tools/companion/window.py
 msgid "OK"
@@ -507,8 +507,8 @@ msgid "Upgrade of {name} to {version}"
 msgstr "Aktualisierung von {name} auf {version}"
 
 #: tools/companion/window.py
-msgid "No geoultra64.crt found on this Ultimate."
-msgstr "Keine geoultra64.crt auf diesem Ultimate gefunden."
+msgid "No geoultra64.crt or geoultra128.crt found on this Ultimate."
+msgstr "Keine geoultra64.crt oder geoultra128.crt auf diesem Ultimate gefunden."
 
 #: tools/companion/window.py
 msgid "This PC has no address in a local network. Add the Ultimate by its address instead."
@@ -597,8 +597,8 @@ msgstr "{name}: {model}, GeoUltra in {folder}, installierte Version: {version}"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "{name}: {model}, but no geoultra64.crt in {folder}. Edit the entry to choose the start folder."
-msgstr "{name}: {model}, aber keine geoultra64.crt in {folder}. Den Eintrag bearbeiten, um den Startordner auszuwählen."
+msgid "{name}: {model}, but no geoultra64.crt or geoultra128.crt in {folder}. Edit the entry to choose the start folder."
+msgstr "{name}: {model}, aber keine geoultra64.crt oder geoultra128.crt in {folder}. Den Eintrag bearbeiten, um den Startordner auszuwählen."
 
 #: tools/companion/window.py
 #, python-brace-format
@@ -612,10 +612,10 @@ msgstr "Von vorher aufbewahrt: {files}"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "{n} folder with geoultra64.crt found."
-msgid_plural "{n} folders with geoultra64.crt found; choose one in the list."
-msgstr[0] "{n} Ordner mit geoultra64.crt gefunden."
-msgstr[1] "{n} Ordner mit geoultra64.crt gefunden; einen in der Liste auswählen."
+msgid "{n} folder with GeoUltra found."
+msgid_plural "{n} folders with GeoUltra found; choose one in the list."
+msgstr[0] "{n} Ordner mit GeoUltra gefunden."
+msgstr[1] "{n} Ordner mit GeoUltra gefunden; einen in der Liste auswählen."
 
 #: tools/companion/window.py
 #, python-brace-format
@@ -651,8 +651,8 @@ msgstr "Suche in {folder}... Bisher gefunden: {n}"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "Stopped. Folders with geoultra64.crt found: {n}"
-msgstr "Abgebrochen. Gefundene Ordner mit geoultra64.crt: {n}"
+msgid "Stopped. Folders with GeoUltra found: {n}"
+msgstr "Abgebrochen. Gefundene Ordner mit GeoUltra: {n}"
 
 #: tools/companion/window.py
 #, python-brace-format
@@ -817,8 +817,8 @@ msgstr "Beim Warten einen neuen Ausdruck sofort drucken"
 
 #: tools/companion/window.py
 #, python-brace-format
-msgid "The files in GEOULTRA/print on {name} ({address}). They stay there until you delete them."
-msgstr "Die Dateien in GEOULTRA/print auf {name} ({address}). Sie bleiben dort, bis sie gelöscht werden."
+msgid "The files in the print folder on {name} ({address}). They stay there until you delete them."
+msgstr "Die Dateien im Druckordner auf {name} ({address}). Sie bleiben dort, bis sie gelöscht werden."
 
 #: tools/companion/window.py
 msgid "fetched, perhaps not whole"
@@ -922,10 +922,10 @@ msgid "{name}: the copy on this PC cannot be read."
 msgstr "{name}: Die Kopie auf diesem PC lässt sich nicht lesen."
 
 #: tools/companion/window.py
-msgid "Delete {n} file from GEOULTRA/print on {ultimate}? The copy on this PC stays."
-msgid_plural "Delete {n} files from GEOULTRA/print on {ultimate}? The copies on this PC stay."
-msgstr[0] "{n} Datei aus GEOULTRA/print auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
-msgstr[1] "{n} Dateien aus GEOULTRA/print auf {ultimate} löschen? Die Kopien auf diesem PC bleiben."
+msgid "Delete {n} file from the print folder on {ultimate}? The copy on this PC stays."
+msgid_plural "Delete {n} files from the print folder on {ultimate}? The copies on this PC stay."
+msgstr[0] "{n} Datei aus dem Druckordner auf {ultimate} löschen? Die Kopie auf diesem PC bleibt."
+msgstr[1] "{n} Dateien aus dem Druckordner auf {ultimate} löschen? Die Kopien auf diesem PC bleiben."
 
 #: tools/companion/window.py
 msgid "and {n} more"

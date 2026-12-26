@@ -300,7 +300,7 @@ class Stick:
     def delete_print(self, folder, name):
         """A print the user picked, in GeoUltra's print folder: nothing else
         outside the Companion's own files can be deleted."""
-        if not (re.fullmatch(r"(/[^/]+)*/GEOULTRA/print", folder, re.IGNORECASE)
+        if not (re.fullmatch(r"(/[^/]+)*/GEOULTRA(128)?/print", folder, re.IGNORECASE)
                 and re.fullmatch(r"[^/\\\x00-\x1f]+\.(pdf|ps)", name, re.IGNORECASE)):
             raise AssertionError("not a print: %r %r" % (folder, name))
         with self._errors(name):
@@ -420,7 +420,7 @@ def home_and_version(stick, name="GEOULTRA"):
 
 
 def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None):
-    """The folders with a geoultra64.crt, at most DEPTH below a device and
+    """The folders with a geoultra64.crt or geoultra128.crt, at most DEPTH below a device and
     MOST folders looked into: the devices' roots, then folders with
     "geoultra" in their name, then level by level, the devices in turn (a
     stick with hundreds of folders left none of the MOST for the SD card).
@@ -444,7 +444,7 @@ def find_start_folders(stick, step=None, depth=3, most=MOST_FOLDERS, found=None)
             entries = stick.listing(folder)
         except Refused:
             continue                    # (a device that is not there)
-        if "geoultra64.crt" in entries and not entries["geoultra64.crt"].is_folder:
+        if any(n in entries and not entries[n].is_folder for n in ("geoultra64.crt", "geoultra128.crt")):
             found.append(folder)
         if level < depth:
             for e in entries.values():

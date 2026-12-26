@@ -110,8 +110,8 @@ def sessions(temp):
     with FakeUltimate(files) as u:
         s = Session(u, os.path.join(temp, "pc"))
         look = s.look()
-        check("no print folder: nothing, no error", (look.folder, look.new, look.waiting),
-              (PRINT, [], {}))
+        check("no print folder: nothing, no error", (look.new, look.waiting),
+              ([], {}))
 
         s.put("letter.pdf", PDF[:12])
         s.put("doc.ps", OURS[:200])
@@ -323,6 +323,33 @@ def several(temp):
         check("Fetch with it chosen: back", fetched(s.look(again={keys["d.ps"]})), ["d.ps"])
 
 
+def both_versions(temp):
+    """GEOULTRA and GEOULTRA128 on one stick: the prints of both, a name in
+    both twice, each deleted from its own folder."""
+    os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(temp, "v.json")
+    p128 = "/USB1/GEOULTRA128/print"
+    files = {"/USB1/GEOULTRA/SETTINGS.INI": b"[system]\n", "/USB1/GEOULTRA/print/a.pdf": PDF,
+             p128 + "/a.pdf": MORE, p128 + "/b.ps": psread.sample()}
+    with FakeUltimate(files) as u:
+        s = Session(u, os.path.join(temp, "both"))
+        s.look()
+        check("both versions: all fetched", sorted((r["folder"], r["name"]) for r in s.look().new),
+              [("/USB1/GEOULTRA/print", "a.pdf"), (p128, "a.pdf"), (p128, "b.ps")])
+        report = prints.Deleted()
+        key = next(r["key"] for r in s.prints.listed(ADDRESS)
+                   if (r["folder"], r["name"]) == (p128, "a.pdf"))
+        s.prints.delete_many(lambda: ultimate.Stick(ADDRESS, port=u.ports["ftp"]), ADDRESS, [key], report)
+        check("both versions: deleted there only", (report.deleted, p128 + "/a.pdf" in u.fs.files,
+              "/USB1/GEOULTRA/print/a.pdf" in u.fs.files), (["a.pdf"], False, True))
+    with FakeUltimate({"/USB1/GEOULTRA128/geoultra128.crt": b"x", p128 + "/a.pdf": PDF}) as u:
+        s = Session(u, os.path.join(temp, "only"))
+        s.look()
+        check("only GeoUltra128: fetched", fetched(s.look()), ["a.pdf"])
+        with ultimate.Stick(ADDRESS, port=u.ports["ftp"]) as stick:
+            check("only GeoUltra128: its start folder found", ultimate.find_start_folders(stick),
+                  ["/USB1/GEOULTRA128"])
+
+
 def no_geoultra(temp):
     os.environ["GEOULTRA_COMPANION_SETTINGS"] = os.path.join(temp, "n.json")
     with FakeUltimate({"/USB0/x": b"x"}) as u:
@@ -379,7 +406,7 @@ def kept(temp):
 
 if __name__ == "__main__":
     names()
-    for part in (saving, sessions, several, no_geoultra, commands, kept):
+    for part in (saving, sessions, several, both_versions, no_geoultra, commands, kept):
         with tempfile.TemporaryDirectory() as temp:
             part(temp)
     finish()
