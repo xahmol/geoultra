@@ -217,3 +217,19 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   then. Cause: the C64's and both C128 runs of one test wrote the same names in
   build/harness/engine. Rule: a folder of its own per run (mntu64.py, SCRATCH).
   Source: 2026-12-25.
+- **Two x128 with the emulated Ultimate at once.** Symptom: one of them does
+  not answer, or both show the other's state. Rule: `C128_PORT=NNNN`, another
+  for each run. Source: side128.py, l1.py, 2026-12-26.
+- **Mounts from MOUNTS.INI missing in a test.** Cause: lines without the
+  section. Rule: a test's MOUNTS.INI starts with `[drives]`. On the U64 the
+  letters are the user's own: a test that needs a drive writes its own file
+  and puts the user's back (geoludou64.py needs C). Source: 2026-12-26.
+- **Print tests side by side fail.** Cause: they share
+  build/harness/print/apps.d64. Rule: through regression.py, which gives each
+  a tree of its own. Source: 2026-12-26.
+- **A click only closes a menu.** Symptom: a menu's box never opens. Cause:
+  another menu was still down, and the press was spent on closing it. Rule: a
+  click on empty ground first, then the menu. Source: l1.py, 2026-12-26.
+- **A test on the U64 leaves GeoUltra running.** Then a deploy is refused and
+  the user's restored session can be overwritten. Rule: the test stops it at
+  its end, before the user's files go back. Source: geoludou64.py, 2026-12-26.

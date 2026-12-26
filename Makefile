@@ -755,6 +755,8 @@ test-desktop80: system128
 	$(PYTHON) tests/desktop80/p1.py 40
 	$(PYTHON) tests/desktop80/p1.py 80
 	$(PYTHON) tests/desktop80/i1.py
+	$(PYTHON) tests/desktop80/a1.py 64
+	$(PYTHON) tests/desktop80/a1.py 16
 	$(PYTHON) tests/desktop80/b1.py 80
 	$(PYTHON) tests/drives/tobasic128.py 80
 	$(PYTHON) tests/drives/tobasic128.py 40
