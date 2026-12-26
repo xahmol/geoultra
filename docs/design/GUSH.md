@@ -740,3 +740,28 @@ a GEOS program or document (prog.s `Held`), or gush would never reach its
 prompt; without `start=gush` a program in gushrc starts each time, as before.
 SHIFT held skips gushrc, as it does the auto-exec list. Test:
 tests/gush/g33.py.
+
+## Scrolling back (planned for Beta 7; decided by the user 2026-12-26, #69)
+
+Feasibility from the code, nothing built or measured yet:
+
+- **Kept:** `Scroll` (console.s) saves the shadow's first row before it goes,
+  80 bytes a line in both widths, in a ring in the application's REU bank 1
+  from `$8900` (the history has `$0000-$7FFF`, drives.s's nine pages
+  `$8000-$88FF`): 380 lines.
+- **Shown:** at the prompt only (commands run inside `keyVector`, so no key
+  or wheel click comes in between). The shadow stays the present screen: older
+  rows are drawn from the REU, any other key calls `ConRedraw`. The status line
+  says how far back. The cursor is not drawn meanwhile.
+- **Keys:** the wheel (`WHEEL_MARK` before the keyVector routine) and C= with
+  cursor up and down, both free in edit.s.
+- **Speed:** at 1 MHz a full redraw is estimated at 1.5 s: a row at a time,
+  the picture moved (REU or VDC copy) and only the new row drawn.
+- **Room:** the C64's core has about 1,400 bytes free, the C128's 411 (BSS to
+  `$4364` of `$44FF`), its HIGHBSS 149: only the save and the key's test
+  in the core, the view in an overlay (OV5 1,472 free).
+- **Not in it:** searching, copying from old lines, keeping them after gush
+  ends, scrolling while a command runs.
+- **Tests:** a new g test in 40 and 80 columns (lines past the ring's end, the
+  present screen back dot by dot), then all of test-gush.
+

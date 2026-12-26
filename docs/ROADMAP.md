@@ -176,6 +176,7 @@ Beta 7:
 - Once the start fixes of Beta 6 have proved themselves: all of the Ultimate's devices from its root listing instead of a fixed list (usb0-usb2, sd): any local device in paths, the desktop's sidebar and gush showing what the Ultimate lists, the home folder searched on USB sticks and SD (never on the network or in Temp); the Ultimate's FTP servers (`/ftp`: browse, copy, mount read-only) follow in 1.1
 - GeoUltra128 made ready for 1.0, where it is a full part of the release: tests on real C128s and what they bring up
 - The mouse wheel in geoWrite 2 ([#69](https://github.com/xahmol/geoultra/issues/69))
+- gush: scrolling back through earlier output (about 380 lines), with the mouse wheel or C= and the cursor keys ([#69](https://github.com/xahmol/geoultra/issues/69))
 
 A last beta before 1.0:
 
