@@ -21,6 +21,11 @@ detail, the upgrade steps and the known problems. What is planned is in
   character set with it, and the time to 24 hours; after saving, Settings
   asks "Reboot fresh now?". The way dates, numbers and times are written
   changes at once when it is saved.
+- The mouse wheel scrolls the desktop's list, the file boxes (also when an
+  old program opens them) and the lists in Settings: the Ultimate 64's
+  "Mouse + Wheel" mode, a MouSTer or a MicroMys in control port 1. Settings >
+  Look > Pointer > Wheel switches it off
+  ([#69](https://github.com/xahmol/geoultra/issues/69)).
 - GeoUltra Companion, a program for the PC (first version, run from the
   source with Python): upgrades GeoUltra over the network, the old version
   kept, and fetches your prints, GU PostScript's turned into PDFs. It has

@@ -45,11 +45,10 @@ slow machine does not go on scrolling after the wheel has stopped.
 
 - Done: the driver, the file boxes, the desktop's list, Settings, the switch.
   Tests: `tests/drives/filebox.py`, `tests/desktop/d68.py`,
-  `tests/settings/wheel.py` (the lines of port 1 set by the emulator).
-- To do: the desktop's icon view, two panes and 80 columns looked at; a real
-  MouSTer and the Ultimate's mode; the manual; gush, once it keeps older lines.
+  `tests/settings/wheel.py`, `tests/desktop80/w3.py` (the lines of port 1 set by the emulator).
+- To do: a real MouSTer and the Ultimate's mode; gush, once it keeps older lines.
 
-## geoWrite (investigated 2026-12-26, not built)
+## geoWrite (investigated 2026-12-26; planned for Beta 7)
 
 geoWrite 2 has a process, every frame, that scrolls the text a line when the
 pointer is at the screen's top (y 0) or bottom (y 199); the text cursor

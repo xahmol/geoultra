@@ -2,7 +2,8 @@
 """The mouse wheel in the desktop's list (#69; docs/design/WHEEL.md), in VICE
 with port 1's lines set by the test: a folder of 40 files on drive B. A click
 down: the rows one further, the cursor where it was; back up: the picture as
-before; at the top it stays; with a menu open nothing moves.
+before; at the top it stays; the icon view a row of cells; two panes: only the
+one in use; with a menu open nothing moves.
 Usage: tests/desktop/d68.py
 """
 import os
@@ -11,7 +12,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tests", "gush"))
-from gushvice import Gush, OUT  # noqa: E402
+from gushvice import Gush, KEY_STUB, OUT  # noqa: E402
 
 KEY_DOWN, CR = 17, 13
 UP, DOWN = 0x04, 0x08
@@ -39,6 +40,16 @@ def main():
                 v.resume()
                 time.sleep(0.7)
                 v.ping()
+
+    def call(routine, a):
+        """A core routine of the desktop once from MainLoop."""
+        tick = k["ClockTick"]
+        v.mem_set(KEY_STUB, bytes([0xA9, tick & 0xFF, 0x8D, 0x9B, 0x84, 0xA9, tick >> 8, 0x8D, 0x9C, 0x84,
+                                   0xA9, a, 0x4C, routine & 0xFF, routine >> 8]))
+        v.mem_set(0x849B, bytes([KEY_STUB & 0xFF, KEY_STUB >> 8]))
+        v.resume()
+        time.sleep(5)
+        v.ping()
 
     def state():
         return tuple(int.from_bytes(bytes(v.mem_get(k[n], k[n] + 1)), "little") for n in ("top", "cur"))
@@ -77,6 +88,33 @@ def main():
         check("back up: the picture as before", (state(), picture() == before), (first, True))
         wheel(UP)
         check("at the top: stays, no click left over", (state(), v.mem_get(MOUSE2, MOUSE2)[0] & 0x0C), (first, 0))
+        call(k["View"], 1)                              # the icon view: a row of cells
+        step, first = v.mem_get(k["step"], k["step"])[0], state()
+        before = picture()
+        wheel(DOWN)
+        check("icon view: a row of cells on, the cursor as it was", (step > 1, state()), (True, (first[0] + step, first[1])))
+        g.png("desktop-d68-icons")
+        wheel(UP)
+        check("and back: the picture as before", (state(), picture() == before), (first, True))
+        call(k["View"], 0)
+        g.keys([0x80 | ord("p")], settle=1)             # two panes: the one in use
+        time.sleep(4)
+        v.ping()
+        check("two panes", v.mem_get(k["panes"], k["panes"])[0] > 0, True)
+        first, before = state(), picture()
+        wheel(DOWN)
+        after = picture()
+        halves = [[b"".join(p[r * 232 + x:r * 232 + x + 112] for r in range(17)) for x in (0, 120)]
+                  for p in (before, after)]
+        g.png("desktop-d68-panes")
+        check("two panes: a row on in one, the other as it was",
+              (state()[0], sum(a != b for a, b in zip(*halves))), (first[0] + 1, 1))
+        wheel(UP)
+        check("and back", (state(), picture() == before), (first, True))
+        g.keys([0x80 | ord("p")], settle=1)
+        time.sleep(4)
+        v.ping()
+        first = state()
         held = press(10, 6)                             # geos
         next(held)
         check("a menu open", v.mem_get(MENU_NUMBER, MENU_NUMBER)[0] > 0, True)
