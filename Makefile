@@ -725,6 +725,7 @@ test-uci: build/geoultra64.crt system128
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoFile 128" 23
 	$(PYTHON) tests/uci/drives128.py en "Office 128/GeoMerge" 23
 	$(PYTHON) tests/uci/drives128.py en "Graphics 128/GeoPaint 128" 255
+	$(PYTHON) tests/uci/drives128.py en64 "GEOS 64/GEOPUBLISH" 23
 	$(PYTHON) tests/uci/drives128.py de "Buero 128/GEOPUBLISH" 23
 	$(PYTHON) tests/uci/drives128.py de "Grafik 128/GEOPAINT" 255
 	$(PYTHON) tests/uci/drives128.py de "Schreiben 128/GEOWRITE 128" 21

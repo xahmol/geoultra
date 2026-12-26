@@ -8,7 +8,7 @@ private DNP (skipped when it is missing), with images on A, B and C. Checked:
 its switch found (drvTog) and its own Drive answer; in geoPaint's Open box the
 letters, the Drive button A, B, C, A and a click on the letter C; the same in
 geoPublish (40 columns), with the disk names shown.
-Usage: tests/uci/drives128.py en|de FOLDER/PROGRAM ANSWER
+Usage: tests/uci/drives128.py en|en64|de FOLDER/PROGRAM ANSWER
 """
 import importlib.util
 import os
@@ -29,9 +29,9 @@ _h1 = importlib.util.module_from_spec(_spec)            # (tests/desktop80 has a
 _spec.loader.exec_module(_h1)
 desktop, start = _h1.desktop, _h1.start
 
-DISKS = {"en": "geoultra-apps128-unkeyed.dnp", "de": "geoultra-apps128-de-2.dnp"}
+DISKS = {"en": "geoultra-apps128-unkeyed.dnp", "en64": "geoultra-apps128.dnp", "de": "geoultra-apps128-de-2.dnp"}
 OPEN = {"en": (207, 86), "de": (400, 86)}              # (the German start box: buttons on the right)
-OPEN40 = {"en": (103, 86), "de": (200, 86)}            # (geoPublish runs in 40 columns)
+OPEN40 = {"en64": (103, 86), "de": (200, 86)}            # (geoPublish runs in 40 columns)
 DRIVE40, LETTER40_C, NAME = (224, 97), (102, 171), (32 + 194, 35 + 45, 58)
 DRIVE, LETTER_C = (445, 97), (205, 173)
 CUR_DRIVE = 0x8489
@@ -60,10 +60,11 @@ def main():
     shutil.copy(apps, os.path.join(home, "a.dnp"))
     for n in "bc":
         shutil.copy(b_disk, os.path.join(home, n + ".d81"))
-    if "publish" in program:                            # (C's disk with a name of its own)
-        os.remove(os.path.join(home, "c.d81"))
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "new",
-                        os.path.join(home, "c.d81"), "--name=Third"], check=True, capture_output=True)
+    if "publish" in program:                            # (B's and C's disks with names of their own)
+        for n, disk_name in (("b", "Second"), ("c", "Third")):
+            os.remove(os.path.join(home, n + ".d81"))
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "geosdisk.py"), "new",
+                            os.path.join(home, n + ".d81"), "--name=" + disk_name], check=True, capture_output=True)
     open(os.path.join(home, "MOUNTS.INI"), "w", newline="").write(
         "[geoultra]\r\nformat=1\r\n[drives]\r\n" + "".join(
             "%s=/usb0/GEOULTRA128/%s\r\n" % x for x in (("A", "a.dnp"), ("B", "b.d81"), ("C", "c.d81"))))
