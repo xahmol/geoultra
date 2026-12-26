@@ -57,6 +57,8 @@ detail, the upgrade steps and the known problems. What is planned is in
   ([#124](https://github.com/xahmol/geoultra/issues/124)).
 - geoPublish 1.0 (English and German) gets the drive letters A to D in its file
   boxes, in GeoUltra and GeoUltra128.
+- The task list: its last line no longer cuts into the box's edge, and with 8
+  tasks nothing falls outside the box ([#136](https://github.com/xahmol/geoultra/issues/136)).
 - The task list draws only the two rows that change when the cursor keys move
   the choice; it drew the whole box again.
 - The desktop's sidebar in 80 columns: the mount button was cut off on the

@@ -70,7 +70,7 @@ BOX_ROW         = 5
 BOX_ROWS        = 14
 BOX_W           = 20
 ROW_H           = 11
-FIRST_Y         = BOX_ROW * 8 + 21 ; the first entry's baseline
+FIRST_Y         = BOX_ROW * 8 + 20 ; the first entry's baseline (the ninth ends above the frame)
 SCREEN_SAVE     = $D000         ; REU bank 1: the popup's rows of the screen
 COLOUR_SAVE     = $E180         ; and their colour cells (after the
                                 ; bitmap's BOX_ROWS * 320 bytes); bank 1's
@@ -509,7 +509,7 @@ OvKeysUp:
 kuEnd:  .byte 0
 
 ; Items: P_ITEMS, P_COUNT and P_SEL (the current task) from TBLBUF: each
-; used slot, new, close; hibernate, reboot and reboot fresh while the box has
+; used slot, new (not when all are used), close; hibernate, reboot and reboot fresh while the box has
 ; room (up to four tasks).
 Items:  ldx #0
         stx P_COUNT
@@ -533,6 +533,11 @@ Items:  ldx #0
         inx
         cpx #TASKS_MAX
         bcc @slot
+.if ::MACHINE = 64
+        cpx P_COUNT             ; (X = TASKS_MAX. All in use: no room for
+                                ; another, nor for a tenth row in the box)
+        beq @close
+.endif
         lda #ITEM_NEW
         jsr @add
         cpx #2                  ; one task, the desktop: nothing to close
@@ -614,7 +619,7 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         sta r0L
         lda #>(TX_BASE + T_TASK_TITLE)
         sta r0H
-        lda #BOX_ROW * 8 + 10
+        lda #BOX_ROW * 8 + 9
         jsr TextAt
         ldx #0
 @item:  stx P_AT
@@ -623,12 +628,11 @@ Draw:   lda #<pointerPic        ; the pointer: the design while the popup
         asl a                   ; its name in TBLBUF (after the used byte)
         asl a
         asl a
-        asl a
-        clc
+        asl a                   ; (C clear)
         adc #<(TBLBUF + 1)
         sta r0L
         lda #>(TBLBUF + 1)
-        adc #0
+        .assert >(TBLBUF + 1) = >(TBLBUF + TASKS_MAX * TBL_LEN), error, "task.s: the names across a page"
         sta r0H
         ldy #0                  ; an empty name: the desktop
         lda (r0),y
