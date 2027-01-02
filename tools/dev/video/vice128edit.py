@@ -31,7 +31,8 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 SHARE = os.path.expanduser("~/.local/share/")
 LEAD, TAIL = 0.3, 0.6                       # s before and after a voice line
 # How names are said (Piper takes phonemes in double square brackets; it reads "guru" as "gyooroo").
-SAY = {"GUlliver": "Gulliver", "GUru": "[[ɡˈuːɹuː]]", "GEOS": "[[dʒˈiːɒs]]"}
+SAY = {"GUlliver": "Gulliver", "GUru": "[[ɡˈuːɹuː]]", "GEOS": "[[dʒˈiːɒs]]",
+       "Gideon Zweijtzer": "[[xˈiːdeɪɒn]] [[swˈeɪtsɜː]]"}     # (Dutch: the G as the ch in "loch")
 TOP = {True: 11, False: 9}                  # the first of the 256 lines shown
 
 
