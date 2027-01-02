@@ -186,12 +186,22 @@ MARKED          = $FFFE         ; an entry's ID once it is to be taken out
 ; desk accessories and fonts with room left, drive E's are added.
 OvFTypes:
         txa
-        bne @end
+        bne @none
         lda r7L
         cmp #DESK_ACC
         beq @type
         cmp #FONT
-        bne @end
+        beq @font1
+@none:  jmp @end
+@font1: bit fontsOn             ; "system only" (bit 6): an application's list
+        bvc @type               ; begins again without the drives' fonts, which
+        lda ftCount             ; could have filled it (until 2027-01-02 the full
+        beq @type               ; list stayed as it was)
+        sta r7H
+        lda ftStart
+        sta r6L
+        lda ftStart+1
+        sta r6H
 @type:  lda r7H
         bne @room
         lda ftCount             ; an application's full list of desk
@@ -201,8 +211,7 @@ OvFTypes:
         bne @end
         inc r7H
         lda r6L
-        sec
-        sbc #17
+        sbc #17                 ; (C set: the compare was equal)
         sta r6L
         bcs @room
         dec r6H
@@ -230,9 +239,8 @@ OvFTypes:
         cmp #DESK_ACC
         bne @list
         lda r7H                 ; the room left, of the whole list
-        clc
-        adc ftAfterF
-        sbc #SYSDRV_DAS - 1
+        adc ftAfterF            ; (C set: the compare was equal, so one more
+        sbc #SYSDRV_DAS         ; is added, and taken off again here)
         sta r7H
 @list:  lda ftAll               ; (an application's list only)
         beq @ok

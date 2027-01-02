@@ -8,6 +8,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 ## 1.0 (not released yet)
 
 - gush: `ls -l` on a stick no longer shows the last name of an earlier `ls` of a drive, in brackets, behind every file.
+- Fonts "system only" (Settings, Printing): the list of a program whose disk has many fonts of
+  its own still showed those, and none of GeoUltra's.
 - Companion: the box of **Show the file...** could stand still for good with a document that has a long list of records
   (the box and its texts kept changing each other's width), on any system.
 - Companion: an upgrade to a version of two numbers, such as 1.0, ended with an error message.

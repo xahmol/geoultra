@@ -54,11 +54,11 @@ for k in range(len(img) // 4096):
     v.mem_set(0x5000, img[k * 4096:(k + 1) * 4096])
     run(stash(0x5000, %(fonts)d + k // 16, (k %% 16) * 16, 4096))
 v.mem_set(lbl["fontsOn"], b"\x80")
-def ftypes():
+def ftypes(most=15):
     v.mem_set(0x6000, bytes(17 * 21))
-    run(r(0x0E, 0x6000) + [0xA9, 8, 0x85, 0x10, 0xA9, 15, 0x85, 0x11] + r(0x16, 0)
+    run(r(0x0E, 0x6000) + [0xA9, 8, 0x85, 0x10, 0xA9, most, 0x85, 0x11] + r(0x16, 0)
         + jsr(jt["FindFTypes"]) + [0x8E, 0xF0, 0x02])
-    n = 15 - v.mem_get(0x11, 0x11)[0]                  # (found: 15 - r7H, as programs count)
+    n = most - v.mem_get(0x11, 0x11)[0]                # (found: most - r7H, as programs count)
     raw = bytes(v.mem_get(0x6000, 0x6000 + 17 * 20))
     return [raw[i * 17:i * 17 + 16].split(b"\0")[0].decode("latin1") for i in range(n)]
 def find(name):
@@ -68,6 +68,7 @@ def find(name):
 print("F3 shown", "|".join(ftypes()))
 v.mem_set(lbl["fontsOn"], b"\xC0")
 print("F3 hidden", "|".join(ftypes()))
+print("F3 full", "|".join(ftypes(3)))
 '''
 
 
@@ -125,6 +126,9 @@ def main():
     check("hidden: no drive font, F Roma and GU Serif in",
           not any(n in hidden for n in ("Roma", "D Serif", "California", "Cory", "Dwinelle"))
           and "F Roma" in hidden and "GU Serif" in hidden, hidden)
+    full = lines.get("full", "").split(" ", 2)[-1].split("|")
+    check("hidden, a list the drive's fonts alone would fill: F Roma and two of E's",
+          len(full) == 3 and full[0] == "F Roma" and all(n in hidden for n in full), full)
     print("f3rules: %s" % ("all passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
