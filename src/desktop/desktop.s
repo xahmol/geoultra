@@ -958,11 +958,20 @@ MoveMenu:
 @add:   clc
         adc (mp),y
         sta (mp),y
+.if COLS80                      ; the right edge's high byte: 1 when its low one
+        ldy #2                  ; is below the left's (that is below 256, the
+        cmp (mp),y              ; menu narrower than that); also for a move to
+        ldy #5                  ; the left. (After the first of the two not
+        lda #0                  ; right yet.)
+        bcs :+
+        lda #1
+:       sta (mp),y
+.endif
         rts
 
 ; FitMenu: the vertical menu table at r0 made as wide as its widest text
-; needs, never narrower than it is (x below 256). Keeps r0; destroys A,
-; X, Y, r2, mp, textBuf.
+; needs, never narrower than it is (40 columns: x below 256). Keeps r0;
+; destroys A, X, Y, r2, mp, textBuf.
 FitMenu:
         lda r0L
         sta mp
@@ -983,6 +992,27 @@ FitMenu:
         sta r0H
         jsr ItemWidth
         clc                     ; 4 pixels before it and 4 after
+.if COLS80                      ; (8 after: they are half as wide)
+        adc #12
+        ldy #2
+        adc (mp),y
+        sta r2L
+        lda #0
+        rol a
+        sta r2H                 ; r2: the right edge it needs
+        ldy #4
+        lda (mp),y
+        cmp r2L
+        iny
+        lda (mp),y
+        sbc r2H
+        bcs @next
+        lda r2H
+        sta (mp),y
+        dey
+        lda r2L
+        sta (mp),y
+.else
         adc #8
         ldy #2
         adc (mp),y
@@ -991,6 +1021,7 @@ FitMenu:
         cmp (mp),y
         bcc @next
         sta (mp),y
+.endif
 @next:  lda fitY
         clc
         adc #5

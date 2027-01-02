@@ -10,6 +10,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - gush: `ls -l` on a stick no longer shows the last name of an earlier `ls` of a drive, in brackets, behind every file.
 - Fonts "system only" (Settings, Printing): the list of a program whose disk has many fonts of
   its own still showed those, and none of GeoUltra's.
+- GeoUltra128 in 80 columns: the submenus of the view menu are as wide as their texts ("Informat" was "Informationsfeld"
+  in German), and the texts in all menus have more room at the right (reported by Werner Weicht).
 - Two panes: the list of places under the path no longer shows the colours of the icons below it, has no empty line at
   its end, and names a favourite by its folder, as the sidebar does, not by the last letters of its path.
 - A file copied into "/", the list of the drives, or a new folder there: the message says "Only inside a drive or

@@ -822,6 +822,9 @@ test-uci: build/geoultra64.crt build/NETWORK.DNP system128 packs
 	$(PYTHON) tests/uci/langpack.py 40 nl
 	$(PYTHON) tests/uci/langpack.py 80 nl
 	$(PYTHON) tests/uci/langpack.py 80 missing
+	$(PYTHON) tests/uci/menus80.py en
+	$(PYTHON) tests/uci/menus80.py de
+	$(PYTHON) tests/uci/menus80.py fr
 	$(PYTHON) tests/uci/langlist.py
 	$(PYTHON) tests/uci/example64.py A
 	$(PYTHON) tests/uci/example64.py B
