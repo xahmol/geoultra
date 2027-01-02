@@ -133,6 +133,10 @@ The entries, called by GeoUltra only, not by programs:
 4. **Speed.** The standard protocol is slow: a whole 1541 disk takes minutes.
 5. **SD2IEC** answers blocks only inside a mounted image; its own FAT folders are no disk.
 
+6. **Large partitions.** A CMD HD's native partition can have 16 MB, the REU about 7 MB for all
+   drives together: the image that is filled as blocks are asked for needs the room of the whole
+   disk. For these a cache of the blocks in use, not an image, is to be designed.
+
 So the first step is the one decided earlier: **copying a whole disk** to an image and back. It
 needs find, open, read, write and close, and shows 1 and 4 without 2 and 3.
 
@@ -148,5 +152,18 @@ needs find, open, read, write and close, and shows 1 and 4 without 2 and 3.
 
 Input: `tests/input/drivers.py` (the drivers with made-up port readings), `tests/uci/inputdrv.py` (the call, the
 key at the start, tasks), `tests/uci/inputbox.py` (C= I); not on a real NEOS mouse yet. Drives (planned): VICE's true drive emulation for 1541, 1571 and 1581;
-real drives and an SD2IEC by hand. Both: a file with a wrong version, for the other machine, or
+real drives and an SD2IEC by hand (the table below). Both: a file with a wrong version, for the other machine, or
 too long must be refused.
+
+### How each drive can be tested (2027-01-02)
+
+| Drive | Without the real one | The real one |
+|---|---|---|
+| 1541, 1541-II | VICE; the Ultimate's own drive | a 1541 is here |
+| 1571 | VICE; the Ultimate's own drive | here |
+| 1581 | VICE; the Ultimate's own drive | none |
+| SD2IEC | nothing emulates it | here |
+| CMD HD | VICE 3.10 (drive type 4844), with a boot ROM and HDOS on an image | none; perhaps [Pi-CMD](https://github.com/xlar54/PiCMD) on a Pi1541 board with a Raspberry Pi 3B |
+
+- The CMD HD's boot ROM is not free: only from a legitimate source, never in the repository.
+- Pi-CMD is GPL-3.0 and VICE GPL-2.0 or later: for testing and for questions of behaviour; no code from them.
