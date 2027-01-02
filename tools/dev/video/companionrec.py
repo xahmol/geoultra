@@ -201,7 +201,7 @@ def ultimates(app, h, r, u):
 def upgrading(app, h, r, u):
     h.tab("upgrade")
     data = zipped(members(VERSION))
-    found = github.Found(VERSION, "2027-01-29", False, github.FILES + "x", len(data), "")
+    found = github.Found(VERSION, os.environ.get("VIDEO_DATE", time.strftime("%Y-%m-%d")), False, github.FILES + "x", len(data), "")
     real = github.download
     github.newest = lambda betas: found
     github.download = lambda f, step: real(f, step, lambda url, limit, s: data)

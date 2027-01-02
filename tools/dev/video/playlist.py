@@ -10,6 +10,7 @@ cartridge, the samples, the packs and NETWORK.DNP first."""
 import os
 import subprocess
 import sys
+import traceback
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +66,13 @@ class Desk:
 
     def side(self, code, x=30, after=True):
         u = self.r.u
-        codes = u.read(K["sideLetters"], self.byte("sideCount"))
+        for _ in range(40):                     # (0 while the sidebar is made)
+            count = self.byte("sideCount")
+            if count:
+                break
+            self.r.wait(0.25)
+        print("   side: %d lines" % count, flush=True)
+        codes = u.read(K["sideLetters"], count)
         i = codes.index(ord(code) if isinstance(code, str) else code)
         self.r.click(x, u.read(K["sideTops"] + i, 1)[0] + 4)
         if after:
@@ -470,7 +477,7 @@ def main():
                 run(r, Desk(r))
                 r.wait(1)
             except Exception as e:              # the other takes go on
-                print("FAILED", n, repr(e), flush=True)
+                print("FAILED", n, repr(e), traceback.format_exc()[-900:], flush=True)
                 r.png("failed")
             finally:
                 r.close()
