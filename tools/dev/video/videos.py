@@ -105,7 +105,7 @@ VIDEOS = {
   ("gulliver", "pictures", "down3", "", "commodore.net: the Commodore 64 Ultimate", "The space bar goes a page down, and the pictures come in one after another.", {"down0": 1, "down1": 2.5, "down2": 2.5, "down3": 2.5}),
   ("gulliver", "down3", "u2", "", "ultimate64.com: the home of the Ultimate", "And this is the site of Gideon Zweijtzer, who makes the Ultimate.", {"ultimate": 3, "u0": 2.5, "u1": 2.5, "u2": 2.5}),
   ("guru", "programs", "boards", "GUru", "GUru: PETSCII and ANSI, with an address book", "GUru calls bulletin boards. Its address book has boards to begin with, in PETSCII and in ANSI, and you can add your own.", {"started": 2, "boards": 2.5}),
-  ("guru", "back", "menu", "A PETSCII board", "The IDreamtIn8Bits BBS", "One key makes the call. This is my own board, with all its colours and graphics.", {"call": 3, "menu": 2.5}),
+  ("guru", "back", "menu", "PETSCII boards", "The IDreamtIn8Bits BBS", "One key makes the call. This is my own board, with all its colours and graphics.", {"call": 3, "menu": 2.5}),
   ("guru", "menu", "news", "", "News, read on the board", "Read the news, write messages, and fetch files with X modem or Punter.", {"news": 3}),
   ("petscii-word", "boards", "call1", "", "Word BBS, in PETSCII", "Another one in PETSCII is Word BBS. All of this is drawn with the Commodore's own characters.", {"call0": 1.5, "call1": 4}),
   ("ansi-acid", "started", "call1", "ANSI boards", "ACiD Underworld, in ANSI", "Many boards were made for the PC, and draw in ANSI. GUru sees that by itself, and shows all eighty columns, in small letters, on a C 64. This is ACiD Underworld.", {"boards": 2, "call0": 3, "call1": 2}),
