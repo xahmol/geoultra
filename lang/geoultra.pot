@@ -82,6 +82,11 @@ msgctxt "ERR_NUMBER"
 msgid "failed: error $%1"
 msgstr ""
 
+#. error box, line 2: copying, a new folder or a new name in "/", the list of drives; at most 170 pixels
+msgctxt "ERR_ROOT"
+msgid "Only inside a drive or folder."
+msgstr ""
+
 #. menu bar
 msgctxt "MENU_FILE"
 msgid "file"

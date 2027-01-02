@@ -124,6 +124,7 @@ ERR_IMAGE       = $60           ; the desktop's own: a disk image onto A-D
 ERR_REU         = $61           ; a disk image gone into: no room in the REU
 ERR_INIMG       = $62           ; a program or document inside a disk image
 ERR_PRINTER     = $63           ; (no error: a printer driver chosen)
+ERR_INROOT      = $64           ; something in "/", the list of the drives (tree.s RootErr)
                                 ; refused (tree.s, errors.s)
 
 ; Layout (docs/design/DESKTOP.md, "Screen"), the entry name, dialogs, modifiers

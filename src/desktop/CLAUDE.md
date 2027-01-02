@@ -23,7 +23,7 @@ Module context; the project rules are in the root CLAUDE.md. Design: `docs/desig
 | OV9 | fontact.s, home.s, pickup.s, prnult.s, desktop.s geos-menu parts; in 80 columns also the view, toolbar and clock menus |
 | OV10 | infobox.s (Info, Validate; `Panel` in 80 columns), listshow.s (ListShow, PaneFlip: only the list's changes drawn) |
 
-Free bytes (build/desktop/desktop.map, 2027-01-01; recheck after every build before adding code): core 92; OV1 28, OV2 405, OV3 320, OV4 12, OV5 316, OV6 144, OV7 71, OV8 130, OV9 390, OV10 789. build/desktop80: core 102; OV1 23, OV2 405, OV3 79, OV4 5, OV5 85, OV6 142, OV7 57, OV8 69, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
+Free bytes (build/desktop/desktop.map, 2027-01-02; recheck after every build before adding code): core 1; OV1 28, OV2 388, OV3 322, OV4 12, OV5 262, OV6 144, OV7 19, OV8 74, OV9 390, OV10 789. build/desktop80: core 38; OV1 23, OV2 388, OV3 81, OV4 5, OV5 31, OV6 142, OV7 5, OV8 13, OV9 237, OV10 261. A new routine usually means moving another one out; say so in the commit.
 
 ## Texts by number (docs/design/LOCALISATION.md)
 - The menus' texts are numbers in the tables (`TX_BASE + T_NAME`, lang/texts.txt), not strings; `Text` (errors.s) fetches one into `textBuf`, `TextR0` into a buffer at r0 (never one in $D000-$DFFF).

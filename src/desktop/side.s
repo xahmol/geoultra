@@ -42,7 +42,7 @@
         .import ResizeFit, ResizeSize, MRemove, DriveInfo
         .export SideMenu, diskGiven
         .export text            ; (themefile.s reads and writes a theme in it)
-        .export Setup, Slot, counts, which, at, wantTheme, wantView
+        .export Setup, Slot, counts, which, at, wantTheme, wantView, LastPart
         .export wantToolbar, wantPanes, sortMode, deskPrefs, sortPrev
         .import PanesOn
         .import tbMode, Derive

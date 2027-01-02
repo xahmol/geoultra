@@ -794,7 +794,7 @@ first write to an image after it was mounted, GeoUltra copies the whole
 file into `GEOULTRA/BACKUP/`, under its own name (replacing the copy
 from the time before). If the image is damaged later in that session,
 by a program that writes nonsense, a power cut while it is written, or
-a fault in GeoUltra (this is a test version before 1.0), the copy in `BACKUP/` is the image
+a fault in GeoUltra, the copy in `BACKUP/` is the image
 as it was when you started: copy it back over the damaged one on a PC.
 
 The copy costs time, once per image per start, at its first save.

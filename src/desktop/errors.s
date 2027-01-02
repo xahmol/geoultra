@@ -51,7 +51,7 @@ Append: lda full-1,y
 Error:  jsr EntryBack             ; (the name shown with its "/", #26;
         txa                     ; X kept)
         pha
-        ldx #ERRS - 1
+        ldx #CODES - 1
 @find:  cmp ErrCodes,x
         beq @word
         dex
@@ -63,6 +63,7 @@ Error:  jsr EntryBack             ; (the name shown with its "/", #26;
         ldx #0
         jsr Text
         pla
+        tax
         jsr Hex                 ; (its "%1", when it has one)
         lda #<errDlg
         sta r0L
@@ -81,29 +82,25 @@ TextR0: sty r2L                 ; (or to r0, Y bytes)
         jmp (GU_TEXT)
 TextNo  = Text
 
-; Hex: A as two hex digits in place of textBuf's "%1".
+; Hex: X as two hex digits in place of textBuf's "%1". Destroys A, Y.
 Hex:    ldy #$FF
-        pha
 @at:    iny
         lda textBuf,y
-        beq @none
+        beq @end
         cmp #'%'
         bne @at
-        pla
-        pha
+        txa
         lsr a
         lsr a
         lsr a
         lsr a
         jsr @d
         sta textBuf,y
-        pla
+        txa
         and #$0F
         jsr @d
         sta textBuf+1,y
-        rts
-@none:  pla
-        rts
+@end:   rts
 @d:     cmp #10
         bcc :+
         adc #'A' - '0' - 10 - 1
@@ -124,7 +121,11 @@ ErrCodes:       .byte INSUFF_SPACE, FULL_DIRECTORY, WR_PR_ON, FILE_EXISTS, DIR_N
                 .byte FILE_NOT_FOUND, ERR_IMAGE, FE_MOUNTED, FE_NO_SLOT, ERR_REU
                 .byte ERR_INIMG, FE_IN_TASK, FE_NO_TASK, ERR_PRINTER, FE_BAD_PATH
 ERRS = * - ErrCodes
+                .byte 0         ; (T_ERR_NUMBER's place: no error's code)
+                .byte ERR_INROOT
+CODES = * - ErrCodes
         .assert T_ERR_NUMBER = T_ERR_NO_ROOM + ERRS, error, "errors.s: ErrCodes and lang/texts.txt"
+        .assert T_ERR_ROOT = T_ERR_NO_ROOM + CODES - 1, error, "errors.s: ErrCodes and lang/texts.txt"
 
         .segment "BSS"
 

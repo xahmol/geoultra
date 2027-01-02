@@ -25,6 +25,7 @@
 14  ERR_PRINTER     170 "is the printer now."               ; no error: after the printer driver's name on line 1
 15  ERR_LONG        170 "Name or path too long for that."   ; error box, line 2
 16  ERR_NUMBER      170 "failed: error $%1"                 ; error box, line 2, after the file's name; %1 two hex digits
+17  ERR_ROOT        170 "Only inside a drive or folder."   ; error box, line 2: copying, a new folder or a new name in "/", the list of drives
 
 # The desktop's menus (desktop.s). A menu is made as wide as its texts, so
 # no width here; the menu bar's titles (MENU_) together at most 97 pixels

@@ -20,6 +20,7 @@
         .include "desktop.inc"
 
         .import TextR0          ; (errors.s; macro Picture)
+        .export RootErr                         ; (to actions.s, in the same overlay)
         .import FileEngine, Error, Dialog, ProgressBlock
         .import Phrase0, TextAt, LetterAt, stBuf, num1, num2, progLen, StatusShow
         .include "texts.inc"
@@ -143,9 +144,19 @@ PasteItem:
 ; Fail: error X shown (entryName: the entry), C set: stop.
 Fail:   cpx #FE_CANCELLED       ; (RUN/STOP: no error to show)
         beq :+
-        jsr Error
+        jsr RootErr
 :       sec
         rts
+
+; RootErr: error X shown. In "/", the list of the drives, the engine calls
+; every path a bad one: said as that, not as too long.
+RootErr:
+        cpx #FE_BAD_PATH
+        bne @show
+        lda path+1
+        bne @show
+        ldx #ERR_INROOT
+@show:  jmp Error
 
 ; DeleteItem: the entry entryName (entryInfo its kind) in the current
 ; folder deleted; a folder that is not empty with everything in it

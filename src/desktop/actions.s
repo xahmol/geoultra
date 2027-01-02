@@ -39,7 +39,7 @@ Ov_Delete = Delete
 Ov_Rename = Rename
 Ov_NewFolder = NewFolder
 Ov_Ask = Ask
-        .import Error, Append   ; (errors.s, in the core)
+        .import Error, RootErr, Append   ; (errors.s, in the core)
         .import Phrase0, num1, stBuf    ; (list.s)
         .export full            ; (mount.s: an image's path)
 
@@ -368,7 +368,7 @@ Rename: lda count
         jsr FileEngine
         txa
         beq @reread
-        jsr Error
+        jsr RootErr
 @reread:
         jmp Reread
 @end:   rts
@@ -396,7 +396,7 @@ NewFolder:
         lda input,y
         sta entryName,y
         bne @name
-        jsr Error
+        jsr RootErr
 @reread:
         jmp Reread
 @end:   rts

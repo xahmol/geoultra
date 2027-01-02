@@ -30,7 +30,7 @@
         .import Cards, TB_DELETE, tbMode
         .import dropPath, entryName, path, sideW, sideCount, sideTops, sideLetters, Setup, Slot
         .import EscCh
-        .import counts
+        .import counts, LastPart, Paint, px0, px1, py0, py1, pcol, cDesk
         .import RowY, RowBox, ry, row, viewMode, ListRCard, IsImage
         .export Ov_ListPress, Ov_ListKey, Ov_ListEnd, Ov_SelAll, Ov_PaneLetters
         .import lettersDue, Drive, RootOf, FileEngine, rootsSeen
@@ -658,17 +658,11 @@ PlaceMenu:
         sta mdata,y
         lda #M_FAV
         sta mkind,y
-        ldy #$FF                ; its last 15 characters
-@len:   iny
-        lda (r6),y
-        bne @len
-        tya
-        sec
-        sbc #ITEM_LEN - 1
-        bcs :+
-        lda #0
-:       tay
-@fc:    lda (r6),y
+        jsr LastPart            ; its last folder's name, as in the sidebar
+        sta r0L
+        stx r0H
+        ldy #0
+@fc:    lda (r0),y
         jsr PutItemY
         beq :+
         iny
@@ -818,6 +812,23 @@ ItemAt: asl a
 ; menu's.
 MenuRun:
         jsr MenuBox             ; cleared, framed, the texts
+        lda r2L                 ; (its cells in the list's colour: those of
+        jsr Cell                ; the icons below showed through; ListDraw
+        sta py0                 ; or the folder opened gives theirs back)
+        lda r2H
+        jsr Cell
+        sta py1
+        ldx r3H
+        lda r3L
+        jsr CellX
+        sta px0
+        ldx r4H
+        lda r4L
+        jsr CellX
+        sta px1
+        lda cDesk
+        sta pcol
+        jsr Paint
         lda #0
         jsr SetPattern
         jsr Rectangle
@@ -871,6 +882,15 @@ MenuRun:
 @none:  lda #$FF
         rts
 
+; CellX: A = the cell of x = X/A (below 512). Cell: of y or x = A.
+CellX:  cpx #1                  ; (C = its ninth bit)
+        ror a
+        lsr a
+        lsr a
+        rts
+Cell:   ldx #0
+        beq CellX               ; (always)
+
 ; MenuBox: r2-r4 = the list's box (mx0, mw; under the path line).
 MenuBox:
         lda pathY
@@ -878,9 +898,7 @@ MenuBox:
         adc #2
         sta r2L
         lda mcount
-        jsr ItemTop             ; (rows from r2L + 1)
-        clc
-        adc #ROOT_H
+        jsr ItemTop             ; (rows from r2L + 1; the line after the last)
         sta r2H
         lda mx0
         sta r3L

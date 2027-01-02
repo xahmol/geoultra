@@ -79,6 +79,22 @@ def main():
         v.resume()
         settle(s)
 
+    def cells():
+        """The colours of the cells wholly below the places' list: 3 items, 100 pixels wide."""
+        first, out = (byte("pathY") + 2 + 7) // 8, b""
+        for y in range(first, (byte("pathY") + 2 + 3 * 12) // 8):
+            out += bytes(v.mem_get(0x8C00 + 40 * y, 0x8C00 + 40 * y + 11))
+        return out
+
+    def bottom_line():
+        """Lines from the list's top to the next one that is set all along."""
+        top = byte("pathY") + 2
+        for y in range(top + 3, top + 90):
+            row = 0xA000 + (y >> 3) * 320 + (y & 7)
+            if all(v.mem_get(row + 8 * c, row + 8 * c)[0] == 0xFF for c in range(1, 12)):
+                return y - top
+        return None
+
     def here():
         return bytes(v.mem_get(k["path"], k["path"] + 15)).split(b"\0")[0].decode("latin1")
     try:
@@ -114,10 +130,31 @@ def main():
         press(158 - 2 * 9 + 3, byte("pathY") - 3, s=6)      # B in the left pane (A B E packed)
         g.png("desktop-d17-b")
         check("B: the left pane at /b, still the active one", (byte("active"), here()), (0, "/b"))
+        call(k["Drive"], ord("a"))                          # (icons of several colours below the list)
+        colours = cells()
+        check("icons below the list have colours of their own", len(set(colours)) > 1, True)
         press(40, byte("pathY") - 3, s=4)                    # the path text: the places' list
         g.png("desktop-d17-places")
+        check("the places' list: all in the list's colour", set(cells()), {byte("cDesk")})
+        check("the places' list: its bottom line right below the last item", bottom_line(), 3 * 12 + 1)
+        press(40, 190, s=4)                                  # beside it: closed
+        check("closed: the icons' colours back", cells(), colours)
+        press(40, byte("pathY") - 3, s=4)
         press(40, byte("pathY") + 3 + 0 * 12 + 6, s=6)       # its first item: drive A
         check("the places' list: drive A opened in the pane", here(), "/a")
+        v.mem_set(k["favs"], b"/usb0/GEOULTRA/my documents\0")   # a favourite: its last folder's name
+        v.mem_set(k["counts"] + 0, b"\x01")                  # (L_FAV)
+        press(40, byte("pathY") - 3, s=4)
+        g.png("desktop-d17-favourite")
+        item = bytes(v.mem_get(k["mtext"] + 3 * 16, k["mtext"] + 3 * 16 + 15)).split(b"\0")[0]
+        check("the places' list: a favourite by its folder's name", item, b"my documents")
+        press(40, 190, s=4)
+        call(k["Drive"], ord("b"))
+        v.mem_set(k["cur"], b"\x01\x00")                     # (the first file, not "..")
+        call(k["CopyOther"], 0)                             # the other pane shows "/": no place for a file
+        g.png("desktop-d17-root")
+        said = bytes(v.mem_get(k["textBuf"], k["textBuf"] + 47)).split(b"\0")[0]
+        check('a copy into "/": said why not', said, b"Only inside a drive or folder.")
     finally:
         g.stop()
     sys.exit(0 if g.ok else 1)
