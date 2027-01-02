@@ -293,6 +293,12 @@ One exception (user, 2027-01-02): GeoUltra128, as no Ultimate streams the VDC's
 80 columns. `vice128.py` records it in x128 with an emulated Ultimate, with the
 colours VICE gives for each screen; `vice128edit.py` makes the video. Such a
 video says that it is VICE.
+The playlist for 1.0 (docs/ROADMAP.md, eight videos) is made in one go and can be made
+again with any build: `playlist.py` records the takes on a U64 (in the background, never
+under a time limit: it sets the user's home folder and flash cartridge aside and puts
+them back; `u64rec.py restore` after a killed run), `companionrec.py` the real Companion
+on a screen of its own with the tests' fake Ultimate, `videos.py [N ...]` holds the texts
+and renders them side by side.
 All videos (user, 2027-01-02): what moves is shown at real speed, never sped up;
 where the picture stands still (a program loading, a board answering) the wait
 is cut to under a second (`waits.py`, which an editor for the U64's takes uses

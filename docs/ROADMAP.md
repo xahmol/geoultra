@@ -207,8 +207,9 @@ For 1.0 itself, a playlist on YouTube that shows what GeoUltra does, one subject
 5. Printing and fonts: the print queue, PDF, PostScript, fonts
 6. Online: GUlliver and GUru
 7. GeoUltra128: 80 columns, and what differs from the C64 version
+8. GeoUltra Companion, the program for the PC: upgrading, prints, disk images, pointers, web pages for GUlliver
 
-Recorded after the last fixes, with the build that becomes 1.0, at real speed (nothing sped up, only waits with a still picture cut short), and private until the release. 1 to 6 come from an Ultimate 64's video stream. No Ultimate streams the C128's 80 columns, so 7 is recorded in VICE with an emulated Ultimate and says so on the screen, with a picture or short film of a real C128; it has no palette changes (the Ultimate II+ has none) and no network programs. If seven are too many for the day of the release, 1, 2 and 7 come first and the others follow, about one a week.
+Recorded after the last fixes, with the build that becomes 1.0, at real speed (nothing sped up, only waits with a still picture cut short), and private until the release. 1 to 6 come from an Ultimate 64's video stream. No Ultimate streams the C128's 80 columns, so 7 is recorded in VICE with an emulated Ultimate and says so on the screen, with a picture or short film of a real C128; it has no palette changes (the Ultimate II+ has none). 8 shows the real program with a simulated Ultimate, so that no address or folder of anybody is in the picture, and says so. If eight are too many for the day of the release, 1, 2 and 7 come first and the others follow, about one a week.
 
 If the Ultimate's firmware 3.15a still has its problem with the REU on a C128 by then ([1541ultimate #1164](https://github.com/GideonZ/1541ultimate/issues/1164)), 1.0 comes out all the same and names the firmware the C128 version was tested with (3.14d).
 
@@ -224,7 +225,6 @@ After 1.0, in this order (the user, 2027-01-01; it can change with what users re
 - A PRG on the stick started from there, in the desktop and in gush, without copying it to a drive first (1.1; [#103](https://github.com/xahmol/geoultra/issues/103))
 - **Programs**: one list of the programs in all the disk images in `GEOULTRA/apps`, each started directly; with more than one image you now see the images first and open one. Together with programs by other people ([the design](design/PROGRAMS.md))
 - GUru: sending files to a board, and YMODEM for receiving
-- GeoUltra Companion: a DNP image made larger or smaller on the PC, on the tab Disk images. The code is there in `tools/geosdisk.py`; useful for a native partition too large for the REU, which GeoUltra cannot mount to shrink it. Asked for after a question on forum64.de, 2027-01-02
 - GU PDF colour options: as on screen (default), ink on white paper, or black and white
 - Epson printing: a choice between true proportions (80 dpi) and the page height GEOS 2.0 prints
 - GU Pointer, an editor for your own mouse pointers (from Settings > Look > Pointer and the desktop): draw, the hot spot, try it at once; imports from geoPaint (copy and paste), SpritePad and raw sprite files, and GEOS 2.0 Preference Manager's pointer ([#43](https://github.com/xahmol/geoultra/issues/43))

@@ -97,3 +97,18 @@ def repaired(path, stats=None):
                 continue
         good = f
         yield t, f, pal
+
+
+def mended(good, f):
+    """repaired()'s rule for one picture F after GOOD (None: the first): a copy of F,
+    or of F with GOOD's lines where a memory read only shifted them."""
+    if good is not None:
+        changed = np.nonzero((f != good).any(axis=1))[0]
+        if len(changed) >= 3:
+            rows = [y for y in changed[1:] if 2 <= y < 270]
+            shifted = sum(any(np.array_equal(f[y], good[y - k]) for k in (1, -1, 2, -2)) for y in rows)
+            if rows and shifted >= 2 and shifted >= 0.7 * len(rows):
+                out = f.copy()
+                out[changed[0]:] = good[changed[0]:]
+                return out
+    return f.copy()
