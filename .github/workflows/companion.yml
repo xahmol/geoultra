@@ -23,7 +23,7 @@ on:
         options: [both, apple-silicon, intel]
         default: both
       skip_mac_window_test:
-        description: Mac without the window test (it hangs on macOS 15; say so in the release)
+        description: Mac without the window test (only if it cannot run there; say so in the release)
         type: boolean
         default: false
 
