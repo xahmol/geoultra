@@ -470,19 +470,21 @@ def guru(r, d):
     r.mark("news")
 
 
-def board(digit):
-    """A call to one of the address book's ANSI boards. Not for a video: boards that show the
+def board(digit, group="4", keys=()):
+    """A call to one of the address book's boards: DIGIT in GROUP (2 PETSCII, 4 ANSI), then KEYS. Not for a video: boards that show the
     caller's address or its provider's name (2027-01-02: The Pharcyde, The Bottomless Abyss)."""
     def run(r, d):
         net(r, d, 2)
         r.wait(1)
-        r.key("4")
+        r.key(group)
         r.still(1.5)
         r.mark("boards")
         r.key(digit)
-        for n in range(6):
-            r.wait(5)
+        for n in range(max(6, len(keys))):
+            r.wait(5 if not keys else 9)
             r.mark("call%d" % n)
+            if n < len(keys):
+                r.key(keys[n])
     return run
 
 
@@ -501,6 +503,7 @@ for _code in ("nl", "fr", "de", "sv"):
 TAKE["fonts"].update(mounts="ABC", more="diskfonts=hide\n")
 for _name, _digit in (("acid", "2"), ("fluph", "4"), ("xibalba", "5")):
     TAKE["ansi-" + _name] = dict(run=board(_digit))
+TAKE["petscii-word"] = dict(run=board("3", "2", (29, 13, 13)))
 TAKE["first"] = dict(run=start, boot=True, mounts=None)
 TAKE["start"] = dict(run=start, boot=True)
 
