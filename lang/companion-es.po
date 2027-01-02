@@ -1988,3 +1988,27 @@ msgstr "SearXNG: un servidor de búsqueda propio"
 #: tools/companion/window.py
 msgid "Tick one at least."
 msgstr "Marque al menos uno."
+
+#: tools/companion/disktab.py
+msgid "Size..."
+msgstr "Tamaño..."
+
+#: tools/companion/disktab.py
+msgid "Size of the disk image"
+msgstr "Tamaño de la imagen de disco"
+
+#: tools/companion/disktab.py
+msgid "Now {now} units; the files need at least {least}."
+msgstr "Ahora {now} unidades; los archivos necesitan al menos {least}."
+
+#: tools/companion/diskimage.py
+msgid "The files need at least {least} units."
+msgstr "Los archivos necesitan al menos {least} unidades."
+
+#: tools/companion/disktab.py
+msgid "Fit to the files"
+msgstr "Ajustar a los archivos"
+
+#: tools/companion/disktab.py
+msgid "{file} has {n} units of 64 KB now."
+msgstr "{file} tiene ahora {n} unidades de 64 KB."

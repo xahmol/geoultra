@@ -391,6 +391,12 @@ side in use is in bold.
 - **Rename...**, **Delete...**, **New folder...** (DNP only) and **Undo**
   change the image, not the PC's own files. **New disk image...** makes an
   empty one.
+- **Size...** makes a DNP larger or smaller, in units of 64 KB (2 to 255, which is
+  16 MB). **Fit to the files** takes the smallest size that its files allow; files
+  are not moved for it. GeoUltra can do the same while it runs. An image that
+  GeoUltra resized before has its size in `GEOULTRA/MOUNTS.INI` (`,tracks=40` behind
+  its name), and gets that size again at the next start: take that part out when you
+  copy the resized image back.
 - **Order** changes the order of the files in the image, as GEOS shows them: the
   chosen files one place up or down, to the top or to the end, or all of them by
   name or by kind.

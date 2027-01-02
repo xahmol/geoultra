@@ -468,7 +468,9 @@ class DiskTab(ttk.Frame):
             self.buttons[key] = ttk.Button(row, text=text, command=command)
             self.buttons[key].grid(row=n // 4, column=n % 4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         ttk.Checkbutton(row, text=_("Large icons"), variable=app.disk_icons, command=self.change_view).grid(
-            row=1, column=4, sticky="w")
+            row=1, column=5, sticky="w")
+        self.buttons["size"] = ttk.Button(row, text=_("Size..."), command=self.resize)
+        self.buttons["size"].grid(row=1, column=4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         self.buttons["save"] = ttk.Button(row, text=_("Save as..."), command=self.save_as)
         self.buttons["save"].grid(row=0, column=4, sticky="ew", padx=(0, PAD), pady=(0, PAD // 2))
         self.buttons["order"] = ttk.Menubutton(row, text=_("Order"))
@@ -516,7 +518,7 @@ class DiskTab(ttk.Frame):
 
     def enable(self):
         """Which buttons work; the active pane's place is bold."""
-        if len(getattr(self, "buttons", ())) < 9:
+        if len(getattr(self, "buttons", ())) < 10:
             return                              # (still being built)
         busy, pane = self.app.job is not None, self.pane
         image, chosen = pane.place.image, pane.chosen()
@@ -525,7 +527,8 @@ class DiskTab(ttk.Frame):
               "about": image and len(chosen) == 1 and not chosen[0].folder,
               "save": image and len(chosen) == 1 and not chosen[0].folder,
               "rename": writable and len(chosen) == 1, "delete": writable and chosen,
-              "undo": writable and image.before, "folder": writable and image.kind == "dnp", "new": True,
+              "undo": writable and image.before, "folder": writable and image.kind == "dnp",
+              "size": writable and image.kind == "dnp", "new": True,
               "order": writable and pane.lines}
         for n in range(4):                      # (the four that move what is chosen)
             self.order_menu.entryconfigure(n, state="normal" if chosen else "disabled")
@@ -814,6 +817,11 @@ class DiskTab(ttk.Frame):
     def new_image(self):
         NewBox(self)
 
+    def resize(self):
+        self.enable()
+        if self.can("size"):
+            SizeBox(self)
+
     def file_menu(self, pane):
         """The right button's menu: the same commands as the buttons'."""
         menu, chosen = tk.Menu(self, tearoff=False), pane.chosen()
@@ -910,6 +918,48 @@ class NewBox(Box):
         self.tab.shown()
         self.pane.list.focus_set()
         self.app.say(_("{file} was made.").format(file=os.path.basename(image.path)))
+
+
+class SizeBox(Box):
+    """A DNP larger or smaller."""
+
+    def __init__(self, tab):
+        super().__init__(tab.app, _("Size of the disk image"))
+        self.tab, self.image, body = tab, tab.pane.place.image, self.body
+        self.size = tk.IntVar(self, self.image.tracks)
+        ttk.Label(body, text=_("Size of the DNP in units of 64 KB (2 to 255):")).grid(row=0, column=0, sticky="w")
+        self.spin = ttk.Spinbox(body, from_=self.image.least(), to=255, textvariable=self.size, width=5)
+        self.spin.grid(row=0, column=1, sticky="w", padx=(PAD, 0))
+        self.state = wrapping(body, text=_("Now {now} units; the files need at least {least}.").format(
+            now=self.image.tracks, least=self.image.least()))
+        self.state.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(PAD, 0))
+        buttons = ttk.Frame(body)
+        buttons.grid(row=2, column=0, columnspan=2, sticky="e", pady=(PAD, 0))
+        self.fit_button = ttk.Button(buttons, text=_("Fit to the files"), command=self.fit)
+        self.ok_button = ttk.Button(buttons, text=_("OK"), command=self.ok)
+        for button in (self.fit_button, self.ok_button, ttk.Button(buttons, text=_("Cancel"), command=self.close)):
+            button.pack(side="left", padx=(PAD, 0))
+        self.bind("<Return>", lambda e: self.ok())
+        self.ready(self.spin)
+
+    def fit(self):
+        self.size.set(self.image.least())
+
+    def ok(self):
+        try:
+            tracks = self.size.get()
+        except tk.TclError:                     # (no number)
+            tracks = 0
+        if tracks != self.image.tracks:
+            try:
+                self.image.resize(tracks)
+            except CompanionError as e:
+                self.state["text"] = str(e)
+                return
+            self.app.say(_("{file} has {n} units of 64 KB now.").format(file=os.path.basename(self.image.path), n=tracks))
+        self.destroy()
+        self.tab.shown()
+        self.tab.pane.list.focus_set()
 
 
 def details(entry, file):

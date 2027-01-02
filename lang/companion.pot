@@ -1983,3 +1983,27 @@ msgstr ""
 #: tools/companion/window.py
 msgid "Tick one at least."
 msgstr ""
+
+#: tools/companion/disktab.py
+msgid "Size..."
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "Size of the disk image"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "Now {now} units; the files need at least {least}."
+msgstr ""
+
+#: tools/companion/diskimage.py
+msgid "The files need at least {least} units."
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "Fit to the files"
+msgstr ""
+
+#: tools/companion/disktab.py
+msgid "{file} has {n} units of 64 KB now."
+msgstr ""

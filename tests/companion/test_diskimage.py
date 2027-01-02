@@ -68,6 +68,30 @@ def tool_reads(path):
     return subprocess.run([sys.executable, TOOL, "list", path], capture_output=True, text=True).returncode
 
 
+def sizes(temp):
+    """A DNP larger, smaller, as small as its files allow; what is refused changes nothing."""
+    path = os.path.join(temp, "size.dnp")
+    image = create(path, "Size", 4)
+    image.add([geos_file("Large", data=bytes(range(256)) * 700)])   # (more than two tracks)
+    before, free = image.read(image.entries()[0]).data, image.free_blocks
+    image.resize(20)
+    check("a DNP larger: its file, tracks, room", (os.path.getsize(path), image.tracks, image.free_blocks),
+          (20 * 65536, 20, free + 16 * 256))
+    check("a DNP larger: read again the same", (DiskImage(path).fault, DiskImage(path).tracks), ("", 20))
+    least = image.least()
+    check("the files need some tracks", 2 < least <= 4)
+    for wrong in (least - 1, 1, 256):
+        check("refused: %d" % wrong, error(lambda wrong=wrong: image.resize(wrong)) != "", True)
+    check("refused: nothing changed", os.path.getsize(path), 20 * 65536)
+    image.resize(least)
+    again = DiskImage(path)
+    check("fitted to its files", (os.path.getsize(path), again.fault, again.read(again.entries()[0]).data == before),
+          (least * 65536, "", True))
+    image.undo()
+    check("undone: 20 tracks again", (os.path.getsize(path), image.tracks, DiskImage(path).fault), (20 * 65536, 20, ""))
+    check("only a DNP", error(lambda: create(os.path.join(temp, "size.d81"), "Size").resize(4)) != "", True)
+
+
 def work(temp, kind):
     t = kind + ": "
     path = os.path.join(temp, "disk." + kind)
@@ -216,6 +240,7 @@ def alike(temp):
     check("gone: not there after undo", (dnp.has_folder(outer), dnp.has_folder(inner)), (True, False))
     dnp.delete([one(dnp, "Outer")])
     before = raw(dnp.path)
+    sizes(temp)
     for what in (lambda: dnp.add([geos_file("Lost", data=b"x")], outer), lambda: dnp.make_folder("Lost", outer),
                  lambda: dnp.order(list, outer)):
         check("gone: refused", bool(error(what)))

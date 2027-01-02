@@ -1988,3 +1988,27 @@ msgstr "SearXNG: oma hakupalvelin"
 #: tools/companion/window.py
 msgid "Tick one at least."
 msgstr "Merkitse ainakin yksi."
+
+#: tools/companion/disktab.py
+msgid "Size..."
+msgstr "Koko..."
+
+#: tools/companion/disktab.py
+msgid "Size of the disk image"
+msgstr "Levykuvan koko"
+
+#: tools/companion/disktab.py
+msgid "Now {now} units; the files need at least {least}."
+msgstr "Nyt {now} yksikköä; tiedostot tarvitsevat vähintään {least}."
+
+#: tools/companion/diskimage.py
+msgid "The files need at least {least} units."
+msgstr "Tiedostot tarvitsevat vähintään {least} yksikköä."
+
+#: tools/companion/disktab.py
+msgid "Fit to the files"
+msgstr "Sovita tiedostoihin"
+
+#: tools/companion/disktab.py
+msgid "{file} has {n} units of 64 KB now."
+msgstr "Tiedostossa {file} on nyt {n} yksikköä, kukin 64 KB."

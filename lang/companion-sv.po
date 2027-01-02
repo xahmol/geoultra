@@ -1988,3 +1988,27 @@ msgstr "SearXNG: en egen sökserver"
 #: tools/companion/window.py
 msgid "Tick one at least."
 msgstr "Markera minst en."
+
+#: tools/companion/disktab.py
+msgid "Size..."
+msgstr "Storlek..."
+
+#: tools/companion/disktab.py
+msgid "Size of the disk image"
+msgstr "Diskavbildens storlek"
+
+#: tools/companion/disktab.py
+msgid "Now {now} units; the files need at least {least}."
+msgstr "Nu {now} enheter; filerna behöver minst {least}."
+
+#: tools/companion/diskimage.py
+msgid "The files need at least {least} units."
+msgstr "Filerna behöver minst {least} enheter."
+
+#: tools/companion/disktab.py
+msgid "Fit to the files"
+msgstr "Anpassa till filerna"
+
+#: tools/companion/disktab.py
+msgid "{file} has {n} units of 64 KB now."
+msgstr "{file} har nu {n} enheter om 64 KB."

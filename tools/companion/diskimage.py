@@ -506,6 +506,19 @@ class DiskImage:
             h[at:at + 16] = geosdisk.pad(name)
             disk.put(self.root, h)
 
+    def least(self):
+        """The fewest tracks (64 KB each) a DNP can have: the last one with a file on it."""
+        return geosdisk.least_tracks(self.disk)
+
+    def resize(self, tracks):
+        """A DNP larger or smaller, as GeoUltra's "size..." does; files are not moved."""
+        if self.kind != "dnp" or not 2 <= tracks <= 255:
+            raise ImageError(_("The size of a DNP is 2 to 255 units."))
+        if tracks < self.least():
+            raise ImageError(_("The files need at least {least} units.").format(least=self.least()))
+        with self.change() as disk:
+            geosdisk.set_tracks(disk, tracks)
+
     def order(self, sort, folder=None, chosen=()):
         """Another order of a folder's files, as GEOS and the desktop's "as on
         the disk" show them. SORT(its entries) gives them in the new order; the

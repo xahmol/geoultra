@@ -614,6 +614,28 @@ def describe(e):
     return name, kind, blocks, geos, date
 
 
+def least_tracks(d):
+    """The last track of a DNP with a block in use: it cannot be smaller (nor than 2)."""
+    return max([2] + [t for t in range(1, d.tracks + 1) if any(not d.free[(t, s)] for s in range(256))])
+
+
+def set_tracks(d, want):
+    """A DNP gets WANT tracks: more, all free, or fewer (not below least_tracks())."""
+    before = d.tracks
+    d.tracks = want
+    if want > before:
+        d.data += bytes((want - before) * 65536)
+        d.free.update(((t, s), True) for t in range(before + 1, want + 1) for s in range(256))
+    else:
+        del d.data[want * 65536:]
+        for t in [t for t in d.free if t[0] > want]:
+            del d.free[t]
+    d.write_bam()
+    bam = d.get((1, 2))
+    bam[8] = want                          # the BAM's last track
+    d.put((1, 2), bam)
+
+
 def resize(path, opts):
     """`resize`: a DNP to --tracks=N (as src/kernal/enginesize.s Resize)."""
     d = Disk(path)
@@ -625,29 +647,12 @@ def resize(path, opts):
         die("resize needs --tracks=N")
     if not 2 <= want <= 255:
         die("--tracks: 2-255")
-    used = [t for t in range(1, d.tracks + 1)
-            if any(not d.free[(t, s)] for s in range(256))]
-    last_used = max(used) if used else 1
+    last_used = least_tracks(d)
     if want < last_used:
         die("%s: files lie up to track %d, it cannot be smaller than %d tracks"
             % (path, last_used, last_used))
     before = d.tracks
-    if want > before:
-        d.data += bytes((want - before) * 65536)
-        d.tracks = want
-        for t in range(before + 1, want + 1):
-            for s in range(256):
-                d.free[(t, s)] = True
-    else:
-        del d.data[want * 65536:]
-        d.tracks = want
-        for t in list(d.free):
-            if t[0] > want:
-                del d.free[t]
-    d.write_bam()
-    bam = d.get((1, 2))
-    bam[8] = want                          # the BAM's last track
-    d.put((1, 2), bam)
+    set_tracks(d, want)
     d.path = opts.get("out", path)
     open(d.path, "wb").write(d.data)
     print("%s: %d -> %d tracks (%d KB), %d blocks in use, %d free"

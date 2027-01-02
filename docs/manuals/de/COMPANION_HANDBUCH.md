@@ -413,6 +413,13 @@ ist fett.
 - **Umbenennen...**, **Löschen...**, **Neuer Ordner...** (nur DNP) und
   **Rückgängig** ändern das Image, nicht die eigenen Dateien des PCs. **Neues
   Image...** erzeugt ein leeres.
+- **Größe...** macht eine DNP größer oder kleiner, in Einheiten von 64 KB (2 bis 255,
+  das sind 16 MB). **An Dateien anpassen** nimmt die kleinste Größe, die ihre Dateien
+  erlauben; Dateien werden dafür nicht verschoben. GeoUltra kann das auch selbst,
+  während es läuft. Die Größe eines Images, das GeoUltra schon einmal geändert hat,
+  steht in `GEOULTRA/MOUNTS.INI` (`,tracks=40` hinter seinem Namen), und es bekommt sie
+  beim nächsten Start wieder: diesen Teil löschen, wenn das geänderte Image
+  zurückkopiert wird.
 - **Reihenfolge** ändert die Reihenfolge der Dateien im Image, wie GEOS sie
   zeigt: die gewählten Dateien einen Platz nach oben oder unten, ganz nach oben
   oder ans Ende, oder alle nach Name oder Art.
