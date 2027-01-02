@@ -11,6 +11,8 @@ import os
 import subprocess
 import sys
 import traceback
+import urllib.error
+import urllib.request
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,7 +32,7 @@ TB = 23
 BACK, UP, ROOT_, VIEW, PANES, REFRESH, NEW, INFO, SETTINGS, GUSH = 15, 48, 63, 127, 143, 159, 183, 199, 288, 304
 
 
-def tree():
+def tree(gateway=""):
     read = lambda *p: open(os.path.join(BUILD, *p), "rb").read()
     letters = os.path.join(BUILD, "video", "letters.d64")
     os.makedirs(os.path.dirname(letters), exist_ok=True)
@@ -41,6 +43,8 @@ def tree():
     out = {"disks/programs.dnp": open(PROGRAMS, "rb").read(), "disks/samples.d81": read("samples", "geoultra-samples.d81"),
            "disks/letters.d64": open(letters, "rb").read(), "disks/fonts.d81": read("samples", "geoultra-fonts.d81"),
            "documents/notes.txt": NOTES.encode(), "apps/NETWORK.DNP": read("NETWORK.DNP")}
+    if gateway:
+        out["data/gulliver/COMPANION.INI"] = ("[gulliver]\r\nformat=1\r\ngateway=http://%s\r\n" % gateway).encode()
     for n in sorted(os.listdir(os.path.join(BUILD, "packs"))):
         if n.endswith(".gul"):
             out["lang/" + n] = read("packs", n)
@@ -399,24 +403,49 @@ def net(r, d, n):
     r.mark("started")
 
 
+def page(r, address, name, *views):
+    """A page typed (C= O) and come with its pictures; then VIEWS: (presses of space, mark)."""
+    r.cbm("o")
+    r.still(1)
+    r.type(address + "\n")
+    r.change(60, 7)
+    r.mark(name)
+    for presses, mark in views:
+        for _ in range(presses):
+            r.key(32)
+            r.still(1.5)
+            r.wait(0.7)
+        r.mark(mark)
+
+
 def gulliver(r, d):
     net(r, d, 1)
     r.click(60, 117)                            # All favourites
     program(r, 2)
     r.move(300, 190)
     r.mark("favourites")
-    r.key(32)
-    r.still(1)
-    r.mark("favourites2")
-    r.cbm("o")
-    r.still(1)
-    r.type("bbs.idreamtin8bits.com/u64-feed.json\n")
-    program(r, 3)
-    r.mark("feed")
-    for n in range(2):
+    page(r, "https://idreamtin8bits.com/blogs/newyear2027", "post")
+    r.click(18, 36)                             # [picture]: this one alone
+    r.change(30, 5)
+    r.mark("picture")
+    r.move(300, 190)
+    page(r, "https://commodore.net/computer", "commodore")
+    menu(r, 38, (60, 5))                        # page > always show pictures
+    r.wait(0.5)
+    r.mark("always")
+    r.click(60, 14 + 14 * 5 + 7)
+    r.change(40, 7)
+    r.move(300, 190)
+    r.mark("pictures")
+    for n in range(4):
         r.key(32)
-        r.still(1.5)
-    r.mark("down")
+        r.change(25, 5)
+        r.mark("down%d" % n)
+    page(r, "https://ultimate64.com", "ultimate")
+    for n in range(3):
+        r.key(32)
+        r.change(25, 5)
+        r.mark("u%d" % n)
 
 
 def guru(r, d):
@@ -441,6 +470,22 @@ def guru(r, d):
     r.mark("news")
 
 
+def board(digit):
+    """A call to one of the address book's ANSI boards. Not for a video: boards that show the
+    caller's address or its provider's name (2027-01-02: The Pharcyde, The Bottomless Abyss)."""
+    def run(r, d):
+        net(r, d, 2)
+        r.wait(1)
+        r.key("4")
+        r.still(1.5)
+        r.mark("boards")
+        r.key(digit)
+        for n in range(6):
+            r.wait(5)
+            r.mark("call%d" % n)
+    return run
+
+
 def translated(r, d):
     d.side("a")
     menu(r, MENU_FILE)
@@ -454,13 +499,25 @@ TAKE["panes"]["more"] = "[desktop]\npane2=/usb0/GEOULTRA/documents\n"
 for _code in ("nl", "fr", "de", "sv"):
     TAKE["in-" + _code] = dict(run=translated, more="language=%s\n" % _code)
 TAKE["fonts"].update(mounts="ABC", more="diskfonts=hide\n")
+for _name, _digit in (("acid", "2"), ("fluph", "4"), ("xibalba", "5")):
+    TAKE["ansi-" + _name] = dict(run=board(_digit))
 TAKE["first"] = dict(run=start, boot=True, mounts=None)
 TAKE["start"] = dict(run=start, boot=True)
 
 
 def main():
     names = sys.argv[1:] or list(TAKE)
-    with u64rec.Session(os.path.join(BUILD, "geoultra64.crt"), tree()) as s:
+    gateway = ""
+    if "gulliver" in names:                     # the Companion's own, for https pages and pictures
+        from companion import webgate           # (on WSL the gateway runs in Windows' own Python, for the U64
+        try:                                    # does not reach a port of WSL: webgate.Gate() on its port there)
+            urllib.request.urlopen("http://127.0.0.1:%d/" % webgate.PORT, timeout=10).close()
+        except urllib.error.HTTPError:
+            pass                                # (it answers)
+        except OSError:
+            webgate.Gate()
+        gateway = "%s:%d" % (webgate.own_address(u64rec.U64().ip), webgate.PORT)
+    with u64rec.Session(os.path.join(BUILD, "geoultra64.crt"), tree(gateway)) as s:
         own = s.files.get(u64rec.OWN + "/SETTINGS.INI").decode("latin1")
         serial = "".join(x.strip() + "\n" for x in own.splitlines() if x.startswith("serial="))
         for n in names:
