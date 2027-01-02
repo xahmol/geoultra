@@ -268,6 +268,9 @@ def password():
 
 def cartridge_version():
     crt = versioned(OLD_CRT, 0, 9, 4)
+    check("a version of two numbers, one without numbers",
+          (archive.version_key("1.0"), archive.version_key("1.0.2-beta1"), archive.version_key("")),
+          ((1, 0, 0), (1, 0, 2), None))
     check("version of the cartridge", archive.crt_version(crt), "0.9.4")
     check("no version block: not told", archive.crt_version(OLD_CRT), "")
     check("no cartridge: not told", (archive.crt_version(b""), archive.crt_version(crt[:0x50])),

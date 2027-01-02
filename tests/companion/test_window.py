@@ -115,6 +115,18 @@ def cut_off(top):
     return out
 
 
+def no_endless_wrapping(app):
+    """A label that gets two widths in turn stops at the smaller one."""
+    label, set_to = window.wrapping(app, text="words " * 40), []
+    real = label.configure
+    label.configure = lambda **k: (set_to.append(k["wraplength"]), real(**k))
+    for _ in range(200):
+        for width in (700, 600):
+            label.event_generate("<Configure>", width=width, height=20, when="now")
+    check("two widths in turn: an end", (len(set_to) <= window.WRAP_TURNS + 1, label.wraps), (True, 596))
+    label.destroy()
+
+
 def tab(app, name):
     app.tabs.select(window.TABS.index(name))
     app.update()
@@ -164,6 +176,8 @@ def session(language, folder):
               (app.progress_box.winfo_ismapped(), app.log_frame.winfo_ismapped()), (0, 0))
         check(t + "no upgrade without an Ultimate", app.start_button.instate(["disabled"]))
         shot(app, "companion-%s-empty" % language)
+
+        no_endless_wrapping(app)
 
         # Help > Info
         app.about()
@@ -896,6 +910,18 @@ def disks_tab(language, folder):
         app.update()
         check(t + "its next picture", (box.number, box.photo.width()), (1, 48))
         check(t + "an album: nothing cut off", cut_off(box), [])
+        # a long list of records: the box and its labels changed each other's width without end
+        # (2027-01-02); it must settle, and not become wider than the picture
+        real, turns = disktab.details, []
+        disktab.details = lambda entry, file: [*real(entry, file), (i18n._("Records:"), "13 (%s)" % ", ".join(
+            "%d: %d" % (n, 2000 + n) for n in range(40))), (i18n._("Description:"), "what it is for, " * 9)]
+        box.bind("<Configure>", lambda e: turns.append(e.width), add="+")
+        for by in (-1, 1, -1, 1):
+            box.step(by)
+            app.update()
+        disktab.details = real
+        box.turn[1].invoke()            # (as it was: the second picture)
+        check(t + "a long list of records: the box settles", (len(turns) < 1000, cut_off(box)), (True, []))
         shot(box, language + "-files-album")
         box.ask_file = lambda types: os.path.join(pc, "second")
         box.buttons["save"].invoke()

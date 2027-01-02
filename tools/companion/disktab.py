@@ -1005,7 +1005,8 @@ class AboutBox(Box):
         ttk.Label(self.top, text=entry.name, font="TkHeadingFont").grid(row=0, column=1, columnspan=2, sticky="w")
         for row, (title, text) in enumerate(self.lines, 1):
             ttk.Label(self.top, text=title).grid(row=row, column=1, sticky="nw", padx=(0, PAD))
-            wrapping(self.top, text=text).grid(row=row, column=2, sticky="ew")
+            # (width=1: the box is as wide as what is shown under it, not as a long list of records)
+            wrapping(self.top, text=text, width=1).grid(row=row, column=2, sticky="ew")
         for key, by in (("before", -1), ("after", 1)):
             self.buttons[key].state(["!disabled" if 0 <= self.at + by < len(self.entries) else "disabled"])
         self.buttons["save"].state(["!disabled" if self.view else "disabled"])

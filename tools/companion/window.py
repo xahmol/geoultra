@@ -38,6 +38,7 @@ WATCH_MS = 5000                         # between two looks for new prints
 TABS = settings.TABS                    # ("ultimates", "upgrade", ...)
 SHOWN_NAMES = 10                        # of the files a question names
 # the tabs: the chosen one dark blue, the others grey, in every system's theme
+WRAP_TURNS = 50                         # new widths of a label in a second (wrapping())
 LAST_LINE = 150                         # characters of the last message shown
 TAB_ON, TAB_OFF, TAB_OVER, TAB_PAD = "#0b57a4", "#c9c9c9", "#dbe6f2", 18
 
@@ -84,15 +85,25 @@ class Job(threading.Thread, upgrade.Ui):
 def wrapping(parent, **options):
     """A label whose text wraps at the width the layout gives it."""
     label = ttk.Label(parent, justify="left", anchor="w", **options)
-    label.wraps = 0
+    label.wraps, label.turns, label.since = 0, 0, 0.0
 
     def wrap(event):
         # only when it changes: setting it lays out again, which on macOS can report the
         # size once more, and so on (the window hung now and then on an Intel Mac)
         room = max(event.width - 4, 80)
-        if room != label.wraps:
-            label.wraps = room
-            label.configure(wraplength=room)
+        if room == label.wraps:
+            return
+        # A box as wide as its labels ask for can go to and fro between two widths without
+        # end, as each new wrap changes what they ask for: after WRAP_TURNS in a second the
+        # text only gets narrower, which ends it.
+        now = time.monotonic()
+        if now - label.since > 1:
+            label.since, label.turns = now, 0
+        label.turns += 1
+        if label.turns > WRAP_TURNS and room > label.wraps:
+            return
+        label.wraps = room
+        label.configure(wraplength=room)
     label.bind("<Configure>", wrap)
     return label
 
@@ -1434,7 +1445,7 @@ class App(tk.Tk):
                      "name. The files in GEOULTRA (settings, disk images, fonts, prints) stay as "
                      "they are.").format(version=new.version, name=u["name"],
                                          address=u["address"], folder=u["folder"])
-        if old_key and new_key < old_key:
+        if old_key and new_key and new_key < old_key:
             question += "\n\n" + _("Note: {version} is older than the version there ({old}).").format(
                 version=new.version, old=old)
         if not self.ask(question):

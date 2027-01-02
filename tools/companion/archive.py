@@ -40,9 +40,9 @@ class Release:
 
 def version_key(version):
     """The three numbers for comparing (a "-beta5" does not count: the
-    system on the stick only knows its numbers); None when it has none."""
-    m = re.match(r"(\d+)\.(\d+)\.(\d+)", version or "")
-    return tuple(int(n) for n in m.groups()) if m else None
+    system on the stick only knows its numbers; "1.0" is 1.0.0); None when it has none."""
+    m = re.match(r"(\d+)\.(\d+)(?:\.(\d+))?", version or "")
+    return tuple(int(n or 0) for n in m.groups()) if m else None
 
 
 # GeoUltra's version block in the cartridge's kernal (src/kernal/info.s):
