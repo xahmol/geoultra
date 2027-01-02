@@ -165,5 +165,10 @@ too long must be refused.
 | SD2IEC | nothing emulates it | here |
 | CMD HD | VICE 3.10 (drive type 4844), with a boot ROM and HDOS on an image | none; perhaps [Pi-CMD](https://github.com/xlar54/PiCMD) on a Pi1541 board with a Raspberry Pi 3B |
 
-- The CMD HD's boot ROM is not free: only from a legitimate source, never in the repository.
+- The CMD HD's boot ROM (v2.80) is not free: Retro Innovations sells the image
+  (https://store.go4retro.com/commodore/cmd-hdd-boot-rom-2-80-binary-image/). Never in the repository.
+- A test disk for VICE, step by step: the C64 OS user's guide
+  (https://c64os.com/c64os/usersguide/viceconfiguration_advanced_cmdhd): an empty `.dhd` file, CREATE SYS from
+  CMD's HD Utilities disk, then the partitions with HD-TOOLS. Native partitions have up to 16 MB, with folders.
+- The CMD HD has the JiffyDOS protocol built in, says the same guide: a fast routine without code in the drive.
 - Pi-CMD is GPL-3.0 and VICE GPL-2.0 or later: for testing and for questions of behaviour; no code from them.
