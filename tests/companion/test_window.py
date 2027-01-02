@@ -117,13 +117,17 @@ def cut_off(top):
 
 def no_endless_wrapping(app):
     """A label that gets two widths in turn stops at the smaller one."""
-    label, set_to = window.wrapping(app, text="words " * 40), []
-    real = label.configure
+    top = tk.Toplevel(app)                      # (on a Mac only a label on the screen gets such an event)
+    label, set_to = window.wrapping(top, text="words " * 40), []
+    label.pack()
+    app.update()
+    label.wraps, label.turns, real = 0, 0, label.configure
     label.configure = lambda **k: (set_to.append(k["wraplength"]), real(**k))
     for _ in range(200):
         for width in (700, 600):
             label.event_generate("<Configure>", width=width, height=20, when="now")
     check("two widths in turn: an end", (len(set_to) <= window.WRAP_TURNS + 1, label.wraps), (True, 596))
+    top.destroy()
     label.destroy()
 
 
@@ -1237,14 +1241,33 @@ def splash(language, folder):
     app.leave()
 
 
+def limit(seconds):
+    """The test ends after SECONDS without another call of this, and says where it
+    stands; on a Mac also within Tk, which Python's own report does not show."""
+    if sys.platform == "darwin":
+        if limit.timer:
+            limit.timer.cancel()
+        limit.timer = threading.Timer(seconds - 15, lambda: subprocess.run(
+            ["/usr/bin/sample", str(os.getpid()), "3", "-mayDie", "-file", "/dev/stdout"], check=False))
+        limit.timer.daemon = True
+        limit.timer.start()
+    faulthandler.dump_traceback_later(seconds, exit=True)
+
+
+limit.timer = None
+
+
 if __name__ == "__main__":
-    faulthandler.dump_traceback_later(400, exit=True)   # (where it hangs, if it does)
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
-        for code in i18n.LANGUAGES:
+        rounds = int(os.environ.get("ROUNDS", 1))           # (with ONLY: to catch what happens now and then)
+        for code, n in ((code, n) for n in range(rounds) for code in i18n.LANGUAGES):
+            limit(200)                          # (a language takes 40 s on a slow Mac)
             if os.environ.get("ONLY"):          # (one part, while working on it)
-                globals()[os.environ["ONLY"]](code, temp)
+                folder = os.path.join(temp, str(n))
+                os.makedirs(folder, exist_ok=True)
+                globals()[os.environ["ONLY"]](code, folder)
                 continue
             session(code, temp)
             dialogues(code, temp)
