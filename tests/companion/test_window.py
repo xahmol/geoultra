@@ -116,19 +116,43 @@ def cut_off(top):
 
 
 def no_endless_wrapping(app):
-    """A label that gets two widths in turn stops at the smaller one."""
-    top = tk.Toplevel(app)                      # (on a Mac only a label on the screen gets such an event)
-    label, set_to = window.wrapping(top, text="words " * 40), []
+    """A label that gets two widths in turn stops at the smaller one, however
+    slow the computer is (#172); one pixel to and fro is no turn at all."""
+    class Slow:
+        now = 0.0
+
+        def monotonic(self):
+            self.now += 0.1
+            return self.now
+
+        def __getattr__(self, name):
+            return getattr(time, name)
+    for title, widths, want in (("two widths in turn", (700, 600), 596), ("a pixel to and fro", (521, 520), 516)):
+        for clock in (time, Slow()):
+            top = tk.Toplevel(app)              # (on a Mac only a label on the screen gets such an event)
+            label, set_to = window.wrapping(top, text="words " * 40), []
+            label.pack()
+            app.update()
+            label.wraps, label.shrank, label.turns, label.since, real = 0, False, 0, 0.0, label.configure
+            label.configure = lambda real=real, set_to=set_to, **k: (set_to.append(k["wraplength"]), real(**k))
+            window.time = clock
+            try:
+                for _ in range(200):
+                    for width in widths:
+                        label.event_generate("<Configure>", width=width, height=20, when="now")
+            finally:
+                window.time = time
+            most = 2 if want == 516 else 2 * window.WRAP_TURNS + 2
+            check("%s: an end (slow: %s)" % (title, clock is not time), (len(set_to) <= most, label.wraps), (True, want))
+            top.destroy()
+    top = tk.Toplevel(app)
+    label = window.wrapping(top, text="words")
     label.pack()
     app.update()
-    label.wraps, label.turns, real = 0, 0, label.configure
-    label.configure = lambda **k: (set_to.append(k["wraplength"]), real(**k))
-    for _ in range(200):
-        for width in (700, 600):
-            label.event_generate("<Configure>", width=width, height=20, when="now")
-    check("two widths in turn: an end", (len(set_to) <= window.WRAP_TURNS + 1, label.wraps), (True, 596))
+    for width in range(100, 2000, 10):          # (drawn wider by hand, without a pause)
+        label.event_generate("<Configure>", width=width, height=20, when="now")
+    check("made wider by hand: the text follows", label.wraps >= 1980, True)
     top.destroy()
-    label.destroy()
 
 
 def tab(app, name):

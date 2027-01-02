@@ -38,7 +38,7 @@ WATCH_MS = 5000                         # between two looks for new prints
 TABS = settings.TABS                    # ("ultimates", "upgrade", ...)
 SHOWN_NAMES = 10                        # of the files a question names
 # the tabs: the chosen one dark blue, the others grey, in every system's theme
-WRAP_TURNS = 50                         # new widths of a label in a second (wrapping())
+WRAP_TURNS, WRAP_SLACK = 10, 8        # (wrapping: times to and fro; pixels)
 LAST_LINE = 150                         # characters of the last message shown
 TAB_ON, TAB_OFF, TAB_OVER, TAB_PAD = "#0b57a4", "#c9c9c9", "#dbe6f2", 18
 
@@ -85,23 +85,26 @@ class Job(threading.Thread, upgrade.Ui):
 def wrapping(parent, **options):
     """A label whose text wraps at the width the layout gives it."""
     label = ttk.Label(parent, justify="left", anchor="w", **options)
-    label.wraps, label.turns, label.since = 0, 0, 0.0
+    label.wraps, label.turns, label.since, label.shrank = 0, 0, 0.0, False
 
     def wrap(event):
-        # only when it changes: setting it lays out again, which on macOS can report the
-        # size once more, and so on (the window hung now and then on an Intel Mac)
+        # Setting the width lays out again, and that can change the width again: two panes
+        # went to and fro between 520 and 521 pixels without end, and on a Mac the window
+        # stood still (#172). So a few pixels more do not count ...
         room = max(event.width - 4, 80)
-        if room == label.wraps:
+        if label.wraps <= room < label.wraps + WRAP_SLACK:
             return
-        # A box as wide as its labels ask for can go to and fro between two widths without
-        # end, as each new wrap changes what they ask for: after WRAP_TURNS in a second the
-        # text only gets narrower, which ends it.
+        # ... and wider after narrower happens WRAP_TURNS times at most, until there has been
+        # a second of rest (not: within a second, a slow computer never gets that far).
         now = time.monotonic()
         if now - label.since > 1:
-            label.since, label.turns = now, 0
-        label.turns += 1
-        if label.turns > WRAP_TURNS and room > label.wraps:
-            return
+            label.turns = 0
+        label.since = now
+        if room > label.wraps and label.shrank:
+            if label.turns >= WRAP_TURNS:
+                return
+            label.turns += 1
+        label.shrank = room < label.wraps
         label.wraps = room
         label.configure(wraplength=room)
     label.bind("<Configure>", wrap)

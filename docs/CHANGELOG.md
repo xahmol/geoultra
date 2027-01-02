@@ -13,6 +13,8 @@ detail, the upgrade steps and the known problems. What is planned is in
 - Companion: **Size...** in the disk images tab makes a DNP larger or smaller, or fits it to its files.
 - Companion: the box of **Show the file...** could stand still for good with a document that has a long list of records
   (the box and its texts kept changing each other's width), on any system.
+- Companion: the window could stand still for good in the disk images tab on a slower Intel Mac, when a file was
+  chosen: its two halves went to and fro between two widths, one pixel apart (#172).
 - Companion: an upgrade to a version of two numbers, such as 1.0, ended with an error message.
 
 ## 0.9.7 Release Candidate 1 (2027-01-01)
