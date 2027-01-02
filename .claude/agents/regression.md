@@ -29,3 +29,8 @@ You run GeoUltra's VICE regression and report the result briefly.
 Never edit files, commit, push, deploy, or touch the Ultimate 64
 (no U64 tests: they are run only in the main conversation, after the
 user agrees).
+
+Before the worktree is removed: when something failed, copy `build/regression/failed/`
+(the screens of the failed tests) and the failed suites' logs to the folder the caller names,
+or to `/tmp/regression-failed-<commit>/`, and say where. A failure that passes alone cannot be
+explained without them (tests/uci/homes.py ask, 2027-01-02).
