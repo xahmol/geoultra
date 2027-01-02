@@ -1,7 +1,7 @@
 # Printer drivers on GeoUltra
 
 For assembler programmers (ca65/ld65). The GEOS 2.0 interface is HG2G's; this page adds what GeoUltra does with it. See also [`GEOS_API_REFERENCE.md`](GEOS_API_REFERENCE.md) (the eight entries), [`DIFFERENCES.md`](DIFFERENCES.md) ("Printing") and [`src/printer/CLAUDE.md`](../../src/printer/CLAUDE.md). Nothing here is promised to stay as it is. Written with an AI from the code
-(2026-12-29).
+(2026-12-29). To offer a driver for GeoUltra: [Submitting a driver](#submitting-a-driver).
 
 <!-- toc -->
 <ul>
@@ -19,6 +19,16 @@ For assembler programmers (ca65/ld65). The GEOS 2.0 interface is HG2G's; this pa
 </li>
 <li><a href="#test">Test</a>
 </li>
+<li><a href="#submitting-a-driver">Submitting a driver</a>
+<ul>
+<li><a href="#before-you-start-a-driver">Before you start a driver</a></li>
+<li><a href="#what-it-must-do">What it must do</a></li>
+<li><a href="#tests-to-pass">Tests to pass</a></li>
+<li><a href="#what-to-send">What to send</a></li>
+<li><a href="#use-of-ai-and-where-the-code-comes-from">Use of AI, and where the code comes from</a></li>
+<li><a href="#licence">Licence</a></li>
+<li><a href="#after-that">After that</a></li>
+</ul></li>
 </ul>
 <!-- /toc -->
 
@@ -171,6 +181,7 @@ Done:   rts
 name  = "Mini Text"
 type  = "PRINTER"
 class = "Mini Text"
+version = "V2.0"        # below 2.0 geoWrite prints its text pages past the driver
 load  = 0x7900
 ```
 
@@ -192,3 +203,113 @@ Keep it on the disk the program prints from: `FindFile` looks there and in the p
 3. [`tests/spool/logdrv.s`](../../tests/spool/logdrv.s) with `sp3.py` shows how the queue calls a driver. <!-- src: tests/spool/sp3.py:1-15 -->
 4. VICE can write what device 4 receives to a file: `tests/print/ep1.py` passes `-devicebackend4 1 -busdevice4 -pr4drv raw -pr4output text -pr4txtdev 1 -prtxtdev2 FILE` through `APPRUN_VICE_ARGS`. This works for GeoUltra's serial routines; the skeleton was not tried with it. <!-- src: tests/print/ep1.py:120-128; tools/dev/harness/apprun.py:23 -->
 5. GeoUltra's own tests: `make test-print`. On hardware, also with the printer switched off: the queue must pause and resume. <!-- src: Makefile:1328; src/kernal/spool.s:1115-1140 -->
+
+## Submitting a driver
+
+What a printer driver needs before it can become part of GeoUltra. The general rules are in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+
+The eight entries at `$7900` are GEOS 2.0's and stay as they are. How the print queue calls them may still change in details; such a
+change is listed in the [changelog](../CHANGELOG.md). Drivers for input devices and real drives: please wait until their interface is
+fixed ([`DRIVERS.md`](../design/DRIVERS.md)).
+
+You do not have to submit a driver: anybody can install one from a disk, so you can also publish it yourself.
+
+### Before you start a driver
+
+1. **Open an issue** with the printer's name, how it is connected, and what the driver should do that GeoUltra's own four do
+   not. Where an accepted driver goes (with GeoUltra on drive E, or as a separate file) is agreed there: room on drive E is limited.
+2. **Have the printer**, or somebody who tests with it. An emulated printer alone is enough only for a driver that is made for that
+   emulation.
+3. Look at GeoUltra's own: [`epson.s`](../../src/printer/epson.s) and [`mps.s`](../../src/printer/mps.s), with
+   [`prnserial.inc`](../../src/printer/prnserial.inc) for device 4.
+
+### What it must do
+
+- Be **one file** for the C64 and the C128, loaded at `$7900`, up to `$7F3F`, its variables included.
+- Start with the **eight entries** in their order, and keep to what each may destroy ([What a driver is](#what-a-driver-is)).
+- Have **version 2.0 or later** in its file header, or geoWrite sends draft and near letter quality text past it.
+- Return `X` = 0 from `StartPrint`, `StartASCII` and `StopPrint` when all is well, and an error when the printer does not answer. It must
+  never wait for a printer without a time limit.
+- Work **from the print queue**, by the rules in [What GeoUltra adds](#what-geoultra-adds-the-print-queue).
+- Leave interrupts, the processor port, the sprites and the speed as it found them: `InitForIO` and `DoneWithIO` around each transfer.
+- Carry a **name of its own**, at most 16 characters, without "GU": that is for GeoUltra's own.
+
+### Tests to pass
+
+Say for each one: passed, failed, or not done and why. An honest "not done" is fine; a test that was not run and is reported as
+passed is not.
+
+**Needed for every driver**
+
+| # | Test | Passed when |
+| --- | --- | --- |
+| 1 | Build it with the commands of [Build and install](#build-and-install) | no errors or warnings; it ends at `$7F3F` or before (the map file) |
+| 2 | geoPaint: a page with lines along all four edges, thin diagonals, a circle and a black area | nothing missing or doubled, no gaps between the bands, the circle is round |
+| 3 | geoWrite: two pages or more, high quality | each page on its own sheet, the margins right |
+| 4 | geoWrite: the same in draft and in near letter quality | readable text, or a clear error if the driver has no text pages |
+| 5 | Two documents, one after the other, without a restart | the second one starts on a fresh page with nothing left from the first |
+| 6 | The print queue: print, then go on working in the program | the program stays usable, the print is the same |
+| 7 | The printer switched off | the queue pauses with a message; once it is on again, the print can go on |
+| 8 | A page with text and empty areas, compared with one of GeoUltra's own drivers | the same content in the same place |
+
+**Needed when it applies**
+
+| # | For | Test | Passed when |
+| --- | --- | --- | --- |
+| 9 | Colour | a geoPaint picture with all sixteen colours | each is recognisable, text stays black |
+| 10 | Its own code for the bus | JiffyDOS and the standard ROM; on an Ultimate 64 also with turbo on | the same print each time |
+| 11 | More than one paper size or resolution | test 2 with each | as test 2 |
+
+**Good to have**
+
+- GeoUltra128, in 40 and in 80 columns. If you cannot test it, say so, and the release notes will too.
+- The same driver on GEOS 2.0: it uses the same interface there.
+- An automated test like [`tests/print/ep1.py`](../../tests/print/ep1.py): it prints known dots to an emulated printer and compares what arrives
+  dot for dot.
+
+If you changed anything of GeoUltra's own (not only added files), `make test-print` and the other tests of
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md), section 5, must pass as well.
+
+### What to send
+
+A pull request, or if you do not work with Git, an issue with the files attached:
+
+- the **source** (ca65) and its `.toml`, with a comment at the top: what it is for, who wrote it, sources used;
+- the **test results**, by the numbers above, with the printer's model, how it is connected, the computer, the Ultimate with its firmware
+  version, and the GeoUltra version;
+- **photos or scans** of tests 2, 3 and 4 (and 9), or the PNG pages of the Ultimate's virtual printer;
+- a few lines for the **manual**: which printers, which settings on the printer, known limits.
+
+A copy of this list for the pull request:
+
+```
+Driver:
+Printer(s) tested, connection:
+Computer, Ultimate, firmware:
+GeoUltra version:
+Tests 1-8:
+Tests 9-11 (or: does not apply):
+Not tested:
+Use of AI:
+```
+
+### Use of AI, and where the code comes from
+
+**Drivers written with an AI are welcome.** [`CONTRIBUTING.md`](../../CONTRIBUTING.md), sections 2 and 7, applies:
+
+- Say which tool wrote what, also in the commits (`Co-Authored-By:`).
+- You answer for every line: understand it, and test it on the printer yourself. An AI can write a driver that looks right and prints
+  nothing.
+- **No code from GEOS's own printer drivers**, or from other non-free ones, neither copied by you nor given to an AI to rewrite. Use the
+  printer's manual, HG2G and GeoUltra's sources, and name them in a comment.
+
+### Licence
+
+A submitted driver is published under GeoUltra's licence, the GNU GPL version 3, with your name in its source. Each commit needs your sign-off
+(`git commit -s`; [`CONTRIBUTING.md`](../../CONTRIBUTING.md), section 9). `prnserial.inc` is under the same licence, which also matters for a driver you
+publish yourself with it in.
+
+### After that
+
+The driver is read and tried here as far as the hardware allows. Somebody has to be reachable for questions about a printer that is not
+here: a driver that breaks and that nobody can test may be taken out again. Releases name who wrote it and with which printers it was tested.

@@ -114,6 +114,9 @@ Every PR states which of these were run and their results:
    model). Write tests only on copies of disk images, never on
    originals. If you changed `src/cfg/geoultra64.cfg`, run
    `make checkcfg`.
+6. **A printer driver:** the tests in
+   [`PRINTER_DRIVERS.md`](docs/reference/PRINTER_DRIVERS.md#submitting-a-driver),
+   "Submitting a driver".
 
 Never weaken or delete a test to make a PR pass; if a test is wrong,
 fix it in its own commit and explain why.
