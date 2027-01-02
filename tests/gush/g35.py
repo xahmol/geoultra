@@ -89,6 +89,7 @@ def main():
         g.until(lambda: g.lines()[-1], "$", 90)
         present, screen = shown(), g.screen()
         check("the end of the file", (present[:2], word("backCount")), (text[-23:-21], KEPT))
+        settled()                   # ("$" is in the text a moment before the cursor is on the screen)
         before = bitmap()
         whole = text + ["$"]
 

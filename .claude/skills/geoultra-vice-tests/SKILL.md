@@ -332,3 +332,7 @@ description: GeoUltra's known test-harness pitfalls - VICE and U64 tests in test
   every VICE with a monitor through `vicemon.launch()`: it ends with the test,
   and at a file of 256 MB (MAX_FILE). Check: `grep -rn 'Popen' tests tools/dev`
   for a VICE with a log file of its own. Source: 2026-12-31.
+- **A reference picture taken too early.** Symptom: "dot by dot" fails now and then, in a busy regression only; alone
+  it passes. Likely cause: the text buffer already has the "$" while the cursor or the last row is not on the screen
+  yet. Rule: let the screen settle (two equal readings, VICE running in between) before keeping a bitmap to compare
+  with. Check: a `bitmap()` kept for later comes after `settled()`. Source: gush g35.py, 2027-01-02.
