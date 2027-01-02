@@ -32,7 +32,7 @@ SHARE = os.path.expanduser("~/.local/share/")
 LEAD, TAIL = 0.3, 0.6                       # s before and after a voice line
 # How names are said (Piper takes phonemes in double square brackets; it reads "guru" as "gyooroo").
 SAY = {"GUlliver": "Gulliver", "GUru": "[[ɡˈuːɹuː]]", "GEOS": "[[dʒˈiːɒs]]",
-       "Gideon Zweijtzer": "[[xˈiːdeɪɒn]] [[swˈeɪtsɜː]]"}     # (Dutch: the G as the ch in "loch")
+       "Gideon Zweijtzer": "[[xxˈiːdeɪɒn]] [[swˈeɪtsɜː]]"}    # (Dutch: the G as the ch in "loch"; hard_g)
 TOP = {True: 11, False: 9}                  # the first of the 256 lines shown
 
 
@@ -40,13 +40,57 @@ def font(size, bold=False):
     return ImageFont.truetype(FONT % ("-Bold" if bold else ""), size)
 
 
+def band(x, rate, low, high):
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    return np.fft.irfft(np.fft.rfft(x) / (1 + (low / np.maximum(f, 1)) ** 6) / (1 + (f / high) ** 6), len(x))
+
+
+def hard_g(x, rate):
+    """The Dutch G made louder: Alba hardly knows the sound and says it 20 dB below the vowel after it.
+    X with the longest weak rustle before a vowel at 14 dB below that vowel; ValueError if there is none."""
+    x, n = x.astype(float), int(rate * 0.01)
+    f = np.fft.rfftfreq(2 * n, 1 / rate)
+    power = [np.abs(np.fft.rfft(x[i:i + 2 * n] * np.hanning(2 * n))) ** 2 for i in range(0, len(x) - 2 * n, n)]
+    level = np.array([10 * np.log10(p.sum() + 1) for p in power])
+    pitch = np.array([(p * f).sum() / (p.sum() + 1) for p in power])
+    weak = (level < level.max() - 12) & (level > level.max() - 36) & (pitch > 700)
+    best, start = (0, 0), None
+    for k in range(len(weak)):
+        if weak[k] and start is None:
+            start = k
+        elif not weak[k] and start is not None:
+            if pitch[k:k + 4].max() < 600 and k - start > best[1] - best[0]:
+                best = (start, k)
+            start = None
+    i, j = best[0] * n, best[1] * n
+    if j - i < 0.09 * rate:
+        raise ValueError("no G found")
+    t = np.arange(j - i) / rate
+    edge = np.clip(np.minimum(t, t[::-1]) / 0.02, 0, 1)
+    rustle = band(np.random.default_rng(1).standard_normal(j - i), rate, 900, 2600)
+    own = band(x[i:j], rate, 500, 5000)
+    loud = 0.25 * np.sqrt((x[j + n:j + 7 * n] ** 2).mean())
+    x[i:j] = x[i:j] * (1 - edge) + edge * loud * (0.7 * own / own.std() + 0.3 * rustle / rustle.std())
+    hard_g.found = (i / rate, j / rate)
+    return np.clip(x, -32768, 32767).astype(np.int16)
+
+
 def voice(text, path):
+    dutch = "Gideon" in text
     for name, said in SAY.items():
         text = text.replace(name, said)
-    subprocess.run([SHARE + "venvs/piper/bin/piper", "-m", SHARE + "piper-voices/en_GB-alba-medium.onnx",
-                    "--length-scale", "1.05", "-f", path], input=text.encode(), check=True, capture_output=True)
-    with wave.open(path) as w:
-        return w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), np.int16)
+    for turn in range(5):                   # (Piper says it a little differently each time)
+        subprocess.run([SHARE + "venvs/piper/bin/piper", "-m", SHARE + "piper-voices/en_GB-alba-medium.onnx",
+                        "--length-scale", "1.05", "-f", path], input=text.encode(), check=True, capture_output=True)
+        with wave.open(path) as w:
+            rate, x = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), np.int16)
+        if not dutch:
+            return rate, x
+        try:
+            return rate, hard_g(x, rate)
+        except ValueError:
+            pass
+    raise SystemExit("no G found to make harder in: " + text)
 
 
 def card(lines):
