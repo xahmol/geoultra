@@ -111,7 +111,7 @@ button counts as released after it.
 | SD2IEC | its card's folders are browsed in the disk box; an image chosen there is mounted by the SD2IEC and is the letter's disk |
 | Speed | the JiffyDOS protocol first, a routine of our own: CMD HD, SD2IEC, drives with a JiffyDOS ROM. Others: the standard protocol |
 | Finding drives | when asked: a line in the disk box looks at the numbers 8 to 30. Drives chosen before are tried again at the start |
-| Machines | C64 and C128 together |
+| Machines | a proof of concept for the C64 (the U64) first, the C128 after it; the interface is fixed only when both work |
 | Others' drivers | when two different ones of our own work with the interface (as decided 2026-12-30) |
 | When | the trials (room, speed, a CMD HD test disk in VICE) after 1.0, beside the work on Wheels mode |
 
