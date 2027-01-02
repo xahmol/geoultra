@@ -162,7 +162,7 @@ too long must be refused.
 | 1541, 1541-II | VICE; the Ultimate's own drive | a 1541 is here |
 | 1571 | VICE; the Ultimate's own drive | here |
 | 1581 | VICE; the Ultimate's own drive | none |
-| SD2IEC | nothing emulates it | here |
+| SD2IEC | nothing emulates it | here, firmware 1.0.0: answers on the U64's serial port (`73,SD2IEC V1.0.0...`), which tells it from other drives |
 | CMD HD | VICE 3.10 (drive type 4844), with a boot ROM and HDOS on an image | none; perhaps [Pi-CMD](https://github.com/xlar54/PiCMD) on a Pi1541 board with a Raspberry Pi 3B |
 
 - The CMD HD's boot ROM (v2.80) is not free: Retro Innovations sells the image
