@@ -98,17 +98,33 @@ button counts as released after it.
 
 ## Drive drivers (proposed)
 
+**Decided (the user, 2027-01-02), for 1.2:**
+
+| Question | Decision |
+|---|---|
+| Place | a real drive takes one of the letters A to D, chosen where a disk image is chosen |
+| First step | copying whole 1541, 1571 and 1581 disks to an image and back; opening drives directly after that |
+| Writing | each change at once, not collected |
+| Another disk put in | before a write after a pause the disk's ID is read; another one: nothing is written, a box asks for the right disk. Two disks with one ID cannot be told apart |
+| REU | a fixed cache of 1 MB a drive (the size to be confirmed by measuring): a whole disk up to a 1581, the blocks in use of a larger partition |
+| CMD HD | reading only at first; writing when someone with a real one has tested it on a copy |
+| SD2IEC | its card's folders are browsed in the disk box; an image chosen there is mounted by the SD2IEC and is the letter's disk |
+| Speed | the JiffyDOS protocol first, a routine of our own: CMD HD, SD2IEC, drives with a JiffyDOS ROM. Others: the standard protocol |
+| Finding drives | when asked: a line in the disk box looks at the numbers 8 to 30. Drives chosen before are tried again at the start |
+| Machines | C64 and C128 together |
+| Others' drivers | when two different ones of our own work with the interface (as decided 2026-12-30) |
+| When | the trials (room, speed, a CMD HD test disk in VICE) after 1.0, beside the work on Wheels mode |
+
 A driver only finds a drive and carries blocks. The directory, folders, free blocks and files
 stay in GeoUltra's own disk driver, the same for every kind of drive.
 
 **Why it fits:** all of `ReadBlock`, `WriteBlock` and `VerWriteBlock` goes through one routine
 (`reudrv.s` `Locate`) to a block of an image in the REU. So a real drive takes the place of A,
-B, C or D, with an image in the REU that is filled as blocks are asked for:
+B, C or D, with a cache in the REU that is filled as blocks are asked for:
 
 - **Read:** a map tells which blocks are there. One that is not is fetched by the driver first;
   after that it comes from the REU, as fast as today.
-- **Write:** into the REU, with the dirty map of today; the write-back that runs for an
-  image on the Ultimate writes the blocks to the drive through the driver.
+- **Write:** to the drive through the driver at once, and into the cache.
 - **Programs** see a drive like the others; `FE_MOUNTINFO` tells which kind it is (r2H).
 
 The entries, called by GeoUltra only, not by programs:
@@ -128,8 +144,8 @@ The entries, called by GeoUltra only, not by programs:
    place holds 496 bytes. Enough for the standard protocol, probably not for a fast one.
 2. **A read from a program with the KERNAL's ROM in** (between `InitForIO` and `DoneWithIO`):
    a block that is not there yet has to be fetched there too.
-3. **Another disk put in** while blocks wait to be written: they must never reach the wrong
-   disk. A 1541 cannot be asked; its disk's ID has to be read before each write-back.
+3. **Another disk put in** while a program has a file open: a write must never reach the wrong
+   disk. A 1541 cannot be asked; its disk's ID has to be read. After how long a pause is open.
 4. **Speed.** The standard protocol is slow: a whole 1541 disk takes minutes.
 5. **SD2IEC** answers blocks only inside a mounted image; its own FAT folders are no disk.
 
